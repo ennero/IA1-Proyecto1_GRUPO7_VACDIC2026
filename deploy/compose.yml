@@ -1,0 +1,38 @@
+name: logic-detective-production
+
+services:
+  app:
+    image: "${APP_IMAGE:?Define APP_IMAGE con el tag de la versión}"
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      WSGI_APP: "${WSGI_APP:-app:create_app()}"
+      SECRET_KEY: "${APP_SECRET_KEY:?Define APP_SECRET_KEY}"
+    volumes:
+      - type: bind
+        source: /srv/logic-detective/data
+        target: /srv/app/data
+        bind:
+          create_host_path: false
+          selinux: Z
+
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      CADDY_SITE: "${CADDY_SITE:?Define el nombre HTTPS de producción}"
+      CADDY_ADMIN_PASSWORD_HASH: "${CADDY_ADMIN_PASSWORD_HASH:?Define el hash de acceso administrativo}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
