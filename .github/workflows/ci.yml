@@ -36,7 +36,6 @@ jobs:
         id: integracion
         env:
           PR_DEVELOP: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           faltantes=()
           [[ -s requirements.txt ]] || faltantes+=(requirements.txt)
@@ -49,10 +48,11 @@ jobs:
           fi
 
           if [[ "$PR_DEVELOP" == true ]]; then
-            git cat-file -e "${BASE_SHA}^{commit}"
+            # El primer padre del merge de prueba es la base usada en este checkout.
+            base=$(git rev-parse --verify HEAD^1)
             for archivo in "${faltantes[@]}"; do
-              if git cat-file -e "$BASE_SHA:$archivo" 2>/dev/null; then
-                echo "::error::El PR dejó sin un archivo de integración disponible en develop: $archivo"
+              if git cat-file -e "$base:$archivo" 2>/dev/null; then
+                echo "::error::El PR eliminó o dejó vacío un archivo de integración de develop: $archivo"
                 exit 1
               fi
             done
