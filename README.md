@@ -1,5 +1,7 @@
 # Logic Detective: Diagnóstico y Farmacia
 
+`IA1-Proyecto1_GRUPO7_VACDIC2026`
+
 **Proyecto 1 · Laboratorio de Inteligencia Artificial 1 · Escuela de Vacaciones Diciembre 2026 · USAC**
 
 > ⚠️ **Aviso académico:** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales.
@@ -37,12 +39,12 @@ Casos clínicos incluidos: **fiebre y dolor de cuerpo**, **malestar digestivo** 
 
 ## Equipo
 
-| Integrante | Nombre        | Usuario GitHub  | Rol                            |
-| :--------: | :------------ | :-------------- | :----------------------------- |
-|     I1     | David         | @DavidBarrios45 | Product Owner (capitán)        |
-|     I2     | _(completar)_ | _(completar)_   | Ingeniero(a) de conocimiento   |
-|     I3     | _(completar)_ | _(completar)_   | Desarrollador(a) de aplicación |
-|     I4     | _(completar)_ | _(completar)_   | DevOps y calidad (QA)          |
+| Integrante | Nombre                         | Usuario GitHub  | Rol                            |
+| :--------: | :----------------------------- | :-------------- | :----------------------------- |
+|     I1     | David Estuardo Barrios Ramírez | @DavidBarrios45 | Product Owner (capitán)        |
+|     I2     | _(completar)_                  | _(completar)_   | Ingeniero(a) de conocimiento   |
+|     I3     | _(completar)_                  | _(completar)_   | Desarrollador(a) de aplicación |
+|     I4     | _(completar)_                  | _(completar)_   | DevOps y calidad (QA)          |
 
 Tutor: @JorgeBa3
 
@@ -51,6 +53,16 @@ Tutor: @JorgeBa3
 - Reparto y calendario: [`docs/reparto.md`](docs/reparto.md)
 - Convenciones y contratos: [`docs/convenciones.md`](docs/convenciones.md)
 - Milestones M1 a M5 (8 al 12 de diciembre de 2026) y tablero kanban en GitHub Projects.
+
+## Flujo de trabajo
+
+```
+feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ──PR final (12/12)──►  main  ──►  v1.0 + despliegue
+```
+
+- `develop` es la rama por defecto: todo PR apunta ahí y lleva `Closes #N`.
+- `main` solo recibe la versión estable que se entrega.
+- Detalle completo en [`docs/convenciones.md`](docs/convenciones.md).
 
 ## Instalación y ejecución
 
