@@ -1,1 +1,62 @@
-# -IA1-Proyecto1_GRUPO7_VACDIC2026
+# Logic Detective: Diagnóstico y Farmacia
+
+**Proyecto 1 · Laboratorio de Inteligencia Artificial 1 · Escuela de Vacaciones Diciembre 2026 · USAC**
+
+> ⚠️ **Aviso académico:** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales.
+
+## Visión del producto
+
+Logic Detective es un **sistema experto** que pone al usuario en el papel de un médico investigador. A partir de un caso clínico, el usuario interroga al paciente y a sus familiares, revisa antecedentes, examina síntomas y signos y solicita pruebas. Un **motor de inferencia en Prolog** analiza toda esa evidencia para:
+
+- identificar las enfermedades compatibles con los síntomas, los antecedentes y la evolución del caso;
+- descartar diagnósticos con criterios de exclusión;
+- detectar contradicciones entre lo que dice el paciente y la evidencia clínica;
+- determinar el diagnóstico más probable;
+- recomendar un tratamiento **seguro** para ese paciente (alergias, embarazo, edad, enfermedades crónicas e interacciones) o indicar que debe referirse a un médico;
+- **justificar cada conclusión** con las reglas lógicas que se activaron.
+
+## ¿Para quién es?
+
+Estudiantes de medicina y farmacia, y docentes que practican **diagnóstico diferencial** y selección segura de medicamentos con casos simulados.
+
+## Propuesta de valor
+
+A diferencia de un caso resuelto en papel, el sistema obliga a investigar progresivamente, explica por qué descarta o recomienda cada opción y muestra en qué se equivocó el usuario al comparar su diagnóstico con el del sistema.
+
+## Arquitectura (resumen)
+
+| Componente                                 | Tecnología                          |
+| :----------------------------------------- | :---------------------------------- |
+| Motor de inferencia y base de conocimiento | SWI-Prolog 9.x                      |
+| API e interfaz web                         | Python 3.11, Flask + Jinja2, PySwip |
+| Contenedores                               | Docker y Docker Compose             |
+| CI/CD                                      | GitHub Actions                      |
+| Despliegue                                 | Máquina virtual en AWS / GCP        |
+
+Casos clínicos incluidos: **fiebre y dolor de cuerpo**, **malestar digestivo** y **problema respiratorio**.
+
+## Equipo
+
+| Integrante | Nombre        | Usuario GitHub  | Rol                            |
+| :--------: | :------------ | :-------------- | :----------------------------- |
+|     I1     | David         | @DavidBarrios45 | Product Owner (capitán)        |
+|     I2     | _(completar)_ | _(completar)_   | Ingeniero(a) de conocimiento   |
+|     I3     | _(completar)_ | _(completar)_   | Desarrollador(a) de aplicación |
+|     I4     | _(completar)_ | _(completar)_   | DevOps y calidad (QA)          |
+
+Tutor: @JorgeBa3
+
+## Planificación
+
+- Reparto y calendario: [`docs/reparto.md`](docs/reparto.md)
+- Convenciones y contratos: [`docs/convenciones.md`](docs/convenciones.md)
+- Milestones M1 a M5 (8 al 12 de diciembre de 2026) y tablero kanban en GitHub Projects.
+
+## Instalación y ejecución
+
+_Sección a cargo de I4 (Docker, Compose y URL pública)._
+
+## Documentación
+
+- Manual de usuario: `docs/manual_usuario.md` _(12/12)_
+- Documentación técnica: `docs/documentacion_tecnica.md` _(12/12)_
