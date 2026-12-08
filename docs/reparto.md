@@ -290,7 +290,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `/consulta/<consulta_id>/informe` | Informe final del caso | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
-**Persistencia.** Flask usa `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo en PostgreSQL. Compose usa un volumen local para PostgreSQL y Heroku usa el add-on Heroku Postgres. Al reiniciar, el módulo administrativo recupera sus cambios para que el motor vuelva a usar los hechos actualizados.
+**Persistencia.** Compose prepara PostgreSQL con un volumen local. En producción se usará Heroku Postgres. Queda pendiente que Flask use `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo. La integración se valida con las migraciones y una prueba de reinicio que confirme que Prolog vuelve a usar los hechos guardados.
 
 **Bitácora:** cada acción del usuario genera un registro con `fecha_hora`, `consulta_id`, `accion` (mismo nombre que el endpoint: `interrogar`, `solicitar_prueba`, `pista`…) y `detalle`.
 

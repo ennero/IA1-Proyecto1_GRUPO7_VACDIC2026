@@ -47,7 +47,8 @@ fi
 
 config=$(skopeo inspect --raw --config "$source")
 jq -e '.os == "linux" and .architecture == "amd64"' <<< "$config" >/dev/null
-expected_image="sha256:$(skopeo inspect --raw --config "$source" | sha256sum | cut -d' ' -f1)"
+expected_image=$(skopeo inspect --raw "$source" \
+  | jq -er '.config.digest | strings | select(test("^sha256:[0-9a-f]{64}$"))')
 printf '%s' "$HEROKU_API_KEY" | skopeo login --authfile "$auth_file" --username=_ --password-stdin "$registry" >/dev/null
 skopeo copy --format v2s2 --dest-authfile "$auth_file" "$source" "$destination"
 published_image=$(skopeo inspect --authfile "$auth_file" --raw "$destination" \
