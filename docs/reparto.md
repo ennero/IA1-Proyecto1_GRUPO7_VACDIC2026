@@ -128,7 +128,7 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 │       ├── explicacion.pl          # Reglas activadas, explicación y pistas (I2)
 │       └── utilidades.pl           # Predicados auxiliares de listas y recursividad (I2)
 ├── app/                            # API, integración PySwip, vistas web (I3; módulo admin: I1)
-├── data/                           # Datos persistentes (consultas, bitácora, cambios del admin); volumen Docker
+├── data/                           # Archivos de trabajo locales; persistencia de la aplicación en PostgreSQL
 ├── tests/
 │   ├── prolog/                     # Pruebas de la base de conocimiento (I4)
 │   └── python/                     # Pruebas de la API (I4)
@@ -154,8 +154,8 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 | SWI-Prolog | 9.x (la misma versión en local, en Docker y en CI) |
 | PySwip | Versión fijada en `requirements.txt`, compatible con SWI-Prolog 9.x |
 | Framework web | Flask con plantillas Jinja2 (la interfaz se sirve desde Python, en un solo servicio) |
-| Puerto interno de la aplicación | `5000` (en la máquina virtual se expone en el puerto `80`) |
-| Servicio en Docker Compose | Nombre `app`; volumen montado en `./data` |
+| Puerto interno de la aplicación | `5000` (Heroku indica el puerto con `PORT`) |
+| Servicio en Docker Compose | Servicios `app` y `db`. PostgreSQL 18 usa un volumen Docker |
 | Endpoint de salud | `GET /health` → `{"status": "ok"}` (lo usan CI y el despliegue) |
 | Concurrencia | PySwip **no es seguro con varios hilos**: la aplicación corre con un solo proceso y un solo hilo, o serializa las llamadas a Prolog. I3 e I4 deben respetarlo |
 | Codificación | UTF-8 en todos los archivos. Los archivos `.pl` declaran `:- encoding(utf8).` |
@@ -290,7 +290,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `/consulta/<consulta_id>/informe` | Informe final del caso | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
-**Persistencia:** consultas, bitácoras y cambios del módulo administrativo se guardan en `data/`, que es un volumen de Docker. Los cambios del administrador deben seguir presentes tras reiniciar el contenedor y reflejarse en los hechos que usa el motor de inferencia.
+**Persistencia.** Flask usa `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo en PostgreSQL. Compose usa un volumen local para PostgreSQL y Heroku usa el add-on Heroku Postgres. Al reiniciar, el módulo administrativo recupera sus cambios para que el motor vuelva a usar los hechos actualizados.
 
 **Bitácora:** cada acción del usuario genera un registro con `fecha_hora`, `consulta_id`, `accion` (mismo nombre que el endpoint: `interrogar`, `solicitar_prueba`, `pista`…) y `detalle`.
 
@@ -459,14 +459,14 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 * Si el motor indica `requiere_referencia`, la interfaz lo muestra claramente junto al tratamiento.
 
 **T3.5 Bitácora**
-* Persistir en `data/` (volumen Docker). Formato de registro de la sección 4.5.
+* Persistir en PostgreSQL mediante `DATABASE_URL`. Formato de registro de la sección 4.5.
 
 **T3.6 Informe final**
 * Debe incluir como mínimo: diagnóstico, tratamiento y medicamentos descartados (requisito obligatorio), más la explicación de reglas activadas.
 * Si se hace la exportación a PDF (opcional), parte de este informe.
 
 **T3.7 Documentación técnica**
-* Diagrama de componentes: interfaz web → API Flask → PySwip → motor Prolog, y persistencia en `data/`.
+* Diagrama de componentes: interfaz web → API Flask → PySwip → motor Prolog, y persistencia en PostgreSQL.
 * Entregar a I1 a más tardar el 12/12 a las 12:00.
 
 **T3.8 Manual de usuario**
@@ -478,13 +478,13 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 
 | ID | Tarea (qué) | Entrega | Milestone | Etiqueta |
 | :--- | :--- | :---: | :---: | :---: |
-| T4.1 | `Dockerfile` y `docker-compose.yml` funcionales (Python + SWI-Prolog + PySwip), con volumen `data/` | **08/12** | M1 | `devops` |
+| T4.1 | `Dockerfile` y `docker-compose.yml` funcionales (Python + SWI-Prolog + PySwip), con PostgreSQL y volumen local | **08/12** | M1 | `devops` |
 | T4.2 | Flujo de GitHub Actions: construcción y ejecución de pruebas de Prolog y de Python en cada PR | **08/12** | M1 | `devops` |
 | T4.3 | Reglas de protección de `develop` y `main`: PR obligatorio, 1 aprobación de otro integrante y CI en verde | 08/12 | M1 | `devops` |
 | T4.4 | Caso clínico 3 — Problema respiratorio (`caso_respiratorio.pl`) | 09/12 | M2 | `prolog` |
 | T4.5 | Pruebas automatizadas de la base de conocimiento: mínimo 10 casos de prueba que cubran los 3 casos y las 16 inferencias | 10/12 | M3 | `prolog` |
 | T4.6 | Pruebas automatizadas de la API (consulta y administración) | 11/12 | M4 | `python` |
-| T4.7 | Máquina virtual en AWS o GCP, despliegue del sistema y paso de CD (despliegue automático al integrar en `main`, es decir, en cada merge `develop → main`) | 11/12 | M4 | `devops` |
+| T4.7 | Heroku Cedar, despliegue Docker del sistema y paso de CD (despliegue automático al integrar en `main`, es decir, en cada merge `develop → main`) | 11/12 | M4 | `devops` |
 | T4.8 | Documentación técnica: guía de instalación (local y en la nube), diagrama de despliegue, CI/CD y resultados de las pruebas | 12/12, 12:00 | M5 | `docs` |
 | T4.9 | Manual de usuario: sección de resolución de problemas comunes | 12/12, 12:00 | M5 | `docs` |
 
@@ -493,7 +493,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 **T4.1 Docker**
 * Requiere el `requirements.txt` y la ruta de arranque de I3 (T3.1), ambos del 08/12; coordinar con I3 durante ese día.
 * La versión de SWI-Prolog debe ser la de la sección 4.3, la misma en Docker y en CI.
-* Exponer el puerto 5000 en el contenedor; el despliegue lo publica en el 80.
+* Usar el puerto 5000 en local y el puerto `PORT` que asigna Heroku en producción.
 
 **T4.2 CI**
 * Las pruebas corren dentro de la misma imagen Docker para evitar diferencias de entorno.
@@ -521,9 +521,9 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 * Coordinar con I3 e I1 el orden en que van quedando listos los endpoints.
 
 **T4.7 Despliegue**
-* La creación de la máquina virtual no depende de nadie y puede adelantarse; el despliegue final necesita el sistema integrado del 11/12.
-* Las credenciales (llave SSH, IP) van como *secrets* de GitHub Actions; nunca en el repositorio.
-* La máquina debe quedar encendida y accesible hasta después de la calificación del 13/12. Publicar la URL pública en el README.
+* La cuenta y la app Cedar de Heroku pueden prepararse antes. El despliegue final necesita el sistema integrado y la validación de PostgreSQL.
+* La credencial `HEROKU_API_KEY` se configura como secreto de GitHub Actions.
+* La aplicación debe quedar accesible hasta después de la calificación del 13/12. Publicar la URL pública en el README.
 * Avisar a I1 e I3 en cuanto esté desplegado: lo necesitan para las capturas del manual.
 
 **T4.8 y T4.9 Documentación**
@@ -567,7 +567,7 @@ La "pista al sistema" **no** es opcional: está en el módulo de consulta obliga
 | :--- | :--- | :--- | :--- | :--- |
 | **Mar 08/12** | T1.1 (antes de 11:00), T1.2, T1.3, T1.7 (M1) | T2.1, T2.2 | T3.1 | T4.1, T4.2, T4.3 |
 | **Mié 09/12** | T1.4, T1.5 v1, T1.7 (M2) | T2.3, T2.4, T2.5; inicio de T2.6 | T3.2, T3.3 | T4.4; inicio de T4.5 |
-| **Jue 10/12** | T1.6 (inicio), T1.7 (M3) | T2.6, T2.7 | T3.4, T3.5 | T4.5; inicio de T4.6 y creación de la VM (T4.7) |
+| **Jue 10/12** | T1.6 (inicio), T1.7 (M3) | T2.6, T2.7 | T3.4, T3.5 | T4.5; inicio de T4.6 y preparación de Heroku (T4.7) |
 | **Vie 11/12** | T1.6 (cierre), T1.7 (M4), opcional TO.1 | T2.8, T2.9, opcional TO.2 | T3.6, T3.7, opcional TO.3 | T4.6, T4.7, opcional TO.4 |
 | **Sáb 12/12** | T1.5 final, T1.8, T1.9, T1.10, T1.11, T1.12, T1.7 (M5) | Apoyo en documentación y revisiones | T3.8 | T4.8, T4.9 |
 | **Sáb 12/12 (todos)** | TC.5 a las 16:00, TC.6 y TC.7 | | | |
@@ -631,7 +631,7 @@ gantt
 | T1.6 | T3.1 (08/12) y `listar_base` de T2.7 (10/12) | No | La vista de la base de conocimiento es lo último del módulo |
 | T3.6 | T3.4 y T3.5 (propias) | No | — |
 | T4.6 | Endpoints de T3.3–T3.5 y T1.6 | No | Probar los endpoints a medida que se integran |
-| T4.7 | Sistema integrado del 11/12 | No | Crear la VM y el paso de CD el 10/12 |
+| T4.7 | Sistema integrado del 11/12 | No | Preparar Heroku y el paso de CD el 10/12 |
 | T2.9 | Resultados de T4.5 | No | T2.8 |
 | T1.8, T3.8 | T4.7 (URL pública, 11/12) | No | Redactar los pasos sin capturas |
 | T1.9 | T2.8, T3.7, T4.8 (12/12, 12:00) | Sí, al final | Redactar las secciones propias |
@@ -705,7 +705,7 @@ Cada requisito del enunciado y de la rúbrica tiene un responsable. Si algo no a
 | CI/CD básico | T4.2, T4.7 | I4 |
 | Mínimo 10 casos de prueba; 80 %+ de consultas correctas | T4.5, T2.9 | I4, I2 |
 | Pruebas documentadas con sus resultados | T4.8 | I4 |
-| Despliegue en VM de AWS o GCP accesible | T4.7 | I4 |
+| Despliegue Docker en Heroku accesible | T4.7 | I4 |
 
 ### 13.4 Entregables (sección 3.3) y requisitos de la rúbrica (sección 9.1)
 

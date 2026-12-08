@@ -44,7 +44,7 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 │       ├── explicacion.pl          # Reglas activadas, explicación y pistas (I2)
 │       └── utilidades.pl           # Predicados auxiliares de listas y recursividad (I2)
 ├── app/                            # API, integración PySwip, vistas web (I3; módulo admin: I1)
-├── data/                           # Datos persistentes (consultas, bitácora, cambios del admin); volumen Docker
+├── data/                           # Archivos de trabajo locales; persistencia de la aplicación en PostgreSQL
 ├── tests/
 │   ├── prolog/                     # Pruebas de la base de conocimiento (I4)
 │   └── python/                     # Pruebas de la API (I4)
@@ -70,8 +70,8 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 | SWI-Prolog | 9.x (la misma versión en local, en Docker y en CI) |
 | PySwip | Versión fijada en `requirements.txt`, compatible con SWI-Prolog 9.x |
 | Framework web | Flask con plantillas Jinja2 (la interfaz se sirve desde Python, en un solo servicio) |
-| Puerto interno de la aplicación | `5000` (en la máquina virtual se expone en el puerto `80`) |
-| Servicio en Docker Compose | Nombre `app`; volumen montado en `./data` |
+| Puerto interno de la aplicación | `5000` (Heroku indica el puerto con `PORT`) |
+| Servicio en Docker Compose | Servicios `app` y `db`. PostgreSQL 18 usa un volumen Docker |
 | Endpoint de salud | `GET /health` → `{"status": "ok"}` (lo usan CI y el despliegue) |
 | Concurrencia | PySwip **no es seguro con varios hilos**: la aplicación corre con un solo proceso y un solo hilo, o serializa las llamadas a Prolog. I3 e I4 deben respetarlo |
 | Codificación | UTF-8 en todos los archivos. Los archivos `.pl` declaran `:- encoding(utf8).` |
@@ -206,7 +206,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `/consulta/<consulta_id>/informe` | Informe final del caso | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
-**Persistencia:** consultas, bitácoras y cambios del módulo administrativo se guardan en `data/`, que es un volumen de Docker. Los cambios del administrador deben seguir presentes tras reiniciar el contenedor y reflejarse en los hechos que usa el motor de inferencia.
+**Persistencia.** Flask usa `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo en PostgreSQL. Compose usa un volumen local para PostgreSQL y Heroku usa el add-on Heroku Postgres. Al reiniciar, el módulo administrativo recupera sus cambios para que el motor vuelva a usar los hechos actualizados.
 
 **Bitácora:** cada acción del usuario genera un registro con `fecha_hora`, `consulta_id`, `accion` (mismo nombre que el endpoint: `interrogar`, `solicitar_prueba`, `pista`…) y `detalle`.
 
