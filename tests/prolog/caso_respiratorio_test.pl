@@ -2,6 +2,15 @@
 :- use_module(library(plunit)).
 :- begin_tests(caso_respiratorio).
 
+test(los_hechos_del_caso_admiten_clausulas_distribuidas) :-
+    forall(
+        ( source_file(user:caso(caso_respiratorio, _, _, _), Archivo),
+          source_file(user:Hecho, Archivo)
+        ),
+        ( assertion(predicate_property(user:Hecho, dynamic)),
+          assertion(predicate_property(user:Hecho, discontiguous))
+        )).
+
 test(paciente_y_restriccion_documentados) :-
     user:paciente(caso_respiratorio, _, Edad, Peso, f, no),
     assertion(Edad > 0),

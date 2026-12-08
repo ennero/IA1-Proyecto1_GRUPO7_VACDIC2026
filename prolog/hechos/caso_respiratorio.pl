@@ -6,6 +6,9 @@
 :- dynamic caso/4, paciente/6, alergia/2, enfermedad_cronica/2,
     tratamiento_actual/2, candidata/2, evidencia/4, resultado_prueba/3,
     inicio_evidencia/3, dias_evolucion/2, antecedente/3, declaracion/5, texto/2.
+:- discontiguous caso/4, paciente/6, alergia/2, enfermedad_cronica/2,
+    tratamiento_actual/2, candidata/2, evidencia/4, resultado_prueba/3,
+    inicio_evidencia/3, dias_evolucion/2, antecedente/3, declaracion/5, texto/2.
 
 % Paciente y hallazgos ficticios para el caso académico.
 
