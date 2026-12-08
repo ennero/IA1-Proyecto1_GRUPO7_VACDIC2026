@@ -33,7 +33,7 @@ A diferencia de un caso resuelto en papel, el sistema obliga a investigar progre
 | API e interfaz web                         | Python 3.11, Flask + Jinja2, PySwip |
 | Contenedores                               | Docker y Docker Compose             |
 | CI/CD                                      | GitHub Actions                      |
-| Despliegue                                 | Máquina virtual en AWS / GCP        |
+| Despliegue                                 | AWS EC2, Caddy y Amazon EBS        |
 
 Casos clínicos incluidos: **fiebre y dolor de cuerpo**, **malestar digestivo** y **problema respiratorio**.
 
@@ -66,7 +66,27 @@ feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ─�
 
 ## Instalación y ejecución
 
-_Sección a cargo de I4 (Docker, Compose y URL pública)._
+Instala Docker con el complemento Compose v2. La aplicación completa requiere
+el esqueleto Flask de [#13](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/13)
+y el punto de carga de Prolog de [#37](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/37).
+
+```bash
+# En Linux, usar el UID y GID del usuario que tiene ./data.
+export APP_UID="$(id -u)" APP_GID="$(id -g)"
+docker compose up --build --wait
+curl --fail http://127.0.0.1:5000/health
+```
+
+La API responde `{"status":"ok"}` en `/health`. La aplicación está en
+`http://127.0.0.1:5000`. El contenedor usa `app:create_app()` como punto de
+entrada WSGI por defecto. Si el equipo utiliza otro, colócalo en `WSGI_APP`
+en un archivo `.env` local o expórtalo antes de iniciar Compose.
+
+Detén el entorno con `docker compose down`. Las consultas, la bitácora y los cambios
+del administrador se conservan en `./data` cuando la aplicación los escribe allí.
+
+[Guía de CI, QA y despliegue en EC2](docs/operacion-y-qa.md).
+La URL pública se añadirá después de verificar el despliegue.
 
 ## Documentación
 

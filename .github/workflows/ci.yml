@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  entorno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      integracion: ${{ steps.integracion.outputs.disponible }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2
+
+      - name: Validar Compose e imagen base
+        run: |
+          docker compose config --quiet
+          docker build --target base --tag logic-detective-base:ci .
+          docker run --rm logic-detective-base:ci python -c 'import sys; assert sys.version_info[:2] == (3, 11)'
+          docker run --rm logic-detective-base:ci swipl -q -g 'current_prolog_flag(version_data,swi(9,_,_,_))' -t halt
+
+      - name: Verificar archivos de integración
+        id: integracion
+        env:
+          PR_DEVELOP: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+        run: |
+          faltantes=()
+          [[ -s requirements.txt ]] || faltantes+=(requirements.txt)
+          [[ -d app ]] || faltantes+=(app)
+          [[ -s prolog/main.pl ]] || faltantes+=(prolog/main.pl)
+
+          if (( ${#faltantes[@]} == 0 )); then
+            echo "disponible=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$PR_DEVELOP" == true ]]; then
+            # El primer padre del merge de prueba es la base usada en este checkout.
+            base=$(git rev-parse --verify HEAD^1)
+            for archivo in "${faltantes[@]}"; do
+              if git cat-file -e "$base:$archivo" 2>/dev/null; then
+                echo "::error::El PR eliminó o dejó vacío un archivo de integración de develop: $archivo"
+                exit 1
+              fi
+            done
+            echo "::notice::Entorno validado. La integración sigue pendiente de archivos que también faltan en develop: ${faltantes[*]}"
+            echo "disponible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "::error::Faltan archivos requeridos para ejecutar la aplicación: ${faltantes[*]}"
+          exit 1
+
+  pruebas:
+    needs: entorno
+    if: needs.entorno.outputs.integracion == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Configurar permisos del volumen de pruebas
+        run: |
+          {
+            echo "APP_UID=$(id -u)"
+            echo "APP_GID=$(id -g)"
+          } >> "$GITHUB_ENV"
+
+      - name: Levantar la aplicación
+        run: docker compose up --build --wait --wait-timeout 90
+
+      - name: Ejecutar pruebas de Python y Prolog
+        run: |
+          docker compose exec -T app python -m unittest discover -s tests/python -v
+          docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult('tests/prolog/contrato.pl'), run_tests" -t halt
+
+      - name: Empaquetar la versión probada
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+        run: |
+          mkdir release
+          docker tag "$(docker compose images -q app)" "logic-detective:$GITHUB_SHA"
+          docker save --output release/image.tar "logic-detective:$GITHUB_SHA"
+          cp deploy/compose.yml deploy/Caddyfile release/
+          tar -czf release.tar.gz -C release image.tar compose.yml Caddyfile
+
+      - name: Guardar el paquete de producción
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ec2-release
+          path: release.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Mostrar registros en caso de error
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Detener el entorno de pruebas
+        if: always()
+        run: docker compose down
+
+  desplegar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: produccion-ec2
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      EC2_RELEASE_BUCKET: ${{ vars.EC2_RELEASE_BUCKET }}
+      EC2_PUBLIC_URL: ${{ vars.EC2_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ec2-release
+      - uses: aws-actions/configure-aws-credentials@ec61189d14ec14c8efccab744f656cffd0e33f37 # v6.1.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      - name: Publicar y comprobar en EC2
+        run: bash deploy/send-ec2-release.sh release.tar.gz
