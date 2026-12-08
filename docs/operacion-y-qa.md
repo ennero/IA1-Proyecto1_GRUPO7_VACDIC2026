@@ -3,9 +3,15 @@
 ## Desarrollo y CI
 
 Sigue la [instalación del README](../README.md#instalación-y-ejecución).
-Docker Compose levanta el servicio `app`. GitHub Actions construye su misma
-imagen en los PR a `develop` y `main`, y ejecuta las pruebas dentro del
-contenedor. El check aparece en el workflow **CI**, trabajo **pruebas**.
+Docker Compose levanta el servicio `app`. En el workflow **CI**, el trabajo
+**entorno** valida Compose, la imagen base y los archivos de integración. El
+trabajo **pruebas** construye la aplicación y ejecuta las pruebas dentro del
+contenedor.
+
+Mientras falten las entregas #13 y #37 en la rama base, un borrador hacia
+`develop` puede validar el entorno con **pruebas** omitido. Al marcarlo como
+listo, CI vuelve a correr y exige los archivos de la aplicación. Los PR a
+`main` y las publicaciones también exigen una aplicación completa.
 
 ```bash
 docker compose config --quiet

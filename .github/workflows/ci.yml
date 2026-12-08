@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
 
@@ -14,11 +15,15 @@ defaults:
     shell: bash
 
 jobs:
-  pruebas:
+  entorno:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      integracion: ${{ steps.integracion.outputs.disponible }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2
 
       - name: Validar Compose e imagen base
         run: |
@@ -28,11 +33,45 @@ jobs:
           docker run --rm logic-detective-base:ci swipl -q -g 'current_prolog_flag(version_data,swi(9,_,_,_))' -t halt
 
       - name: Verificar archivos de integración
+        id: integracion
+        env:
+          BORRADOR_DEVELOP: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.base_ref == 'develop' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [[ ! -s requirements.txt || ! -d app || ! -s prolog/main.pl ]]; then
-            echo "::error::Faltan requirements.txt, app/ o prolog/main.pl. Integra #13 y #37 antes de ejecutar la aplicación."
-            exit 1
+          faltantes=()
+          [[ -s requirements.txt ]] || faltantes+=(requirements.txt)
+          [[ -d app ]] || faltantes+=(app/)
+          [[ -s prolog/main.pl ]] || faltantes+=(prolog/main.pl)
+
+          if (( ${#faltantes[@]} == 0 )); then
+            echo "disponible=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          if [[ "$BORRADOR_DEVELOP" == true ]]; then
+            git cat-file -e "${BASE_SHA}^{commit}"
+            if ! git cat-file -e "$BASE_SHA:requirements.txt" ||
+               ! git cat-file -e "$BASE_SHA:app" ||
+               ! git cat-file -e "$BASE_SHA:prolog/main.pl"; then
+              echo "::notice::Entorno validado. Integración pendiente de #13 y #37. Faltan: ${faltantes[*]}"
+              echo "disponible=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "::error::Faltan archivos requeridos para ejecutar la aplicación: ${faltantes[*]}"
+          exit 1
+
+  pruebas:
+    needs: entorno
+    if: needs.entorno.outputs.integracion == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Configurar permisos del volumen de pruebas
+        run: |
           {
             echo "APP_UID=$(id -u)"
             echo "APP_GID=$(id -g)"
