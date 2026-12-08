@@ -5,6 +5,7 @@ services:
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     environment:
       WSGI_APP: "${WSGI_APP:-app:create_app()}"
+    stop_grace_period: 35s
     ports:
       - "127.0.0.1:5000:5000"
     volumes:

@@ -5,6 +5,7 @@ services:
     image: "${APP_IMAGE:?Define APP_IMAGE con el tag de la versión}"
     pull_policy: never
     restart: unless-stopped
+    stop_grace_period: 35s
     environment:
       WSGI_APP: "${WSGI_APP:-app:create_app()}"
       SECRET_KEY: "${APP_SECRET_KEY:?Define APP_SECRET_KEY}"
@@ -23,7 +24,8 @@ services:
       app:
         condition: service_healthy
     environment:
-      CADDY_SITE: "${CADDY_SITE:?Define el nombre HTTPS de producción}"
+      CADDY_SITE: "${CADDY_SITE:?Define el dominio o la IPv4 pública de producción}"
+      CADDY_TLS_MODE: "${CADDY_TLS_MODE:-domain_tls}"
       CADDY_ADMIN_PASSWORD_HASH: "${CADDY_ADMIN_PASSWORD_HASH:?Define el hash de acceso administrativo}"
     ports:
       - "80:80"

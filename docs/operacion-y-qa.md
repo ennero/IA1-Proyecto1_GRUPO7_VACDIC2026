@@ -39,7 +39,8 @@ GitHub Actions → paquete en S3 privado → Systems Manager → EC2
    EC2 Linux x86_64 con Docker Engine, Compose v2, AWS CLI v2, SSM Agent,
    Python 3 y `curl`. Registra la instancia como nodo administrado en Systems
    Manager. Publica TCP `80` y `443` en su grupo de seguridad. Administra el
-   host con Session Manager y apunta el DNS del dominio a su IPv4 pública.
+   host con Session Manager. Apunta el DNS a la IPv4 pública o reserva una
+   Elastic IP si vas a publicar directamente por dirección IP.
 2. Monta el volumen EBS de datos en `/srv/logic-detective` y configura su
    montaje en `/etc/fstab` por UUID. Conserva ese volumen al terminar la
    instancia. Después de comprobar el montaje, crea el directorio de escritura
@@ -54,7 +55,9 @@ GitHub Actions → paquete en S3 privado → Systems Manager → EC2
    y `ssm:GetCommandInvocation` para leer el resultado de la orden.
 5. Copia [la plantilla de entorno](../deploy/production.env.example) a
    `/etc/logic-detective/production.env` con propietario `root` y modo
-   `0600`. Completa `CADDY_SITE` con el dominio, genera `APP_SECRET_KEY` con
+   `0600`. Completa `CADDY_SITE` con el dominio o la Elastic IP, sin prefijo
+   `https://`. Usa `CADDY_TLS_MODE=ip_tls` para la IP pública y
+   `CADDY_TLS_MODE=domain_tls` para un dominio. Genera `APP_SECRET_KEY` con
    `openssl rand -hex 32` y genera el hash administrativo con
    `docker run --rm -it caddy:2.11-alpine caddy hash-password`. Conserva las
    comillas simples alrededor del hash. Comparte la credencial de `admin`
@@ -64,7 +67,7 @@ GitHub Actions → paquete en S3 privado → Systems Manager → EC2
 
 En **Settings → Secrets and variables → Actions → Variables**, define
 `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `EC2_INSTANCE_ID`, `EC2_RELEASE_BUCKET`
-y `EC2_PUBLIC_URL` (por ejemplo, `https://logic.example.org`). Configura
+y `EC2_PUBLIC_URL` (la URL HTTPS del dominio o de la IP pública). Configura
 `EC2_DEPLOY_ENABLED=true` cuando el host, el DNS y los permisos estén listos.
 El siguiente merge a `main` publicará la imagen probada. Actions vincula el
 paquete al SHA de Git y a su suma SHA-256. El script verifica que EBS esté
