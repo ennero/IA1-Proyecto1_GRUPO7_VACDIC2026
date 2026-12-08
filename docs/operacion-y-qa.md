@@ -8,10 +8,11 @@ Docker Compose levanta el servicio `app`. En el workflow **CI**, el trabajo
 trabajo **pruebas** construye la aplicación y ejecuta las pruebas dentro del
 contenedor.
 
-Mientras falten las entregas #13 y #37 en la rama base, un borrador hacia
-`develop` puede validar el entorno con **pruebas** omitido. Al marcarlo como
-listo, CI vuelve a correr y exige los archivos de la aplicación. Los PR a
-`main` y las publicaciones también exigen una aplicación completa.
+Un PR a `develop` ejecuta **entorno** y omite **pruebas** si los archivos
+pendientes también faltan en la rama base. CI falla si el PR elimina alguno
+que ya existe en `develop`. Al incorporar los archivos de #13 y #37, CI
+ejecuta las pruebas de integración, incluso en borradores. Los PR a `main`
+y las publicaciones exigen una aplicación completa.
 
 ```bash
 docker compose config --quiet

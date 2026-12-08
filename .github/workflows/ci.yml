@@ -35,12 +35,12 @@ jobs:
       - name: Verificar archivos de integración
         id: integracion
         env:
-          BORRADOR_DEVELOP: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.base_ref == 'develop' }}
+          PR_DEVELOP: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           faltantes=()
           [[ -s requirements.txt ]] || faltantes+=(requirements.txt)
-          [[ -d app ]] || faltantes+=(app/)
+          [[ -d app ]] || faltantes+=(app)
           [[ -s prolog/main.pl ]] || faltantes+=(prolog/main.pl)
 
           if (( ${#faltantes[@]} == 0 )); then
@@ -48,15 +48,17 @@ jobs:
             exit 0
           fi
 
-          if [[ "$BORRADOR_DEVELOP" == true ]]; then
+          if [[ "$PR_DEVELOP" == true ]]; then
             git cat-file -e "${BASE_SHA}^{commit}"
-            if ! git cat-file -e "$BASE_SHA:requirements.txt" ||
-               ! git cat-file -e "$BASE_SHA:app" ||
-               ! git cat-file -e "$BASE_SHA:prolog/main.pl"; then
-              echo "::notice::Entorno validado. Integración pendiente de #13 y #37. Faltan: ${faltantes[*]}"
-              echo "disponible=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+            for archivo in "${faltantes[@]}"; do
+              if git cat-file -e "$BASE_SHA:$archivo" 2>/dev/null; then
+                echo "::error::El PR dejó sin un archivo de integración disponible en develop: $archivo"
+                exit 1
+              fi
+            done
+            echo "::notice::Entorno validado. La integración sigue pendiente de archivos que también faltan en develop: ${faltantes[*]}"
+            echo "disponible=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           echo "::error::Faltan archivos requeridos para ejecutar la aplicación: ${faltantes[*]}"
