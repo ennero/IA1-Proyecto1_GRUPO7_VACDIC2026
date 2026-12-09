@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · Logic Detective{% endblock %}
+{% block contenido %}
+  <section class="hero">
+    <div class="hero-texto">
+      <h1>Investiga el caso como un <span class="resalte">detective clínico</span></h1>
+      <p>
+        Sistema experto <strong>académico</strong> de diagnóstico diferencial y
+        recomendación segura de medicamentos. Elige un caso, investígalo paso a paso
+        —interrogar, examinar y pedir pruebas— y deja que el motor en
+        <strong>Prolog</strong> deduzca el diagnóstico y justifique cada conclusión
+        con las reglas que se activaron.
+      </p>
+      <div class="hero-chips">
+        <span class="chip">3 casos clínicos</span>
+        <span class="chip">Motor en Prolog</span>
+        <span class="chip">Uso académico</span>
+      </div>
+    </div>
+    <div class="hero-ilustracion" aria-hidden="true">
+      <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" role="img">
+        <circle cx="100" cy="92" r="80" fill="#ffffff" opacity="0.12"/>
+        <line x1="150" y1="140" x2="206" y2="190" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+        <circle cx="100" cy="90" r="58" fill="#ffffff" stroke="#17307a" stroke-width="7"/>
+        <g fill="#2b5bd7">
+          <rect x="90" y="58" width="20" height="64" rx="5"/>
+          <rect x="68" y="80" width="64" height="20" rx="5"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  {% if not prolog_ok %}
+    <p class="error">No se pudo cargar la base de conocimiento: {{ prolog_error }}</p>
+  {% endif %}
+
+  <section class="casos">
+    <h2>Casos disponibles</h2>
+    {% if casos %}
+    <ul class="lista-casos">
+      {% for caso in casos %}
+      <li class="caso" data-dificultad="{{ caso.dificultad }}">
+        <span class="caso-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </span>
+        <h3>{{ caso.nombre }}</h3>
+        <p class="motivo">{{ caso.motivo }}</p>
+        <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
+        <button type="button" class="iniciar" data-caso="{{ caso.caso_id }}">
+          Iniciar consulta <span aria-hidden="true">→</span>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vacio">No hay casos disponibles por ahora.</p>
+    {% endif %}
+  </section>
+
+  <section class="estado">
+    <h2>Mis consultas</h2>
+    {% if consultas %}
+    <ul class="lista-consultas">
+      {% for c in consultas %}
+      <li>
+        <a href="/consulta/{{ c.consulta_id }}">{{ nombres.get(c.caso_id, c.caso_id) }}</a>
+        <span class="etiqueta-estado {{ 'completada' if c.estado == 'completada' else 'iniciada' }}">
+          {{ 'Completada' if c.estado == 'completada' else 'Iniciada' }}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vacio">Todavía no has iniciado ninguna consulta. Elige un caso para empezar.</p>
+    {% endif %}
+  </section>
+
+  <p class="nota-academica">
+    Sistema con fines exclusivamente académicos; no sustituye el criterio de un
+    profesional de la salud y no debe usarse con pacientes reales.
+  </p>
+
+  <script>
+    // Al volver con "Atrás" el navegador puede restaurar la página con el botón
+    // aún deshabilitado; lo reactivamos siempre que la página se muestra.
+    window.addEventListener('pageshow', function () {
+      document.querySelectorAll('.iniciar').forEach(function (boton) {
+        boton.disabled = false;
+      });
+    });
+
+    document.querySelectorAll('.iniciar').forEach(function (boton) {
+      boton.addEventListener('click', async function () {
+        boton.disabled = true;
+        try {
+          const resp = await fetch('/api/consultas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ caso_id: boton.dataset.caso })
+          });
+          const json = await resp.json();
+          if (json.ok) {
+            window.location = '/consulta/' + json.data.consulta_id;
+          } else {
+            alert(json.error);
+            boton.disabled = false;
+          }
+        } catch (e) {
+          alert('No se pudo iniciar la consulta. Inténtalo de nuevo.');
+          boton.disabled = false;
+        }
+      });
+    });
+  </script>
+{% endblock %}
+
+{% block pie %}
+  <footer class="contenedor">
+    <p>Logic Detective · Sistema experto académico de diagnóstico diferencial · IA-1</p>
+  </footer>
+{% endblock %}

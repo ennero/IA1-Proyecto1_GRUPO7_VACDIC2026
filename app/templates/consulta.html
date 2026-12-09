@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Consulta · Logic Detective{% endblock %}
+{% block contenido %}
+  <p class="volver"><a href="/">← Volver al inicio</a></p>
+  <section class="panel">
+    <h2>Módulo de consulta{% if nombre %}: {{ nombre }}{% endif %}</h2>
+    <p>
+      Consulta #{{ consulta.consulta_id }} — estado:
+      <span class="etiqueta-estado {{ 'completada' if consulta.estado == 'completada' else 'iniciada' }}">
+        {{ 'Completada' if consulta.estado == 'completada' else 'Iniciada' }}
+      </span>
+    </p>
+    <p class="vacio">
+      La investigación paso a paso (motivo y datos del paciente, candidatas,
+      interrogar, antecedentes, examen, pruebas y línea temporal) se construye en la
+      tarea T3.3, y el análisis en T3.4.
+    </p>
+  </section>
+{% endblock %}
