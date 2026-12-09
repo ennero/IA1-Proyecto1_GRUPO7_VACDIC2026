@@ -33,87 +33,73 @@ y [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26).
 | API y persistencia | Consulta completa, operaciones de administración y recuperación de cambios al recrear el contenedor. |
 | Producción | HTTPS válido, `/health` en verde, acceso administrativo autenticado y recorrido completo de cada integrante. |
 
-## Producción en EC2
+## Producción en Heroku
 
 ```text
-Navegador → HTTPS :443 → Caddy → app:5000 → data/ (EBS)
-GitHub Actions → paquete en S3 privado → Systems Manager → EC2
+Navegador → HTTPS de Heroku → dyno web (Flask + PySwip + Prolog)
+                                            │
+                                      Heroku Postgres
+GitHub Actions → imagen probada → Heroku Container Registry
 ```
 
-### Preparar los recursos
+### Preparar la aplicación
 
-1. Confirma el plan de AWS, el saldo y la elegibilidad de los recursos. Usa una
-   EC2 Linux x86_64 con Docker Engine, Compose v2, AWS CLI v2, SSM Agent,
-   Python 3 y `curl`. Registra la instancia como nodo administrado en Systems
-   Manager. Publica TCP `80` y `443` en su grupo de seguridad. Administra el
-   host con Session Manager. Apunta el DNS a la IPv4 pública o reserva una
-   Elastic IP si vas a publicar directamente por dirección IP.
-2. Monta el volumen EBS de datos en `/srv/logic-detective` y configura su
-   montaje en `/etc/fstab` por UUID. Conserva ese volumen al terminar la
-   instancia. Después de comprobar el montaje, crea el directorio de escritura
-   con `sudo install -d -o 1000 -g 1000 -m 0750 /srv/logic-detective/data`.
-3. Crea un bucket S3 privado en la misma región y mantén el bloqueo de acceso
-   público. El prefijo `releases/` almacena los paquetes de despliegue.
-   Permite al rol de la EC2 leer esos objetos y usar Systems Manager.
-4. Crea el rol de despliegue de GitHub por OIDC. Limita la confianza al
-   repositorio `ennero/IA1-Proyecto1_GRUPO7_VACDIC2026`, a `refs/heads/main` y
-   a la audiencia `sts.amazonaws.com`. Concede escritura en `releases/`,
-   `ssm:SendCommand` sobre `AWS-RunShellScript` y la instancia de producción,
-   y `ssm:GetCommandInvocation` para leer el resultado de la orden.
-5. Copia [la plantilla de entorno](../deploy/production.env.example) a
-   `/etc/logic-detective/production.env` con propietario `root` y modo
-   `0600`. Completa `CADDY_SITE` con el dominio o la Elastic IP, sin prefijo
-   `https://`. Usa `CADDY_TLS_MODE=ip_tls` para la IP pública y
-   `CADDY_TLS_MODE=domain_tls` para un dominio. Genera `APP_SECRET_KEY` con
-   `openssl rand -hex 32` y genera el hash administrativo con
-   `docker run --rm -it caddy:2.11-alpine caddy hash-password`. Conserva las
-   comillas simples alrededor del hash. Comparte la credencial de `admin`
-   con el equipo por un canal privado.
+1. Confirma el crédito aplicado y los planes disponibles en la cuenta.
+   La configuración propuesta usa un dyno Basic y Heroku Postgres
+   Essential‑0, con un costo base publicado [de USD 12 al mes](https://devcenter.heroku.com/articles/usage-and-billing).
+   Consulta [los requisitos del beneficio estudiantil](https://www.heroku.com/students/).
+2. Crea una aplicación [Cedar con el stack `container`](https://devcenter.heroku.com/articles/container-registry-and-runtime).
+   Adjunta [Heroku Postgres Essential‑0](https://devcenter.heroku.com/articles/provisioning-heroku-postgres)
+   y elige PostgreSQL 18 para igualar Compose. Heroku inyecta `DATABASE_URL` y
+   el contenedor escucha el puerto dinámico `PORT`.
 
-### Habilitar y verificar el despliegue
+   ```bash
+   heroku create "$HEROKU_APP_NAME" --stack container
+   heroku addons:create heroku-postgresql:essential-0 --app "$HEROKU_APP_NAME" -- --version=18
+   heroku pg:wait --app "$HEROKU_APP_NAME"
+   ```
 
-En **Settings → Secrets and variables → Actions → Variables**, define
-`AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `EC2_INSTANCE_ID`, `EC2_RELEASE_BUCKET`
-y `EC2_PUBLIC_URL` (la URL HTTPS del dominio o de la IP pública). Configura
-`EC2_DEPLOY_ENABLED=true` cuando el host, el DNS y los permisos estén listos.
-El siguiente merge a `main` publicará la imagen probada. Actions vincula el
-paquete al SHA de Git y a su suma SHA-256. El script verifica que EBS esté
-montado antes de iniciar la aplicación.
+3. Configura `SECRET_KEY` en Heroku según el contrato de Flask. Prepara las
+   migraciones idempotentes que crean el esquema en el primer arranque.
+   Las consultas, la bitácora, los cambios
+   administrativos y los hechos editables deben poder recuperarse desde
+   PostgreSQL al arrancar otro dyno. Para producción, el cliente de PostgreSQL
+   debe exigir TLS. Para desarrollo, Compose proporciona `DATABASE_URL` y un
+   volumen de PostgreSQL.
+4. Comprueba el acceso al módulo administrativo mediante la autenticación de
+   Flask en #6. Prueba que una consulta y una edición administrativa siguen
+   presentes después de reiniciar el servicio y que Prolog consume los hechos
+   recuperados. Aplica esta prueba también en Heroku antes de publicar la URL.
 
-Verifica `/health` desde fuera de EC2 y confirma que aparece la pantalla
-principal. Prueba el acceso administrativo y completa los recorridos del
-equipo. Publica la URL en el README después de verificarla. Coordina con I1
-el tag `v1.0` sobre el commit desplegado.
+### Publicar y verificar
 
-### Recuperar una versión o los datos
+En GitHub, define `HEROKU_APP_NAME` como variable de Actions y agrega
+`HEROKU_API_KEY` como secreto con acceso a esa app. Activa
+`HEROKU_DEPLOY_ENABLED=true` después de comprobar la persistencia y el acceso
+administrativo en Compose. Un merge a `main` ejecuta las pruebas, conserva la
+imagen probada y publica esa imagen en Docker Manifest V2 Schema 2. Para
+reintentar, ejecuta **CI** en Actions con la rama `main`. El flujo comprueba
+que el dyno web de la nueva versión esté activo y que `/health` responda por HTTPS.
+Tras la primera publicación, confirma el tipo de dyno con
+`heroku ps --app "$HEROKU_APP_NAME"` y elige Basic si la cuenta quedó en Eco.
+Publica la URL en el README después del recorrido de humo.
 
-Si falla la comprobación de una publicación, la orden SSM intenta volver a
-la última versión sana y marca el despliegue como fallido. Los directorios de
-versión quedan bajo `/opt/logic-detective/releases`. Para una recuperación
-manual por Session Manager, usa el puntero `previous` y vuelve a comprobar la
-URL pública.
+### Recuperar una versión
 
-```bash
-release="$(sudo readlink -f /opt/logic-detective/previous)"
-revision="$(sudo cat "$release/revision")"
-sudo env APP_IMAGE="logic-detective:$revision" docker compose \
-  --env-file /etc/logic-detective/production.env \
-  -f "$release/compose.yml" up -d --wait --wait-timeout 90
-# Sustituye el dominio por la URL pública.
-curl --fail https://logic.example.org/health
-```
-
-Después de verificar la recuperación manual, actualiza el puntero de la versión
-activa con `sudo ln -sfn "$release" /opt/logic-detective/current`. Un cambio de
-imagen conserva el contenido de EBS. Para restaurar datos, detén temporalmente
-las escrituras y recupera un respaldo de EBS probado.
+Si la nueva versión falla el chequeo de salud, el flujo solicita recuperar
+la última versión que estaba sana, si existe. Revisa la versión activa y los
+registros con `heroku releases --app "$HEROKU_APP_NAME"` y
+`heroku logs --app "$HEROKU_APP_NAME"`. Para una recuperación manual, ejecuta
+`heroku releases:rollback vN --app "$HEROKU_APP_NAME"` y verifica la URL pública.
+El rollback de la aplicación conserva los datos de PostgreSQL. Trata los
+respaldos y las migraciones de la base de datos por separado.
 
 ## Problemas comunes
 
 | Síntoma | Qué revisar |
 | --- | --- |
 | Faltan `requirements.txt` o `prolog/main.pl` | Actualiza tu rama desde `develop` después de integrar #13 y #37. |
-| El contenedor falla al arrancar | Ejecuta `docker compose logs app`. Confirma el valor de `WSGI_APP` y comprueba los permisos de `./data`. |
-| HTTPS todavía falla | Comprueba que el DNS apunte a EC2, que respondan los puertos 80 y 443 y revisa los registros de Caddy. |
-| La administración solicita credenciales | Usa el usuario `admin` y la contraseña compartida por el equipo. |
-| Un cambio desaparece al reiniciar | Confirma el montaje activo de `./data` en local o de EBS en producción y registra cómo se reprodujo. |
+| El contenedor falla al arrancar | Ejecuta `docker compose logs app`. Confirma el valor de `WSGI_APP` y la conexión indicada en `DATABASE_URL`. |
+| HTTPS todavía falla | Usa la URL oficial de Heroku y revisa el estado del dyno, su puerto y sus registros. |
+| La administración solicita credenciales | Usa la cuenta de demostración acordada con I1. |
+| Un cambio desaparece al reiniciar | Confirma que el módulo persiste en PostgreSQL y que lee los cambios al arrancar. |

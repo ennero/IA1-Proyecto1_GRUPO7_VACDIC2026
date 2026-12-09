@@ -5,8 +5,29 @@ services:
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     environment:
       WSGI_APP: "${WSGI_APP:-app:create_app()}"
+      DATABASE_URL: "${DATABASE_URL:-postgresql://logic:logic_local@db:5432/logic_detective}"
+    depends_on:
+      db:
+        condition: service_healthy
     stop_grace_period: 35s
     ports:
       - "127.0.0.1:5000:5000"
     volumes:
       - ./data:/srv/app/data:Z
+
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: logic_detective
+      POSTGRES_USER: logic
+      POSTGRES_PASSWORD: logic_local
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "logic", "--dbname", "logic_detective"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+volumes:
+  postgres_data:

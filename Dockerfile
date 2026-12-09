@@ -27,4 +27,4 @@ EXPOSE 5000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=15s --retries=5 \
     CMD ["python", "tests/python/test_salud.py"]
 
-CMD ["sh", "-c", "exec gunicorn --workers 1 --threads 1 --bind 0.0.0.0:5000 \"$WSGI_APP\""]
+CMD ["sh", "-c", "exec gunicorn --workers 1 --threads 1 --bind \"0.0.0.0:${PORT:-5000}\" \"$WSGI_APP\""]

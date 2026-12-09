@@ -6,6 +6,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -88,20 +89,17 @@ jobs:
           docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult('tests/prolog/contrato.pl'), run_tests" -t halt
 
       - name: Empaquetar la versión probada
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         run: |
-          mkdir release
           docker tag "$(docker compose images -q app)" "logic-detective:$GITHUB_SHA"
-          docker save --output release/image.tar "logic-detective:$GITHUB_SHA"
-          cp deploy/compose.yml deploy/Caddyfile release/
-          tar -czf release.tar.gz -C release image.tar compose.yml Caddyfile
+          docker save --output image.tar "logic-detective:$GITHUB_SHA"
 
       - name: Guardar el paquete de producción
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: ec2-release
-          path: release.tar.gz
+          name: heroku-image
+          path: image.tar
           if-no-files-found: error
           retention-days: 3
 
@@ -114,28 +112,24 @@ jobs:
         run: docker compose down
 
   desplegar:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
     needs: pruebas
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
-      group: produccion-ec2
+      group: produccion-heroku
       cancel-in-progress: false
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
-      EC2_RELEASE_BUCKET: ${{ vars.EC2_RELEASE_BUCKET }}
-      EC2_PUBLIC_URL: ${{ vars.EC2_PUBLIC_URL }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: ec2-release
-      - uses: aws-actions/configure-aws-credentials@ec61189d14ec14c8efccab744f656cffd0e33f37 # v6.1.0
-        with:
-          aws-region: ${{ vars.AWS_REGION }}
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-      - name: Publicar y comprobar en EC2
-        run: bash deploy/send-ec2-release.sh release.tar.gz
+          name: heroku-image
+      - name: Instalar Skopeo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq skopeo
+      - name: Publicar y comprobar en Heroku
+        env:
+          HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: bash deploy/heroku-release.sh image.tar

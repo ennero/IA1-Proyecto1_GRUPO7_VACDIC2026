@@ -33,7 +33,7 @@ A diferencia de un caso resuelto en papel, el sistema obliga a investigar progre
 | API e interfaz web                         | Python 3.11, Flask + Jinja2, PySwip |
 | Contenedores                               | Docker y Docker Compose             |
 | CI/CD                                      | GitHub Actions                      |
-| Despliegue                                 | AWS EC2, Caddy y Amazon EBS        |
+| Despliegue                                 | Heroku Cedar, Docker y Heroku Postgres |
 
 Casos clínicos incluidos: **fiebre y dolor de cuerpo**, **malestar digestivo** y **problema respiratorio**.
 
@@ -82,10 +82,15 @@ La API responde `{"status":"ok"}` en `/health`. La aplicación está en
 entrada WSGI por defecto. Si el equipo utiliza otro, colócalo en `WSGI_APP`
 en un archivo `.env` local o expórtalo antes de iniciar Compose.
 
-Detén el entorno con `docker compose down`. Las consultas, la bitácora y los cambios
-del administrador se conservan en `./data` cuando la aplicación los escribe allí.
+Compose inicia también PostgreSQL 18 con un volumen dedicado. La aplicación
+recibe su conexión en `DATABASE_URL`. La persistencia de consultas, bitácora y
+cambios administrativos queda sujeta a que los módulos de #13 y #6 guarden
+esos datos en PostgreSQL. El montaje `./data` queda disponible para archivos
+locales de trabajo.
 
-[Guía de CI, QA y despliegue en EC2](docs/operacion-y-qa.md).
+Detén el entorno con `docker compose down` para conservar el volumen de la base.
+
+[Guía de CI, QA y despliegue en Heroku](docs/operacion-y-qa.md).
 La URL pública se añadirá después de verificar el despliegue.
 
 ## Documentación
