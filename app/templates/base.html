@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Logic Detective: Diagnóstico y Farmacia{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <h1>Logic Detective: Diagnóstico y Farmacia</h1>
+    <p class="aviso-academico">
+      Sistema con fines exclusivamente académicos; no sustituye el criterio de un
+      profesional de la salud y no debe usarse con pacientes reales.
+    </p>
+  </header>
+
+  <main>
+    {% block contenido %}
+      <p>{{ contenido }}</p>
+    {% endblock %}
+  </main>
+
+  <footer>
+    {% if prolog_ok %}
+      <p>Base de conocimiento: cargada.</p>
+    {% else %}
+      <p>Base de conocimiento: pendiente ({{ prolog_error }}).</p>
+    {% endif %}
+  </footer>
+</body>
+</html>
