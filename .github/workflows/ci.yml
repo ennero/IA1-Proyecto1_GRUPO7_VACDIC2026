@@ -33,6 +33,12 @@ jobs:
           docker run --rm logic-detective-base:ci python -c 'import sys; assert sys.version_info[:2] == (3, 11)'
           docker run --rm logic-detective-base:ci swipl -q -g 'current_prolog_flag(version_data,swi(9,_,_,_))' -t halt
 
+      - name: Verificar los hechos del caso respiratorio
+        run: |
+          docker run --rm \
+            -v "$PWD/prolog:/casos:ro" -v "$PWD/tests/prolog:/pruebas:ro" logic-detective-base:ci \
+            swipl -q -g "consult('/casos/hechos/caso_respiratorio.pl'), consult('/pruebas/caso_respiratorio_test.pl'), run_tests" -t halt
+
       - name: Verificar archivos de integración
         id: integracion
         env:
