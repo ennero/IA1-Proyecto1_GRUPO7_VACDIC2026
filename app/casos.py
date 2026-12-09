@@ -17,7 +17,7 @@ def listar_casos(prolog):
     casos = []
     for fila in filas:
         dificultad = str(fila["Dificultad"])
-        _orden, etiqueta = _NIVELES.get(dificultad, (99, dificultad.capitalize()))
+        etiqueta = _NIVELES.get(dificultad, (99, dificultad.capitalize()))[1]
         casos.append(
             {
                 "caso_id": str(fila["Id"]),
