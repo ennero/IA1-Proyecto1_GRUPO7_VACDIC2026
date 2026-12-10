@@ -2,18 +2,180 @@
 {% block titulo %}Consulta · Logic Detective{% endblock %}
 {% block contenido %}
   <p class="volver"><a href="/">← Volver al inicio</a></p>
-  <section class="panel">
-    <h2>Módulo de consulta{% if nombre %}: {{ nombre }}{% endif %}</h2>
-    <p>
-      Consulta #{{ consulta.consulta_id }} — estado:
-      <span class="etiqueta-estado {{ 'completada' if consulta.estado == 'completada' else 'iniciada' }}">
-        {{ 'Completada' if consulta.estado == 'completada' else 'Iniciada' }}
-      </span>
-    </p>
-    <p class="vacio">
-      La investigación paso a paso (motivo y datos del paciente, candidatas,
-      interrogar, antecedentes, examen, pruebas y línea temporal) se construye en la
-      tarea T3.3, y el análisis en T3.4.
-    </p>
-  </section>
+
+  <header class="cabecera-consulta">
+    <h2>{{ titulo or "Consulta" }}</h2>
+    {% if motivo %}<p class="motivo-consulta">“{{ motivo }}”</p>{% endif %}
+    <p class="meta-consulta">Consulta #{{ consulta.consulta_id }} · investigación en curso</p>
+  </header>
+
+  <div class="investigacion">
+    <aside class="acciones">
+      <h3>Investigar</h3>
+      <button type="button" data-accion="paciente">Datos del paciente</button>
+      <button type="button" data-accion="candidatas">Candidatas</button>
+      <button type="button" data-accion="interrogar-paciente">Interrogar al paciente</button>
+      <button type="button" data-accion="interrogar-familiar">Interrogar a un familiar</button>
+      <button type="button" data-accion="antecedentes">Antecedentes</button>
+      <button type="button" data-accion="examen">Examen (síntomas y signos)</button>
+      <button type="button" data-accion="pruebas">Pruebas</button>
+      <button type="button" data-accion="linea-temporal">Línea temporal</button>
+    </aside>
+
+    <section class="hallazgos" id="hallazgos" aria-live="polite">
+      <p class="pista-inicial">Selecciona una acción para empezar a investigar el caso, como un detective clínico.</p>
+    </section>
+  </div>
+
+  <p class="nota-analisis">El análisis (criterios, contradicciones, probabilidades y diagnóstico) se construye en la tarea T3.4.</p>
+
+  <script>
+    const consultaId = {{ consulta.consulta_id }};
+    const base = "/api/consultas/" + consultaId;
+    const hallazgos = document.getElementById("hallazgos");
+
+    const SEXO = { f: "Femenino", m: "Masculino" };
+    const EMBARAZO = { si: "Sí", no: "No", no_aplica: "No aplica" };
+    const ESTADO = { presente: "Presente", ausente: "Ausente" };
+    const VALOR = { si: "Sí", no: "No" };
+    const TITULOS = {
+      "paciente": "Datos del paciente",
+      "candidatas": "Enfermedades candidatas",
+      "interrogar-paciente": "Interrogatorio al paciente",
+      "interrogar-familiar": "Interrogatorio a un familiar",
+      "antecedentes": "Antecedentes y factores de riesgo",
+      "examen": "Examen: síntomas y signos",
+      "pruebas": "Pruebas disponibles",
+      "linea-temporal": "Línea temporal"
+    };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    async function pedir(url, opciones) {
+      const resp = await fetch(url, opciones);
+      return resp.json();
+    }
+
+    function tarjeta(accion) {
+      let art = document.getElementById("hallazgo-" + accion);
+      if (!art) {
+        const pista = hallazgos.querySelector(".pista-inicial");
+        if (pista) pista.remove();
+        art = document.createElement("article");
+        art.className = "hallazgo";
+        art.id = "hallazgo-" + accion;
+        hallazgos.appendChild(art);
+      }
+      return art;
+    }
+
+    function pintar(accion, cuerpoHtml) {
+      const art = tarjeta(accion);
+      art.innerHTML = "<h3>" + esc(TITULOS[accion] || accion) + "</h3>" + cuerpoHtml;
+      art.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function lista(items, pinta) {
+      if (!items.length) return "<p class='vacio'>Sin información para mostrar.</p>";
+      return "<ul class='lista-hallazgo'>" + items.map(pinta).join("") + "</ul>";
+    }
+
+    function badge(clase, texto) {
+      return "<span class='badge " + clase + "'>" + esc(texto) + "</span>";
+    }
+
+    const render = {
+      "paciente": d => {
+        const p = d.paciente;
+        if (!p) return "<p class='vacio'>Sin datos del paciente.</p>";
+        const fila = (t, v) => "<div><dt>" + esc(t) + "</dt><dd>" + v + "</dd></div>";
+        let h = "<dl class='datos-paciente'>";
+        h += fila("Nombre", esc(p.nombre));
+        h += fila("Edad", p.edad + " años");
+        h += fila("Peso", p.peso_kg + " kg");
+        h += fila("Sexo", esc(SEXO[p.sexo] || p.sexo));
+        h += fila("Embarazo", esc(EMBARAZO[p.embarazo] || p.embarazo));
+        if (d.dias_evolucion != null) h += fila("Evolución", d.dias_evolucion + " días");
+        h += "</dl>";
+        const extra = (titulo, arr) => arr.length
+          ? "<p class='sub'>" + titulo + ": " + arr.map(esc).join(", ") + "</p>" : "";
+        h += extra("Alergias", d.alergias);
+        h += extra("Enfermedades crónicas", d.enfermedades_cronicas);
+        h += extra("Tratamiento actual", d.tratamiento_actual);
+        return h;
+      },
+      "candidatas": d => lista(d, c => "<li>" + esc(c.texto) + "</li>"),
+      "declaraciones": d => lista(d, x =>
+        "<li>" + esc(x.texto) + " " + badge("v-" + x.valor, VALOR[x.valor] || x.valor) + "</li>"),
+      "antecedentes": d => lista(d, a =>
+        "<li>" + esc(a.texto) + " <span class='tipo'>" + esc(a.tipo) + "</span></li>"),
+      "examen": d => lista(d, e =>
+        "<li>" + esc(e.texto) + " " + badge("e-" + e.estado, ESTADO[e.estado] || e.estado) + "</li>"),
+      "pruebas": d => d.length
+        ? "<ul class='lista-hallazgo'>" + d.map(p =>
+            "<li><span>" + esc(p.texto) + "</span>" +
+            "<button type='button' class='solicitar' data-prueba='" + esc(p.id) + "'>Solicitar</button>" +
+            "<div class='resultado' id='res-" + esc(p.id) + "'></div></li>").join("") + "</ul>"
+        : "<p class='vacio'>No hay pruebas disponibles.</p>",
+      "linea-temporal": d => lista(d, t =>
+        "<li><span class='dia'>Día " + (t.dia ?? "?") + "</span> " + esc(t.texto) + "</li>")
+    };
+
+    async function ejecutar(accion) {
+      try {
+        let json;
+        if (accion === "interrogar-paciente") {
+          json = await pedir(base + "/interrogar", postJson({ emisor: "paciente" }));
+          return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
+        }
+        if (accion === "interrogar-familiar") {
+          json = await pedir(base + "/interrogar", postJson({ emisor: "familiar" }));
+          return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
+        }
+        const rutas = {
+          "paciente": "", "candidatas": "/candidatas", "antecedentes": "/antecedentes",
+          "examen": "/examen", "pruebas": "/pruebas", "linea-temporal": "/linea-temporal"
+        };
+        json = await pedir(base + rutas[accion]);
+        return json.ok ? pintar(accion, render[accion](json.data)) : fallo(accion, json);
+      } catch (e) {
+        fallo(accion, { error: "No se pudo contactar al servidor." });
+      }
+    }
+
+    function postJson(cuerpo) {
+      return {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cuerpo)
+      };
+    }
+
+    function fallo(accion, json) {
+      pintar(accion, "<p class='error'>" + esc(json.error || "Error") + "</p>");
+    }
+
+    document.querySelectorAll(".acciones button").forEach(b =>
+      b.addEventListener("click", () => ejecutar(b.dataset.accion)));
+
+    // Solicitar una prueba (botones generados dinámicamente).
+    hallazgos.addEventListener("click", async e => {
+      const b = e.target.closest(".solicitar");
+      if (!b) return;
+      b.disabled = true;
+      const destino = document.getElementById("res-" + b.dataset.prueba);
+      try {
+        const json = await pedir(base + "/pruebas", postJson({ prueba_id: b.dataset.prueba }));
+        destino.innerHTML = json.ok
+          ? "<p class='texto-resultado'>" + esc(json.data.resultado) + "</p>"
+          : "<p class='error'>" + esc(json.error) + "</p>";
+      } catch (err) {
+        destino.innerHTML = "<p class='error'>No se pudo solicitar la prueba.</p>";
+        b.disabled = false;
+      }
+    });
+  </script>
 {% endblock %}

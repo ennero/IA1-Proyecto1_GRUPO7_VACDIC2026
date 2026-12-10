@@ -41,6 +41,15 @@ class RepositorioConsultas:
         with self._lock:
             return [dict(consulta) for consulta in self._consultas.values()]
 
+    def por_caso(self, caso_id):
+        """Consulta más reciente de un caso (para retomarla en vez de duplicar)."""
+        with self._lock:
+            encontrada = None
+            for consulta in self._consultas.values():
+                if consulta["caso_id"] == caso_id:
+                    encontrada = consulta
+            return dict(encontrada) if encontrada else None
+
     def marcar_completada(self, consulta_id, diagnostico_usuario):
         """Marca la consulta como completada (lo usará T3.4 al emitir diagnóstico)."""
         with self._lock:
