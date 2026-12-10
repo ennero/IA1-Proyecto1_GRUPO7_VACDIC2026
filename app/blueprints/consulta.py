@@ -1,15 +1,18 @@
 """
-Módulo de consulta 
+Módulo de consulta
 
-Pantalla de inicio (T3.2) y parte de investigación (T3.3): seleccionar caso,
-motivo y datos del paciente, candidatas, interrogar, antecedentes, examen,
-pruebas y línea temporal, con descubrimiento progresivo. Toda la información
-proviene de Prolog; aquí solo se leen hechos y se renderiza la interfaz.
+Pantalla de inicio, investigación progresiva  y análisis:
+seleccionar caso, investigar (paciente, candidatas, interrogatorio, antecedentes,
+examen, pruebas, línea temporal) y analizar (probabilidades, criterios,
+exclusiones, contradicciones, pista, tratamiento, explicación), emitir el diagnóstico final y ver el informe.
 """
+
+
+#  aquí solo se leen los resultados razonados y se renderiza la interfaz.
 
 from flask import Blueprint, abort, current_app, render_template, request
 
-from .. import investigacion
+from .. import analisis, investigacion
 from ..casos import ids_de_casos, listar_casos
 from ..responses import error, ok
 
@@ -28,6 +31,16 @@ def _caso_de(consulta_id):
     """Devuelve el caso_id de una consulta, o None si la consulta no existe."""
     consulta = _consultas().obtener(consulta_id)
     return consulta["caso_id"] if consulta else None
+
+
+def _consulta_lista(consulta_id):
+    """(caso_id, None) si la consulta existe y Prolog está listo; (None, error) si no."""
+    caso_id = _caso_de(consulta_id)
+    if caso_id is None:
+        return None, error("La consulta no existe.", 404)
+    if not _prolog().ready:
+        return None, error("La base de conocimiento no está disponible.", 503)
+    return caso_id, None
 
 
 # --- Rutas web -------------------------------------------------------------
@@ -49,6 +62,19 @@ def inicio():
         estados=estados,
         prolog_ok=prolog.ready,
         prolog_error=prolog.error,
+    )
+
+
+@bp.get("/mis-consultas")
+def mis_consultas():
+    """Módulo aparte: estado de los casos iniciados o completados."""
+    prolog = _prolog()
+    casos = listar_casos(prolog) if prolog.ready else []
+    nombres = {caso["caso_id"]: caso["nombre"] for caso in casos}
+    return render_template(
+        "mis_consultas.html",
+        consultas=_consultas().listar(),
+        nombres=nombres,
     )
 
 
@@ -98,11 +124,10 @@ def api_crear_consulta():
         return error(f"El caso '{caso_id}' no existe.", 404)
     # El estado es por caso: si ya hay una consulta de este caso, se retoma en
     # vez de crear otra (enunciado: "estado de los casos iniciados o completados").
-    existente = _consultas().por_caso(caso_id)
-    if existente is not None:
-        return ok({"consulta_id": existente["consulta_id"]})
-    consulta_id = _consultas().crear(caso_id)
-    return ok({"consulta_id": consulta_id}, 201)
+    # La búsqueda y la creación son atómicas (un solo lock) para que dos
+    # solicitudes simultáneas del mismo caso no generen consultas duplicadas.
+    consulta_id, creada = _consultas().crear_si_no_existe(caso_id)
+    return ok({"consulta_id": consulta_id}, 201 if creada else 200)
 
 
 @bp.get("/api/consultas")
@@ -186,7 +211,7 @@ def api_solicitar_prueba(consulta_id):
         return error("La base de conocimiento no está disponible.", 503)
     datos = request.get_json(silent=True) or {}
     prueba_id = datos.get("prueba_id")
-    if not prueba_id:
+    if not isinstance(prueba_id, str) or not prueba_id:
         return error("Falta el identificador de la prueba (prueba_id).")
     resultado = investigacion.resultado_prueba(_prolog(), caso_id, prueba_id)
     if resultado is None:
@@ -202,3 +227,88 @@ def api_linea_temporal(consulta_id):
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
     return ok(investigacion.linea_temporal(_prolog(), caso_id))
+
+
+# --- API: análisis de una consulta  --------------------
+
+@bp.get("/api/consultas/<int:consulta_id>/criterios")
+def api_criterios(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.criterios(_prolog(), caso_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/exclusiones")
+def api_exclusiones(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.exclusiones(_prolog(), caso_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/contradicciones")
+def api_contradicciones(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.contradicciones(_prolog(), caso_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/probabilidades")
+def api_probabilidades(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.probabilidades(_prolog(), caso_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/pista")
+def api_pista(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok({"pista": analisis.pista(_prolog(), caso_id)})
+
+
+@bp.get("/api/consultas/<int:consulta_id>/tratamiento")
+def api_tratamiento(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.tratamiento(_prolog(), caso_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/explicacion")
+def api_explicacion(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    return ok(analisis.explicacion(_prolog(), caso_id))
+
+
+@bp.post("/api/consultas/<int:consulta_id>/diagnostico")
+def api_diagnostico(consulta_id):
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    datos = request.get_json(silent=True) or {}
+    enfermedad = datos.get("enfermedad")
+    if not isinstance(enfermedad, str) or not enfermedad:
+        return error("Falta el diagnóstico (enfermedad).")
+    if enfermedad not in analisis.candidatas_ids(_prolog(), caso_id):
+        return error(f"'{enfermedad}' no es una enfermedad candidata del caso.", 404)
+    _consultas().marcar_completada(consulta_id, enfermedad)
+    return ok(analisis.veredicto(_prolog(), caso_id, enfermedad))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/informe")
+def api_informe(consulta_id):
+    consulta = _consultas().obtener(consulta_id)
+    if consulta is None:
+        return error("La consulta no existe.", 404)
+    if not _prolog().ready:
+        return error("La base de conocimiento no está disponible.", 503)
+    return ok(
+        analisis.informe(_prolog(), consulta["caso_id"], consulta["diagnostico_usuario"])
+    )
