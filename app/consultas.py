@@ -17,20 +17,37 @@ class RepositorioConsultas:
         self._consultas = {}
         self._siguiente_id = 1
 
+    def _nueva(self, caso_id):
+        """Crea el registro de una consulta (requiere tener el lock tomado)."""
+        consulta_id = self._siguiente_id
+        self._siguiente_id += 1
+        self._consultas[consulta_id] = {
+            "consulta_id": consulta_id,
+            "caso_id": caso_id,
+            "estado": "iniciada",
+            "diagnostico_usuario": None,
+            "iniciada_en": _ahora(),
+            "completada_en": None,
+        }
+        return consulta_id
+
     def crear(self, caso_id):
         """Inicia una consulta sobre un caso y devuelve su identificador."""
         with self._lock:
-            consulta_id = self._siguiente_id
-            self._siguiente_id += 1
-            self._consultas[consulta_id] = {
-                "consulta_id": consulta_id,
-                "caso_id": caso_id,
-                "estado": "iniciada",
-                "diagnostico_usuario": None,
-                "iniciada_en": _ahora(),
-                "completada_en": None,
-            }
-            return consulta_id
+            return self._nueva(caso_id)
+
+    def crear_si_no_existe(self, caso_id):
+        """Devuelve (consulta_id, creada) de forma atómica: una consulta por caso.
+
+        Si el caso ya tiene una consulta, retoma la existente (creada=False); si
+        no, crea una nueva (creada=True). Búsqueda y creación bajo un mismo lock
+        para que dos solicitudes simultáneas no dupliquen la consulta.
+        """
+        with self._lock:
+            for consulta in self._consultas.values():
+                if consulta["caso_id"] == caso_id:
+                    return consulta["consulta_id"], False
+            return self._nueva(caso_id), True
 
     def obtener(self, consulta_id):
         with self._lock:
