@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Mis consultas · Logic Detective{% endblock %}
+{% block contenido %}
+  <p class="volver"><a href="/">← Volver al inicio</a></p>
+
+  <header class="cabecera-consulta">
+    <h2>Mis consultas</h2>
+    <p class="motivo-consulta">Estado de los casos que has iniciado o completado.</p>
+  </header>
+
+  {% if consultas %}
+  <ul class="lista-consultas">
+    {% for c in consultas %}
+    <li>
+      <a href="/consulta/{{ c.consulta_id }}">{{ nombres.get(c.caso_id, c.caso_id) }}</a>
+      <span class="etiqueta-estado {{ 'completada' if c.estado == 'completada' else 'iniciada' }}">
+        {{ 'Completada' if c.estado == 'completada' else 'Iniciada' }}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vacio">Todavía no has iniciado ninguna consulta. Elige un caso en el inicio para empezar.</p>
+  {% endif %}
+{% endblock %}

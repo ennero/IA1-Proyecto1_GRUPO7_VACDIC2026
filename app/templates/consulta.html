@@ -6,8 +6,23 @@
   <header class="cabecera-consulta">
     <h2>{{ titulo or "Consulta" }}</h2>
     {% if motivo %}<p class="motivo-consulta">“{{ motivo }}”</p>{% endif %}
-    <p class="meta-consulta">Consulta #{{ consulta.consulta_id }} · investigación en curso</p>
+    <p class="meta-consulta" id="meta-consulta">Consulta #{{ consulta.consulta_id }} ·
+      <span id="estado-consulta">{{ 'diagnóstico emitido' if consulta.estado == 'completada' else 'investigación en curso' }}</span>
+    </p>
   </header>
+
+  {% if motivo %}
+  <div class="nota-overlay" id="nota-overlay">
+    <article class="nota-medica" role="dialog" aria-label="Motivo de consulta">
+      <span class="nota-cinta"></span>
+      <p class="nota-titulo">Nota médica</p>
+      <p class="nota-caso">{{ titulo }}</p>
+      <p class="nota-etiqueta">Motivo de consulta:</p>
+      <p class="nota-motivo">“{{ motivo }}”</p>
+      <button type="button" class="nota-cerrar" id="nota-cerrar">Cerrar</button>
+    </article>
+  </div>
+  {% endif %}
 
   <div class="investigacion">
     <aside class="acciones">
@@ -20,24 +35,57 @@
       <button type="button" data-accion="examen">Examen (síntomas y signos)</button>
       <button type="button" data-accion="pruebas">Pruebas</button>
       <button type="button" data-accion="linea-temporal">Línea temporal</button>
+
+      <h3>Analizar</h3>
+      <button type="button" data-accion="probabilidades">Probabilidades</button>
+      <button type="button" data-accion="criterios">Criterios mínimos</button>
+      <button type="button" data-accion="exclusiones">Exclusiones</button>
+      <button type="button" data-accion="contradicciones">Contradicciones</button>
+      <button type="button" data-accion="pista">Pista del sistema</button>
+      <button type="button" data-accion="tratamiento">Tratamiento</button>
+      <button type="button" data-accion="explicacion">Explicación lógica</button>
+
+      <h3>Concluir</h3>
+      <button type="button" class="destacado" data-accion="diagnostico">Emitir diagnóstico</button>
+      <button type="button" data-accion="informe">Informe final</button>
     </aside>
 
     <section class="hallazgos" id="hallazgos" aria-live="polite">
-      <p class="pista-inicial">Selecciona una acción para empezar a investigar el caso, como un detective clínico.</p>
+      <p class="pista-inicial">Selecciona una acción para empezar a investigar el caso, como un detective clínico. Cuando reúnas evidencia suficiente, emite tu diagnóstico y compáralo con el del sistema.</p>
     </section>
   </div>
-
-  <p class="nota-analisis">El análisis (criterios, contradicciones, probabilidades y diagnóstico) se construye en la tarea T3.4.</p>
 
   <script>
     const consultaId = {{ consulta.consulta_id }};
     const base = "/api/consultas/" + consultaId;
     const hallazgos = document.getElementById("hallazgos");
+    const estadoConsulta = document.getElementById("estado-consulta");
+
+    // Nota médica animada con el motivo de consulta.
+    const notaOverlay = document.getElementById("nota-overlay");
+    if (notaOverlay) {
+      const cerrarNota = () => {
+        notaOverlay.classList.add("cerrando");
+        setTimeout(() => notaOverlay.remove(), 420);
+      };
+      document.getElementById("nota-cerrar").addEventListener("click", cerrarNota);
+      notaOverlay.addEventListener("click", e => {
+        if (e.target === notaOverlay) cerrarNota();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && document.getElementById("nota-overlay")) cerrarNota();
+      });
+    }
 
     const SEXO = { f: "Femenino", m: "Masculino" };
     const EMBARAZO = { si: "Sí", no: "No", no_aplica: "No aplica" };
     const ESTADO = { presente: "Presente", ausente: "Ausente" };
     const VALOR = { si: "Sí", no: "No" };
+    const NIVEL = { alta: "Alta", media: "Media", baja: "Baja", descartada: "Descartada" };
+    const MOTIVO = {
+      alergia: "Alergia", contraindicacion: "Contraindicación",
+      edad: "Edad", embarazo: "Embarazo", interaccion: "Interacción"
+    };
     const TITULOS = {
       "paciente": "Datos del paciente",
       "candidatas": "Enfermedades candidatas",
@@ -46,7 +94,16 @@
       "antecedentes": "Antecedentes y factores de riesgo",
       "examen": "Examen: síntomas y signos",
       "pruebas": "Pruebas disponibles",
-      "linea-temporal": "Línea temporal"
+      "linea-temporal": "Línea temporal",
+      "probabilidades": "Probabilidad de cada diagnóstico",
+      "criterios": "Criterios mínimos de diagnóstico",
+      "exclusiones": "Diagnósticos descartados",
+      "contradicciones": "Contradicciones detectadas",
+      "pista": "Pista del sistema",
+      "tratamiento": "Tratamiento recomendado",
+      "explicacion": "Explicación lógica",
+      "diagnostico": "Emitir diagnóstico",
+      "informe": "Informe final del caso"
     };
 
     function esc(s) {
@@ -57,6 +114,14 @@
     async function pedir(url, opciones) {
       const resp = await fetch(url, opciones);
       return resp.json();
+    }
+
+    function postJson(cuerpo) {
+      return {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cuerpo)
+      };
     }
 
     function tarjeta(accion) {
@@ -85,6 +150,10 @@
 
     function badge(clase, texto) {
       return "<span class='badge " + clase + "'>" + esc(texto) + "</span>";
+    }
+
+    function nombres(arr) {
+      return arr.map(x => esc(x.texto)).join(", ");
     }
 
     const render = {
@@ -121,60 +190,175 @@
             "<div class='resultado' id='res-" + esc(p.id) + "'></div></li>").join("") + "</ul>"
         : "<p class='vacio'>No hay pruebas disponibles.</p>",
       "linea-temporal": d => lista(d, t =>
-        "<li><span class='dia'>Día " + (t.dia ?? "?") + "</span> " + esc(t.texto) + "</li>")
+        "<li><span class='dia'>Día " + (t.dia ?? "?") + "</span> " + esc(t.texto) + "</li>"),
+
+      "probabilidades": d => lista(d, p =>
+        "<li class='prob n-" + esc(p.nivel) + (p.es_mas_probable ? " top" : "") + "'>" +
+        "<span class='prob-nombre'>" + esc(p.texto) +
+        (p.es_mas_probable ? " <span class='estrella' title='Diagnóstico más probable'>★</span>" : "") + "</span>" +
+        "<span class='prob-barra'><span style='width:" + Number(p.puntaje) + "%'></span></span>" +
+        badge("nivel n-" + esc(p.nivel), NIVEL[p.nivel] || p.nivel) +
+        "<span class='prob-puntaje'>" + esc(p.puntaje) + "</span></li>"),
+
+      "criterios": d => lista(d, c =>
+        "<li class='criterio'>" +
+        "<span class='criterio-nombre'>" + esc(c.texto) + " " +
+        badge(c.cumple ? "cumple" : "no-cumple", c.cumple ? "Cumple" : "No cumple") + "</span>" +
+        (c.minimo != null ? "<span class='sub'>Mínimo: " + esc(c.minimo) +
+          " de " + c.requeridas.length + " evidencias requeridas</span>" : "") +
+        (c.requeridas.length ? "<span class='sub'>Requeridas: " + nombres(c.requeridas) + "</span>" : "") +
+        (c.evidencias.length ? "<span class='sub'>Presentes en el caso: " + nombres(c.evidencias) + "</span>" : "") +
+        "</li>"),
+
+      "exclusiones": d => lista(d, x =>
+        "<li><strong>" + esc(x.enfermedad) + "</strong> descartada por " +
+        badge("exclusion", esc(x.evidencia)) + "</li>"),
+
+      "contradicciones": d => lista(d, x =>
+        "<li>" + badge("tipo-" + x.tipo, x.tipo === "declaraciones" ? "Declaraciones" : "Evidencia") +
+        " <strong>" + esc(x.a) + "</strong> ↔ <strong>" + esc(x.b) + "</strong></li>"),
+
+      "pista": d => d.pista
+        ? "<p class='texto-pista'>" + esc(d.pista) + "</p>"
+        : "<p class='vacio'>No hay pistas disponibles.</p>",
+
+      "tratamiento": d => {
+        let h = "";
+        if (d.requiere_referencia) {
+          h += "<p class='alerta-referir'>⚠ Este caso requiere referir a un médico.";
+          if (d.senales_alarma.length) h += " Señales de alarma: " + nombres(d.senales_alarma) + ".";
+          h += "</p>";
+        }
+        h += "<h4>Medicamentos seguros</h4>";
+        h += d.recomendados.length
+          ? "<ul class='lista-hallazgo'>" + d.recomendados.map(m =>
+              "<li><strong>" + esc(m.nombre) + "</strong>" +
+              (m.dosis ? "<span class='sub'>" + esc(m.dosis) + "</span>" : "") + "</li>").join("") + "</ul>"
+          : "<p class='vacio'>Sin tratamiento farmacológico recomendado.</p>";
+        if (d.descartados.length) {
+          h += "<h4>Medicamentos descartados</h4>";
+          h += "<ul class='lista-hallazgo'>" + d.descartados.map(x =>
+            "<li><strong>" + esc(x.medicamento.nombre) + "</strong> " +
+            badge("motivo", MOTIVO[x.motivo] || x.motivo) +
+            (x.detalle ? " <span class='sub'>(" + esc(x.detalle) + ")</span>" : "") +
+            (x.alternativa ? "<span class='sub'>Alternativa: " + esc(x.alternativa.nombre) + "</span>" : "") +
+            "</li>").join("") + "</ul>";
+        }
+        return h;
+      },
+
+      "explicacion": d => lista(d, e =>
+        "<li class='explica'><strong>" + esc(e.conclusion) + "</strong>" +
+        "<ul class='reglas'>" + e.reglas.map(r =>
+          "<li><span class='regla-id'>" + esc(r.id) + "</span> " + esc(r.texto) + "</li>").join("") +
+        "</ul></li>"),
+
+      "diagnostico": d => {
+        if (!d.length) return "<p class='vacio'>No hay enfermedades candidatas para diagnosticar.</p>";
+        return "<p class='sub'>Elige tu diagnóstico final. Se comparará con el del sistema.</p>" +
+          "<ul class='lista-hallazgo'>" + d.map(c =>
+            "<li><span>" + esc(c.texto) + "</span>" +
+            "<button type='button' class='elegir' data-enf='" + esc(c.id) + "'>Elegir</button></li>"
+          ).join("") + "</ul><div id='veredicto'></div>";
+      }
     };
 
-    async function ejecutar(accion) {
-      try {
-        let json;
-        if (accion === "interrogar-paciente") {
-          json = await pedir(base + "/interrogar", postJson({ emisor: "paciente" }));
-          return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
-        }
-        if (accion === "interrogar-familiar") {
-          json = await pedir(base + "/interrogar", postJson({ emisor: "familiar" }));
-          return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
-        }
-        const rutas = {
-          "paciente": "", "candidatas": "/candidatas", "antecedentes": "/antecedentes",
-          "examen": "/examen", "pruebas": "/pruebas", "linea-temporal": "/linea-temporal"
-        };
-        json = await pedir(base + rutas[accion]);
-        return json.ok ? pintar(accion, render[accion](json.data)) : fallo(accion, json);
-      } catch (e) {
-        fallo(accion, { error: "No se pudo contactar al servidor." });
-      }
+    function renderVeredicto(v) {
+      const sis = v.diagnostico_sistema ? esc(v.diagnostico_sistema.texto) : "sin determinar";
+      const clase = v.acierto ? "acierto" : "difiere";
+      const titulo = v.acierto ? "✓ Tu diagnóstico coincide con el del sistema" : "✕ Tu diagnóstico difiere del sistema";
+      return "<div class='veredicto " + clase + "'><p class='veredicto-titulo'>" + titulo + "</p>" +
+        "<p>Tu diagnóstico: <strong>" + esc(v.diagnostico_usuario.texto) + "</strong></p>" +
+        "<p>Diagnóstico del sistema: <strong>" + sis + "</strong></p></div>";
     }
 
-    function postJson(cuerpo) {
-      return {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cuerpo)
-      };
+    function renderInforme(d) {
+      let h = "<div class='informe'>";
+      h += "<h4>Veredicto</h4>";
+      const u = d.diagnostico_usuario ? esc(d.diagnostico_usuario.texto) : "aún no emitido";
+      const s = d.diagnostico_sistema ? esc(d.diagnostico_sistema.texto) : "sin determinar";
+      h += "<p>Diagnóstico del usuario: <strong>" + u + "</strong></p>";
+      h += "<p>Diagnóstico del sistema: <strong>" + s + "</strong>";
+      if (d.diagnostico_usuario) h += " · " + (d.acierto ? "coincide ✓" : "difiere ✕");
+      h += "</p>";
+      h += "<h4>Probabilidades</h4>" + render.probabilidades(d.probabilidades);
+      h += "<h4>Tratamiento</h4>" + render.tratamiento(d.tratamiento);
+      if (d.contradicciones.length) h += "<h4>Contradicciones</h4>" + render.contradicciones(d.contradicciones);
+      h += "<h4>Explicación lógica</h4>" + render.explicacion(d.explicacion);
+      if (d.pista) h += "<h4>Pista</h4><p class='texto-pista'>" + esc(d.pista) + "</p>";
+      h += "</div>";
+      return h;
     }
 
     function fallo(accion, json) {
       pintar(accion, "<p class='error'>" + esc(json.error || "Error") + "</p>");
     }
 
+    const rutas = {
+      "paciente": "", "candidatas": "/candidatas", "antecedentes": "/antecedentes",
+      "examen": "/examen", "pruebas": "/pruebas", "linea-temporal": "/linea-temporal",
+      "probabilidades": "/probabilidades", "criterios": "/criterios",
+      "exclusiones": "/exclusiones", "contradicciones": "/contradicciones",
+      "pista": "/pista", "tratamiento": "/tratamiento", "explicacion": "/explicacion"
+    };
+
+    async function ejecutar(accion) {
+      try {
+        if (accion === "interrogar-paciente" || accion === "interrogar-familiar") {
+          const emisor = accion === "interrogar-paciente" ? "paciente" : "familiar";
+          const json = await pedir(base + "/interrogar", postJson({ emisor }));
+          return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
+        }
+        if (accion === "diagnostico") {
+          const json = await pedir(base + "/candidatas");
+          return json.ok ? pintar(accion, render.diagnostico(json.data)) : fallo(accion, json);
+        }
+        if (accion === "informe") {
+          const json = await pedir(base + "/informe");
+          return json.ok ? pintar(accion, renderInforme(json.data)) : fallo(accion, json);
+        }
+        const json = await pedir(base + rutas[accion]);
+        return json.ok ? pintar(accion, render[accion](json.data)) : fallo(accion, json);
+      } catch (e) {
+        fallo(accion, { error: "No se pudo contactar al servidor." });
+      }
+    }
+
     document.querySelectorAll(".acciones button").forEach(b =>
       b.addEventListener("click", () => ejecutar(b.dataset.accion)));
 
-    // Solicitar una prueba (botones generados dinámicamente).
+    // Delegación para botones generados dinámicamente.
     hallazgos.addEventListener("click", async e => {
-      const b = e.target.closest(".solicitar");
-      if (!b) return;
-      b.disabled = true;
-      const destino = document.getElementById("res-" + b.dataset.prueba);
-      try {
-        const json = await pedir(base + "/pruebas", postJson({ prueba_id: b.dataset.prueba }));
-        destino.innerHTML = json.ok
-          ? "<p class='texto-resultado'>" + esc(json.data.resultado) + "</p>"
-          : "<p class='error'>" + esc(json.error) + "</p>";
-      } catch (err) {
-        destino.innerHTML = "<p class='error'>No se pudo solicitar la prueba.</p>";
-        b.disabled = false;
+      const solicitar = e.target.closest(".solicitar");
+      if (solicitar) {
+        solicitar.disabled = true;
+        const destino = document.getElementById("res-" + solicitar.dataset.prueba);
+        try {
+          const json = await pedir(base + "/pruebas", postJson({ prueba_id: solicitar.dataset.prueba }));
+          destino.innerHTML = json.ok
+            ? "<p class='texto-resultado'>" + esc(json.data.resultado) + "</p>"
+            : "<p class='error'>" + esc(json.error) + "</p>";
+        } catch (err) {
+          destino.innerHTML = "<p class='error'>No se pudo solicitar la prueba.</p>";
+          solicitar.disabled = false;
+        }
+        return;
+      }
+
+      const elegir = e.target.closest(".elegir");
+      if (elegir) {
+        const destino = document.getElementById("veredicto");
+        try {
+          const json = await pedir(base + "/diagnostico", postJson({ enfermedad: elegir.dataset.enf }));
+          if (json.ok) {
+            destino.innerHTML = renderVeredicto(json.data);
+            estadoConsulta.textContent = "diagnóstico emitido";
+          } else {
+            destino.innerHTML = "<p class='error'>" + esc(json.error) + "</p>";
+          }
+        } catch (err) {
+          destino.innerHTML = "<p class='error'>No se pudo emitir el diagnóstico.</p>";
+        }
       }
     });
   </script>

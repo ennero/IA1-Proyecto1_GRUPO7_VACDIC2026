@@ -40,47 +40,61 @@
     <ul class="lista-casos">
       {% for caso in casos %}
       {% set est = estados.get(caso.caso_id) %}
-      <li class="caso" data-dificultad="{{ caso.dificultad }}">
-        <span class="caso-icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      <li class="caso" data-dificultad="{{ caso.dificultad }}" data-caso="{{ caso.caso_id }}">
+        <div class="caso-arte" aria-hidden="true">
+          {% if caso.caso_id == 'caso_fiebre' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="47" cy="17" r="9" fill="currentColor" opacity=".14"/>
+            <path d="M43 11c1-2 4-2 5 0M47 7c1-2 5-2 6 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            <rect x="26" y="7" width="12" height="36" rx="6" fill="currentColor" opacity=".16"/>
+            <rect x="26" y="7" width="12" height="36" rx="6" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="32" cy="49" r="9" fill="currentColor" opacity=".16"/>
+            <circle cx="32" cy="49" r="5.5" fill="currentColor"/>
+            <rect x="30" y="22" width="4" height="26" rx="2" fill="currentColor"/>
           </svg>
-        </span>
-        <h3>{{ caso.nombre }}</h3>
-        <p class="motivo">{{ caso.motivo }}</p>
-        <div class="caso-etiquetas">
-          <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
-          {% if est %}
-          <span class="etiqueta-estado {{ est }}">{{ 'Completada' if est == 'completada' else 'En curso' }}</span>
+          {% elif caso.caso_id == 'caso_respiratorio' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 10v15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M32 18h-7a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M32 18h7a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M24 23c-7 3-11 11-11 21 0 6 3 10 8 9 4-1 5-4 5-8V26c0-3-2-4-5-3z" fill="currentColor" opacity=".16"/>
+            <path d="M24 23c-7 3-11 11-11 21 0 6 3 10 8 9 4-1 5-4 5-8V26c0-3-2-4-5-3z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M40 23c7 3 11 11 11 21 0 6-3 10-8 9-4-1-5-4-5-8V26c0-3 2-4 5-3z" fill="currentColor" opacity=".16"/>
+            <path d="M40 23c7 3 11 11 11 21 0 6-3 10-8 9-4-1-5-4-5-8V26c0-3 2-4 5-3z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          {% elif caso.caso_id == 'caso_digestivo' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="35" r="14" fill="currentColor" opacity=".16"/>
+            <circle cx="32" cy="35" r="14" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="32" cy="35" r="8" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M12 12v8c0 2 1.3 3.4 3 3.7M15 12v11.7M18 12v8c0 2-1.3 3.4-3 3.7M15 23.7V52" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M51 12c-3 1-4.4 5.3-4.4 10.6V30h3.1V12M49.6 30v22" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {% else %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor"
+               stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="56 32 46 32 38 52 26 12 20 32 8 32"/>
+          </svg>
           {% endif %}
         </div>
-        <button type="button" class="iniciar" data-caso="{{ caso.caso_id }}">
-          {{ 'Continuar consulta' if est else 'Iniciar consulta' }} <span aria-hidden="true">→</span>
-        </button>
+        <div class="caso-cuerpo">
+          <h3>{{ caso.nombre }}</h3>
+          <p class="motivo">{{ caso.motivo }}</p>
+          <div class="caso-etiquetas">
+            <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
+            {% if est %}
+            <span class="etiqueta-estado {{ est }}">{{ 'Completada' if est == 'completada' else 'En curso' }}</span>
+            {% endif %}
+          </div>
+          <button type="button" class="iniciar" data-caso="{{ caso.caso_id }}">
+            {{ 'Continuar consulta' if est else 'Iniciar consulta' }} <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </li>
       {% endfor %}
     </ul>
     {% else %}
     <p class="vacio">No hay casos disponibles por ahora.</p>
-    {% endif %}
-  </section>
-
-  <section class="estado">
-    <h2>Mis consultas</h2>
-    {% if consultas %}
-    <ul class="lista-consultas">
-      {% for c in consultas %}
-      <li>
-        <a href="/consulta/{{ c.consulta_id }}">{{ nombres.get(c.caso_id, c.caso_id) }}</a>
-        <span class="etiqueta-estado {{ 'completada' if c.estado == 'completada' else 'iniciada' }}">
-          {{ 'Completada' if c.estado == 'completada' else 'Iniciada' }}
-        </span>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="vacio">Todavía no has iniciado ninguna consulta. Elige un caso para empezar.</p>
     {% endif %}
   </section>
 
