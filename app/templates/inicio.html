@@ -39,6 +39,7 @@
     {% if casos %}
     <ul class="lista-casos">
       {% for caso in casos %}
+      {% set est = estados.get(caso.caso_id) %}
       <li class="caso" data-dificultad="{{ caso.dificultad }}">
         <span class="caso-icono" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -48,9 +49,14 @@
         </span>
         <h3>{{ caso.nombre }}</h3>
         <p class="motivo">{{ caso.motivo }}</p>
-        <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
+        <div class="caso-etiquetas">
+          <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
+          {% if est %}
+          <span class="etiqueta-estado {{ est }}">{{ 'Completada' if est == 'completada' else 'En curso' }}</span>
+          {% endif %}
+        </div>
         <button type="button" class="iniciar" data-caso="{{ caso.caso_id }}">
-          Iniciar consulta <span aria-hidden="true">→</span>
+          {{ 'Continuar consulta' if est else 'Iniciar consulta' }} <span aria-hidden="true">→</span>
         </button>
       </li>
       {% endfor %}

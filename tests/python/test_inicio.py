@@ -60,7 +60,7 @@ class PantallaInicioTest(unittest.TestCase):
 class ConsultasTest(unittest.TestCase):
     def test_iniciar_consulta_devuelve_id_y_aparece_en_la_lista(self):
         status, cuerpo = _post_json("/api/consultas", {"caso_id": "caso_fiebre"})
-        self.assertEqual(status, 201)
+        self.assertIn(status, (200, 201))
         self.assertTrue(cuerpo["ok"])
         consulta_id = cuerpo["data"]["consulta_id"]
         self.assertIsNotNone(consulta_id)
@@ -71,6 +71,11 @@ class ConsultasTest(unittest.TestCase):
         self.assertIn(consulta_id, por_id)
         self.assertEqual(por_id[consulta_id]["caso_id"], "caso_fiebre")
         self.assertEqual(por_id[consulta_id]["estado"], "iniciada")
+
+    def test_reiniciar_mismo_caso_reusa_la_consulta(self):
+        _, a = _post_json("/api/consultas", {"caso_id": "caso_digestivo"})
+        _, b = _post_json("/api/consultas", {"caso_id": "caso_digestivo"})
+        self.assertEqual(a["data"]["consulta_id"], b["data"]["consulta_id"])
 
     def test_iniciar_consulta_sin_caso_id_falla(self):
         _, cuerpo = _post_json("/api/consultas", {})
