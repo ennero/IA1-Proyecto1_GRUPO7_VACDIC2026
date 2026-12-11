@@ -106,6 +106,35 @@ def modulo_consulta(consulta_id):
     )
 
 
+@bp.get("/consulta/<int:consulta_id>/informe")
+def pagina_informe(consulta_id):
+    """Informe final del caso: página dedicada e imprimible 
+
+    Solo presenta lo que el motor de Prolog ya razonó (diagnóstico, tratamiento,
+    medicamentos descartados y reglas activadas); no decide nada en Python.
+    """
+    consulta = _consultas().obtener(consulta_id)
+    if consulta is None:
+        abort(404)
+    prolog = _prolog()
+    informe = None
+    titulo = None
+    if prolog.ready:
+        informe = analisis.informe(
+            prolog, consulta["caso_id"], consulta["diagnostico_usuario"]
+        )
+        titulo = informe["paciente"]["titulo"]
+        _registrar(consulta_id, "informe")
+    return render_template(
+        "informe.html",
+        consulta=consulta,
+        informe=informe,
+        titulo=titulo,
+        prolog_ok=prolog.ready,
+        prolog_error=prolog.error,
+    )
+
+
 # --- API: inicio (contrato 4.5) --------------------------------------------
 
 @bp.get("/api/casos")
