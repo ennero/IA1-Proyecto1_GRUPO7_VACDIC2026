@@ -1,6 +1,7 @@
 """
-Almacén de las consultas del módulo de consulta 
+Almacén en memoria de las consultas y la bitácora del módulo de consulta.
 
+Es el respaldo cuando no hay base de datos . El estado en memoria se reinicia al recrear el proceso.
 """
 
 import threading
@@ -15,6 +16,7 @@ class RepositorioConsultas:
     def __init__(self):
         self._lock = threading.Lock()
         self._consultas = {}
+        self._bitacora = []
         self._siguiente_id = 1
 
     def _nueva(self, caso_id):
@@ -68,7 +70,7 @@ class RepositorioConsultas:
             return dict(encontrada) if encontrada else None
 
     def marcar_completada(self, consulta_id, diagnostico_usuario):
-        """Marca la consulta como completada (lo usará T3.4 al emitir diagnóstico)."""
+        """Marca la consulta como completada al emitir el diagnóstico (T3.4)."""
         with self._lock:
             consulta = self._consultas.get(consulta_id)
             if consulta is None:
@@ -77,3 +79,28 @@ class RepositorioConsultas:
             consulta["diagnostico_usuario"] = diagnostico_usuario
             consulta["completada_en"] = _ahora()
             return dict(consulta)
+
+    # --- Bitácora (T3.5) ---------------------------------------------------
+
+    def registrar(self, consulta_id, accion, detalle=None):
+        """Añade una entrada a la bitácora de la consulta (fecha, acción, detalle)."""
+        with self._lock:
+            if consulta_id not in self._consultas:
+                return
+            self._bitacora.append(
+                {
+                    "consulta_id": consulta_id,
+                    "fecha_hora": _ahora(),
+                    "accion": accion,
+                    "detalle": detalle,
+                }
+            )
+
+    def bitacora(self, consulta_id):
+        """Entradas de la bitácora de una consulta, en orden cronológico."""
+        with self._lock:
+            return [
+                dict(entrada)
+                for entrada in self._bitacora
+                if entrada["consulta_id"] == consulta_id
+            ]
