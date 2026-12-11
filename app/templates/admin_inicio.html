@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Administración · Logic Detective{% endblock %}
+{% block contenido %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  {% include "_admin_barra.html" %}
+  <header class="cabecera-consulta">
+    <h2>Módulo administrativo</h2>
+    <p class="motivo-consulta">Gestiona los casos clínicos y el catálogo de medicamentos. Los cambios se aplican de inmediato a los hechos de Prolog y se conservan al reiniciar.</p>
+  </header>
+
+  {% if not prolog_ok %}
+  <p class="error">La base de conocimiento no está disponible. Revisa el estado del servicio.</p>
+  {% else %}
+  <div class="admin-tarjetas">
+    <a class="panel admin-tarjeta" href="/admin/casos"><strong>{{ resumen.casos }}</strong><span>Casos clínicos · crear y editar</span></a>
+    <a class="panel admin-tarjeta" href="/admin/medicamentos"><strong>{{ resumen.medicamentos }}</strong><span>Medicamentos del catálogo</span></a>
+    <a class="panel admin-tarjeta" href="/admin/base-conocimiento"><strong>{{ resumen.enfermedades }}</strong><span>Enfermedades · ver la base de conocimiento</span></a>
+  </div>
+  {% endif %}
+{% endblock %}

@@ -32,7 +32,7 @@ en el [historial del workflow](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VA
 | Motor de inferencia | Las tres candidatas principales coinciden con sus fichas. También se comprueban descartes, contradicciones, alarmas y restricciones del catálogo. |
 | Consulta | La API devuelve el informe de los tres casos y expone los motivos de exclusión que reporta Prolog. |
 | Bitácora | CI compara la consulta y sus registros antes y después de recrear el contenedor web con el mismo PostgreSQL. |
-| Administración | Con [#6](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/6) integrado, comprobar acceso sin sesión, acceso autorizado, validación de entradas y persistencia de una edición tras recrear el contenedor. Pendiente en [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26). |
+| Administración | `tests/python/test_admin.py` cubre el acceso, el CRUD de casos y medicamentos, la validación de entradas y `listar_base/2`. `tests/python/test_admin_seguridad.py` cubre sesión, cierre de sesión, bloqueo por intentos, redirecciones, origen ajeno, errores JSON, tamaño máximo y reversión de cambios fallidos. La persistencia de una edición tras recrear el contenedor se comprueba con `docker compose up -d --force-recreate app`. |
 | Producción | HTTPS válido, `/health` en verde, acceso administrativo autenticado y recorrido completo de cada integrante. |
 
 En la validación local del 10 de diciembre de 2026 pasaron las 34 pruebas
@@ -73,7 +73,18 @@ GitHub Actions → imagen probada → Heroku Container Registry
    heroku pg:wait --app "$HEROKU_APP_NAME"
    ```
 
-3. Configura `SECRET_KEY` y `PGSSLMODE=require` en Heroku. Con
+3. Configura `SECRET_KEY`, `ADMIN_USER`, `ADMIN_PASSWORD` y `PGSSLMODE=require`
+   en Heroku:
+
+   ```bash
+   heroku config:set --app "$HEROKU_APP_NAME" \
+     SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+     ADMIN_USER=admin ADMIN_PASSWORD='<contraseña larga>' PGSSLMODE=require
+   ```
+
+   `SECRET_KEY` firma la sesión del administrador: debe ser fija (si cambia,
+   se cierran las sesiones). Sin `ADMIN_PASSWORD`, o con la `SECRET_KEY` por
+   defecto, el módulo administrativo queda deshabilitado en Heroku. Con
    `DATABASE_URL` definida, Flask requiere una conexión disponible con
    PostgreSQL antes de atender consultas. Las tablas de la bitácora y de
    consultas se preparan en el arranque.
@@ -82,8 +93,8 @@ GitHub Actions → imagen probada → Heroku Container Registry
    PostgreSQL al arrancar otro dyno. Para producción, el cliente de PostgreSQL
    debe exigir TLS. Para desarrollo, Compose proporciona `DATABASE_URL` y un
    volumen de PostgreSQL.
-4. Comprueba el acceso al módulo administrativo mediante la autenticación de
-   Flask en #6. Prueba que una consulta y una edición administrativa siguen
+4. Comprueba el acceso al módulo administrativo (pantalla de inicio de sesión
+   `/admin/login`, #6). Prueba que una consulta y una edición administrativa siguen
    presentes después de reiniciar el servicio y que Prolog consume los hechos
    recuperados. Aplica esta prueba también en Heroku antes de publicar la URL.
 

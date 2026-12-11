@@ -1,0 +1,4 @@
+<div class="admin-barra">
+  <p class="volver">{% if volver_a %}<a href="{{ volver_a }}">← {{ volver_texto }}</a>{% else %}<a href="/">← Volver al inicio</a>{% endif %}</p>
+  <form method="post" action="/admin/logout"><button class="boton-admin" type="submit">Cerrar sesión</button></form>
+</div>

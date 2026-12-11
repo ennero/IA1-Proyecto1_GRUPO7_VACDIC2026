@@ -1,0 +1,252 @@
+"""
+Pruebas de seguridad y robustez del módulo administrativo (T1.6).
+
+Usan una aplicación Flask propia dentro del proceso (cliente de pruebas), con
+almacenamiento temporal, así que no tocan los datos del servidor en ejecución.
+"""
+
+import base64
+import os
+import tempfile
+import unittest
+
+from app import create_app
+from app.admin import AlmacenArchivo
+
+
+class _AlmacenQueFalla:
+    def cargar(self):
+        return None
+
+    def guardar(self, datos):
+        raise OSError("disco lleno")
+
+
+def _crear_app(**extra):
+    directorio = tempfile.mkdtemp()
+    config = {
+        "DATABASE_URL": None,
+        "ADMIN_STORE_PATH": os.path.join(directorio, "admin_hechos.json"),
+        "ADMIN_USER": "tester",
+        "ADMIN_PASSWORD": "clave-de-prueba",
+        "SECRET_KEY": "clave-de-pruebas",
+    }
+    config.update(extra)
+    return create_app(config)
+
+
+def _iniciar_sesion(cliente, usuario="tester", clave="clave-de-prueba", **extra):
+    return cliente.post("/admin/login", data={"usuario": usuario, "clave": clave, **extra})
+
+
+class SesionTest(unittest.TestCase):
+    def setUp(self):
+        self.app = _crear_app()
+        self.cliente = self.app.test_client()
+
+    def test_sin_sesion_la_pantalla_redirige_al_login_sin_dialogo_del_navegador(self):
+        r = self.cliente.get("/admin/casos")
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/admin/login?next=/admin/casos", r.headers["Location"])
+        self.assertNotIn("WWW-Authenticate", r.headers)
+
+    def test_sin_sesion_la_api_responde_401_json_sin_desafio(self):
+        r = self.cliente.get("/api/admin/casos")
+        self.assertEqual(r.status_code, 401)
+        self.assertFalse(r.get_json()["ok"])
+        self.assertNotIn("WWW-Authenticate", r.headers)
+
+    def test_la_pagina_de_login_se_muestra(self):
+        r = self.cliente.get("/admin/login")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('name="clave"', r.get_data(as_text=True))
+
+    def test_credenciales_incorrectas(self):
+        r = _iniciar_sesion(self.cliente, clave="mala")
+        self.assertEqual(r.status_code, 401)
+        self.assertIn("incorrectos", r.get_data(as_text=True))
+        self.assertEqual(self.cliente.get("/api/admin/casos").status_code, 401)
+
+    def test_login_correcto_abre_sesion_y_cierre_la_termina(self):
+        r = _iniciar_sesion(self.cliente, next="/admin/casos")
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/admin/casos"))
+        cookie = r.headers["Set-Cookie"]
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Lax", cookie)
+        self.assertEqual(self.cliente.get("/api/admin/casos").status_code, 200)
+        self.assertEqual(self.cliente.get("/admin").status_code, 200)
+
+        self.assertEqual(self.cliente.post("/admin/logout").status_code, 302)
+        self.assertEqual(self.cliente.get("/api/admin/casos").status_code, 401)
+
+    def test_no_hay_redireccion_abierta(self):
+        for destino in ("//evil.example", "https://evil.example", "/otra", "/admin\\@evil", ""):
+            cliente = self.app.test_client()
+            r = _iniciar_sesion(cliente, next=destino)
+            self.assertEqual(r.status_code, 302, destino)
+            self.assertEqual(r.headers["Location"], "/admin", destino)
+
+    def test_http_basic_sigue_sirviendo_para_scripts(self):
+        token = base64.b64encode(b"tester:clave-de-prueba").decode()
+        r = self.cliente.get("/api/admin/casos", headers={"Authorization": f"Basic {token}"})
+        self.assertEqual(r.status_code, 200)
+        mala = base64.b64encode(b"tester:mala").decode()
+        r = self.cliente.get("/api/admin/casos", headers={"Authorization": f"Basic {mala}"})
+        self.assertEqual(r.status_code, 401)
+
+    def test_bloqueo_tras_demasiados_intentos(self):
+        for _ in range(5):
+            self.assertEqual(_iniciar_sesion(self.cliente, clave="mala").status_code, 401)
+        r = _iniciar_sesion(self.cliente, clave="mala")
+        self.assertEqual(r.status_code, 429)
+        self.assertGreater(int(r.headers["Retry-After"]), 0)
+        # Con el bloqueo activo ni la clave correcta entra.
+        self.assertEqual(_iniciar_sesion(self.cliente).status_code, 429)
+
+    def test_deshabilitado_sin_contrasena(self):
+        app = _crear_app(ADMIN_PASSWORD=None)
+        cliente = app.test_client()
+        self.assertEqual(cliente.get("/api/admin/casos").status_code, 503)
+        self.assertEqual(cliente.get("/admin").status_code, 503)
+        self.assertEqual(cliente.get("/admin/login").status_code, 503)
+
+    def test_cabeceras_de_seguridad(self):
+        r = self.cliente.get("/admin/login")
+        self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(r.headers["X-Frame-Options"], "DENY")
+        self.assertEqual(r.headers["Cache-Control"], "no-store")
+
+
+class RobustezTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = _crear_app()
+
+    def setUp(self):
+        self.cliente = self.app.test_client()
+        _iniciar_sesion(self.cliente)
+
+    def test_errores_de_la_api_son_json(self):
+        r = self.cliente.get("/api/admin/no-existe")
+        self.assertEqual(r.status_code, 404)
+        self.assertFalse(r.get_json()["ok"])
+        r = self.cliente.patch("/api/admin/casos", json={})
+        self.assertEqual(r.status_code, 405)
+        self.assertFalse(r.get_json()["ok"])
+
+    def test_cuerpo_demasiado_grande(self):
+        r = self.cliente.post("/api/admin/casos", json={"titulo": "x" * 300000})
+        self.assertEqual(r.status_code, 413)
+        self.assertFalse(r.get_json()["ok"])
+
+    def test_json_malformado_o_de_tipo_incorrecto(self):
+        r = self.cliente.post(
+            "/api/admin/casos", data="{no es json", content_type="application/json"
+        )
+        self.assertEqual(r.status_code, 400)
+        r = self.cliente.post("/api/admin/casos", json=["lista"])
+        self.assertEqual(r.status_code, 400)
+
+    def test_origen_ajeno_se_rechaza_en_escrituras(self):
+        r = self.cliente.post(
+            "/api/admin/casos",
+            json={"caso_id": "zz_origen", "titulo": "x", "motivo": "y"},
+            headers={"Origin": "https://sitio-malicioso.example"},
+        )
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(self.cliente.get("/api/admin/casos/zz_origen").status_code, 404)
+
+    def test_si_no_se_puede_guardar_el_cambio_se_revierte(self):
+        servicio = self.app.extensions["admin"]
+        original = servicio._almacen
+        servicio._almacen = _AlmacenQueFalla()
+        try:
+            r = self.cliente.post(
+                "/api/admin/casos",
+                json={"caso_id": "zz_revertido", "titulo": "x", "motivo": "y"},
+            )
+            self.assertEqual(r.status_code, 500)
+            self.assertIn("no se aplicó", r.get_json()["error"])
+        finally:
+            servicio._almacen = original
+        self.assertEqual(self.cliente.get("/api/admin/casos/zz_revertido").status_code, 404)
+        self.assertNotIn(
+            "zz_revertido", self.cliente.get("/api/admin/base-conocimiento").get_json()["data"]["casos"]
+        )
+
+    def test_restaurar_recupera_los_cambios_guardados(self):
+        r = self.cliente.post("/api/admin/medicamentos", json={
+            "med_id": "zz_restaurado", "nombre": "Restaurado", "principio_activo": "zz_p",
+            "familia": "zz_f", "indicaciones": ["dengue"],
+        })
+        self.assertEqual(r.status_code, 201, r.get_json())
+        servicio = self.app.extensions["admin"]
+        # Simula un reinicio: Prolog pierde la edición y se vuelve a cargar la copia.
+        servicio._ejecutar("retractall(medicamento(zz_restaurado, _, _, _))")
+        self.assertEqual(self.cliente.get("/api/admin/medicamentos/zz_restaurado").status_code, 404)
+        self.assertTrue(servicio.restaurar())
+        r = self.cliente.get("/api/admin/medicamentos/zz_restaurado")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json()["data"]["nombre"], "Restaurado")
+        self.cliente.delete("/api/admin/medicamentos/zz_restaurado")
+
+    def test_texto_con_comillas_y_caracteres_especiales(self):
+        r = self.cliente.post("/api/admin/casos", json={
+            "caso_id": "zz_comillas", "titulo": "It's \"raro\" \\ ñandú",
+            "motivo": "línea 'uno'", "dificultad": "basico",
+        })
+        self.assertEqual(r.status_code, 201, r.get_json())
+        self.assertEqual(r.get_json()["data"]["titulo"], "It's \"raro\" \\ ñandú")
+        self.cliente.delete("/api/admin/casos/zz_comillas")
+
+    def test_dia_de_inicio_no_puede_superar_la_evolucion(self):
+        ruta = "/api/admin/casos/zz_dias"
+        self.cliente.post("/api/admin/casos", json={
+            "caso_id": "zz_dias", "titulo": "x", "motivo": "y", "dias_evolucion": 3,
+        })
+        try:
+            r = self.cliente.post(ruta + "/evidencias", json={
+                "evidencia_id": "zz_tos", "tipo": "sintoma", "estado": "presente", "dia": 9,
+            })
+            self.assertEqual(r.status_code, 400)
+            self.assertIn("evolución", r.get_json()["error"])
+            r = self.cliente.post(ruta + "/evidencias", json={
+                "evidencia_id": "zz_tos", "tipo": "sintoma", "estado": "presente", "dia": 2,
+            })
+            self.assertEqual(r.status_code, 201)
+        finally:
+            self.cliente.delete(ruta)
+
+    def test_listas_demasiado_largas_se_rechazan(self):
+        r = self.cliente.post("/api/admin/medicamentos", json={
+            "med_id": "zz_largo", "nombre": "x", "principio_activo": "zz_p", "familia": "zz_f",
+            "contraindicaciones": [f"c{i}" for i in range(100)],
+        })
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("máximo", r.get_json()["error"])
+
+    def test_un_error_a_mitad_de_la_escritura_no_deja_datos_a_medias(self):
+        servicio = self.app.extensions["admin"]
+        original = servicio._agregar
+
+        def falla_en_la_indicacion(predicado, *argumentos):
+            if predicado == "indicacion":
+                raise RuntimeError("fallo simulado de Prolog")
+            return original(predicado, *argumentos)
+
+        servicio._agregar = falla_en_la_indicacion
+        try:
+            r = self.cliente.post("/api/admin/medicamentos", json={
+                "med_id": "zz_a_medias", "nombre": "x", "principio_activo": "zz_p",
+                "familia": "zz_f", "indicaciones": ["dengue"],
+            })
+            self.assertEqual(r.status_code, 500)
+            self.assertFalse(r.get_json()["ok"])
+        finally:
+            servicio._agregar = original
+        self.assertEqual(self.cliente.get("/api/admin/medicamentos/zz_a_medias").status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()
