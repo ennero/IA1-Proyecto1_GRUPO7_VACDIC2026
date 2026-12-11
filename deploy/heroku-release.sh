@@ -34,7 +34,12 @@ releases() {
 }
 
 health() {
-  curl --fail --silent --show-error --max-time 8 "$public_url/health" | jq -e '.status == "ok"' >/dev/null
+  curl --fail --silent --show-error --max-time 8 "$public_url/health" \
+    | jq -e '.status == "ok"' >/dev/null &&
+  curl --fail --silent --show-error --max-time 8 "$public_url/api/casos" \
+    | jq -e '.ok == true and (.data | type == "array" and length > 0)' >/dev/null &&
+  curl --fail --silent --show-error --max-time 8 "$public_url/api/consultas" \
+    | jq -e '.ok == true and (.data | type == "array")' >/dev/null
 }
 
 public_url=$(api 3 "$app_api" | jq -er '.web_url | select(startswith("https://")) | rtrimstr("/")')
@@ -50,7 +55,7 @@ jq -e '.os == "linux" and .architecture == "amd64"' <<< "$config" >/dev/null
 expected_image=$(skopeo inspect --raw "$source" \
   | jq -er '.config.digest | strings | select(test("^sha256:[0-9a-f]{64}$"))')
 printf '%s' "$HEROKU_API_KEY" | skopeo login --authfile "$auth_file" --username=_ --password-stdin "$registry" >/dev/null
-skopeo copy --format v2s2 --dest-authfile "$auth_file" "$source" "$destination"
+skopeo copy --retry-times 3 --format v2s2 --dest-authfile "$auth_file" "$source" "$destination"
 published_image=$(skopeo inspect --authfile "$auth_file" --raw "$destination" \
   | jq -er 'select(.mediaType == "application/vnd.docker.distribution.manifest.v2+json") | .config.digest')
 if [[ "$published_image" != "$expected_image" ]]; then
@@ -58,9 +63,22 @@ if [[ "$published_image" != "$expected_image" ]]; then
   exit 1
 fi
 
+deployed_image_id=$(api 3.docker-releases "$app_api/formation" \
+  | jq -r '.[] | select(.type == "web") | .docker_image.id // empty')
 updates=$(jq -cn --arg image "$published_image" '{updates: [{type: "web", docker_image: $image}]}')
-api 3.docker-releases --request PATCH --header 'Content-Type: application/json' \
-  --data "$updates" "$app_api/formation" >/dev/null
+requested_image_id=$(api 3.docker-releases --request PATCH --header 'Content-Type: application/json' \
+  --data "$updates" "$app_api/formation" \
+  | jq -er '.[] | select(.type == "web") | .docker_image.id')
+
+# Heroku conserva la versión actual al publicar la misma imagen.
+if [[ "$requested_image_id" == "$deployed_image_id" ]]; then
+  if health; then
+    printf 'La imagen ya está activa en %s\n' "$public_url"
+    exit 0
+  fi
+  echo "La imagen ya está publicada, pero la aplicación no responde a los chequeos." >&2
+  exit 1
+fi
 
 id=
 for ((attempt = 0; attempt < 24; attempt++)); do
