@@ -94,6 +94,13 @@ jobs:
           docker compose exec -T app python -m unittest discover -s tests/python -v
           docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult(['tests/prolog/contrato.pl', 'tests/prolog/inferencia_test.pl']), run_tests" -t halt
 
+      - name: Verificar persistencia al recrear el servicio web
+        run: |
+          docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-antes.json"
+          docker compose up --force-recreate --no-deps --wait --wait-timeout 90 app
+          docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-despues.json"
+          diff --brief "$RUNNER_TEMP/consulta-antes.json" "$RUNNER_TEMP/consulta-despues.json"
+
       - name: Empaquetar la versión probada
         if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         run: |

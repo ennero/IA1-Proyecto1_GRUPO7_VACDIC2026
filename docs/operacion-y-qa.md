@@ -31,15 +31,13 @@ en el [historial del workflow](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VA
 | --- | --- |
 | Motor de inferencia | Las tres candidatas principales coinciden con sus fichas. También se comprueban descartes, contradicciones, alarmas y restricciones del catálogo. |
 | Consulta | La API devuelve el informe de los tres casos y expone los motivos de exclusión que reporta Prolog. |
+| Bitácora | CI compara la consulta y sus registros antes y después de recrear el contenedor web con el mismo PostgreSQL. |
 | Administración | Con [#6](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/6) integrado, comprobar acceso sin sesión, acceso autorizado, validación de entradas y persistencia de una edición tras recrear el contenedor. Pendiente en [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26). |
 | Producción | HTTPS válido, `/health` en verde, acceso administrativo autenticado y recorrido completo de cada integrante. |
 
-En la validación local del 10 de diciembre de 2026 pasaron las 30 pruebas
-HTTP y las 39 de contrato e inferencia de Prolog. En el PR de bitácora
-[#68](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/68)
-se probó PostgreSQL 18 por separado. Las 32 pruebas HTTP del PR pasaron y la
-consulta completada y su bitácora se conservaron al recrear el contenedor web
-con la misma base. Sigue pendiente verificar la integración de ambos módulos.
+En la validación local del 10 de diciembre de 2026 pasaron las 34 pruebas
+HTTP y las 39 de contrato e inferencia de Prolog. Con PostgreSQL 18, la
+consulta completada y su bitácora se conservaron al recrear el contenedor web.
 
 La [ficha digestiva](caso_digestivo_esperado.md) enumera dos candidatas que
 cumplen criterios mínimos. El motor también devuelve
@@ -75,8 +73,10 @@ GitHub Actions → imagen probada → Heroku Container Registry
    heroku pg:wait --app "$HEROKU_APP_NAME"
    ```
 
-3. Configura `SECRET_KEY` en Heroku según el contrato de Flask. Prepara las
-   migraciones idempotentes que crean el esquema en el primer arranque.
+3. Configura `SECRET_KEY` y `PGSSLMODE=require` en Heroku. Con
+   `DATABASE_URL` definida, Flask requiere una conexión disponible con
+   PostgreSQL antes de atender consultas. Las tablas de la bitácora y de
+   consultas se preparan en el arranque.
    Las consultas, la bitácora, los cambios
    administrativos y los hechos editables deben poder recuperarse desde
    PostgreSQL al arrancar otro dyno. Para producción, el cliente de PostgreSQL
@@ -131,7 +131,7 @@ respaldos y las migraciones de la base de datos por separado.
 
 | Síntoma | Qué revisar |
 | --- | --- |
-| Faltan `requirements.txt` o `prolog/main.pl` | Actualiza tu rama desde `develop` después de integrar #13 y #37. |
+| Faltan `requirements.txt` o `prolog/main.pl` | Comprueba que estás en la raíz y trae los cambios recientes de `develop`. |
 | El contenedor falla al arrancar | Ejecuta `docker compose logs app`. Confirma el valor de `WSGI_APP` y la conexión indicada en `DATABASE_URL`. |
 | HTTPS todavía falla | Usa la URL oficial de Heroku y revisa el estado del dyno, su puerto y sus registros. |
 | La administración solicita credenciales | Usa la cuenta de demostración acordada con I1. |

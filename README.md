@@ -84,8 +84,8 @@ entrada WSGI por defecto. Si el equipo utiliza otro, colócalo en `WSGI_APP`
 en un archivo `.env` local o expórtalo antes de iniciar Compose.
 
 Compose inicia también PostgreSQL 18 con un volumen dedicado y proporciona
-`DATABASE_URL` a la aplicación. El estado de la integración de la bitácora y
-de la administración se registra en la [guía de QA](docs/operacion-y-qa.md).
+`DATABASE_URL` a la aplicación para guardar consultas y bitácora. Las
+verificaciones de entrega se registran en la [guía de QA](docs/operacion-y-qa.md).
 El montaje `./data` queda disponible para archivos locales de trabajo.
 
 Detén el entorno con `docker compose down` para conservar el volumen de la base.

@@ -10,8 +10,7 @@ class Config:
     # Contrato de Flask: SECRET_KEY se define por entorno en producción (Heroku).
     SECRET_KEY = os.environ.get("SECRET_KEY", "clave-de-desarrollo-cambiar-en-produccion")
 
-    # Persistencia (sección 4.5). La capa de datos se desarrolla junto con la
-    # bitácora (T3.5); aquí solo se expone la URL que inyectan Compose y Heroku.
+    # Compose y Heroku proporcionan la conexión de la bitácora.
     DATABASE_URL = os.environ.get("DATABASE_URL")
 
     # Punto de carga único de la base de conocimiento (lo entrega I2 en T2.1).
