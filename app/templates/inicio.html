@@ -5,18 +5,7 @@
   <section class="hero">
     <div class="hero-texto">
       <h1>Investiga el caso como un <span class="resalte">detective clínico</span></h1>
-      <p>
-        Sistema experto <strong>académico</strong> de diagnóstico diferencial y
-        recomendación segura de medicamentos. Elige un caso, investígalo paso a paso
-        —interrogar, examinar y pedir pruebas— y deja que el motor en
-        <strong>Prolog</strong> deduzca el diagnóstico y justifique cada conclusión
-        con las reglas que se activaron.
-      </p>
-      <div class="hero-chips">
-        <span class="chip">3 casos clínicos</span>
-        <span class="chip">Motor en Prolog</span>
-        <span class="chip">Uso académico</span>
-      </div>
+      <p>Elige un caso simulado, reúne evidencia y compara tu diagnóstico con el razonamiento del sistema.</p>
     </div>
     <div class="hero-ilustracion" aria-hidden="true">
       <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" role="img">
@@ -43,6 +32,7 @@
       {% endif %}
     </div>
     {% if casos %}
+    <p id="error-inicio" class="error" role="alert" hidden></p>
     <ul class="lista-casos">
       {% for caso in casos %}
       {% set est = estados.get(caso.caso_id) %}
@@ -113,13 +103,19 @@
     // Al volver con "Atrás" el navegador puede restaurar la página con el botón
     // aún deshabilitado; lo reactivamos siempre que la página se muestra.
     window.addEventListener('pageshow', function () {
+      iniciando = false;
       document.querySelectorAll('.iniciar').forEach(function (boton) {
         boton.disabled = false;
       });
     });
 
+    const errorInicio = document.getElementById('error-inicio');
+    let iniciando = false;
     document.querySelectorAll('.iniciar').forEach(function (boton) {
       boton.addEventListener('click', async function () {
+        if (iniciando) return;
+        iniciando = true;
+        errorInicio.hidden = true;
         let casoId = boton.dataset.caso;
         if (boton.id === 'caso-aleatorio') {
           const tarjetas = document.querySelectorAll('.lista-casos > [data-caso]');
@@ -135,14 +131,15 @@
           const json = await resp.json();
           if (json.ok) {
             window.location = '/consulta/' + json.data.consulta_id;
-          } else {
-            alert(json.error);
-            boton.disabled = false;
+            return;
           }
+          errorInicio.textContent = json.error || 'No se pudo iniciar la consulta.';
         } catch (e) {
-          alert('No se pudo iniciar la consulta. Inténtalo de nuevo.');
-          boton.disabled = false;
+          errorInicio.textContent = 'No se pudo iniciar la consulta. Inténtalo de nuevo.';
         }
+        errorInicio.hidden = false;
+        iniciando = false;
+        boton.disabled = false;
       });
     });
   </script>

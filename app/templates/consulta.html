@@ -5,38 +5,28 @@
   <p class="volver"><a href="/mis-consultas">← Volver a mis consultas</a></p>
 
   <header class="cabecera-consulta">
-    <h2>{{ titulo or "Consulta" }}</h2>
+    <h1>{{ titulo or "Consulta" }}</h1>
     {% if motivo %}<p class="motivo-consulta">“{{ motivo }}”</p>{% endif %}
     <p class="meta-consulta" id="meta-consulta">Consulta #{{ consulta.consulta_id }} ·
       <span id="estado-consulta">{{ 'diagnóstico emitido' if consulta.estado == 'completada' else 'investigación en curso' }}</span>
     </p>
   </header>
 
-  {% if motivo %}
-  <div class="nota-overlay" id="nota-overlay">
-    <article class="nota-medica" role="dialog" aria-label="Motivo de consulta">
-      <span class="nota-cinta"></span>
-      <p class="nota-titulo">Nota médica</p>
-      <p class="nota-caso">{{ titulo }}</p>
-      <p class="nota-etiqueta">Motivo de consulta:</p>
-      <p class="nota-motivo">“{{ motivo }}”</p>
-      <button type="button" class="nota-cerrar" id="nota-cerrar">Cerrar</button>
-    </article>
-  </div>
-  {% endif %}
-
-  <div class="modal-overlay" id="modal-resultado" hidden>
-    <div class="modal-marco" role="dialog" aria-modal="true" aria-label="Resultado de la acción">
-      <button type="button" class="modal-cerrar" id="modal-cerrar"
-              aria-label="Cerrar y guardar en el tablero" title="Cerrar y guardar en el tablero">&times;</button>
-      <div class="modal-cuerpo" id="modal-cuerpo"></div>
-    </div>
-  </div>
+  <dialog class="modal-marco" id="modal-resultado" aria-labelledby="titulo-resultado">
+    <button type="button" class="modal-cerrar" id="modal-cerrar"
+            aria-label="Cerrar y volver al tablero" autofocus>&times;</button>
+    <div class="modal-cuerpo" id="modal-cuerpo"></div>
+  </dialog>
 
   <div class="investigacion">
-    <aside class="acciones">
-      <div class="grupo grupo-investigar">
-        <h3>Investigar</h3>
+    <aside class="acciones" aria-label="Acciones de la consulta">
+      <div class="etapas" role="group" aria-label="Etapas de la consulta">
+        <button type="button" data-etapa="investigar" aria-controls="etapa-investigar" aria-pressed="true">Investigar</button>
+        <button type="button" data-etapa="analizar" aria-controls="etapa-analizar" aria-pressed="false">Analizar</button>
+        <button type="button" data-etapa="concluir" aria-controls="etapa-concluir" aria-pressed="false">Concluir</button>
+      </div>
+      <p id="estado-accion" class="estado-accion" role="status"></p>
+      <div class="grupo grupo-investigar" id="etapa-investigar">
         <button type="button" data-accion="paciente">Datos del paciente</button>
         <button type="button" data-accion="candidatas">Candidatas</button>
         <button type="button" data-accion="interrogar-paciente">Interrogar al paciente</button>
@@ -47,8 +37,7 @@
         <button type="button" data-accion="linea-temporal">Línea temporal</button>
       </div>
 
-      <div class="grupo grupo-analizar">
-        <h3>Analizar</h3>
+      <div class="grupo grupo-analizar" id="etapa-analizar" hidden>
         <button type="button" data-accion="probabilidades">Probabilidades</button>
         <button type="button" data-accion="criterios">Criterios mínimos</button>
         <button type="button" data-accion="exclusiones">Exclusiones</button>
@@ -58,17 +47,24 @@
         <button type="button" data-accion="explicacion">Explicación lógica</button>
       </div>
 
-      <div class="grupo grupo-concluir">
-        <h3>Concluir</h3>
+      <div class="grupo grupo-concluir" id="etapa-concluir" hidden>
         <button type="button" data-accion="diagnostico">Emitir diagnóstico</button>
-        <button type="button" data-accion="informe">Informe final</button>
-        <a class="boton-enlace" href="/consulta/{{ consulta.consulta_id }}/informe">Abrir informe en página</a>
+        <a class="boton-enlace" id="enlace-informe" href="{{ url_for('consulta.pagina_informe', consulta_id=consulta.consulta_id) }}"{% if consulta.estado != 'completada' %} hidden{% endif %}>Abrir informe final</a>
         <button type="button" data-accion="bitacora">Bitácora</button>
       </div>
     </aside>
 
-    <section class="hallazgos" id="hallazgos" aria-live="polite">
-      <p class="pista-inicial">Selecciona una acción para empezar a investigar el caso, como un detective clínico. Cuando reúnas evidencia suficiente, emite tu diagnóstico y compáralo con el del sistema.</p>
+    <section class="tablero" aria-labelledby="titulo-tablero">
+      <h2 id="titulo-tablero">Tablero de hallazgos</h2>
+      <div class="hallazgos" id="hallazgos">
+        <p class="pista-inicial">
+          {% if consulta.estado == 'completada' %}
+          El diagnóstico ya está registrado. En Concluir puedes abrir el informe o la bitácora.
+          {% else %}
+          Empieza por los datos del paciente. Los hallazgos aparecerán aquí al cerrar cada resultado.
+          {% endif %}
+        </p>
+      </div>
     </section>
   </div>
 
@@ -79,9 +75,8 @@
     const estadoConsulta = document.getElementById("estado-consulta");
 
     // Ventana (modal) donde se despliega el resultado al pulsar una acción.
-    const modalOverlay = document.getElementById("modal-resultado");
+    const modalMarco = document.getElementById("modal-resultado");
     const modalCuerpo = document.getElementById("modal-cuerpo");
-    const modalMarco = modalOverlay.querySelector(".modal-marco");
     let nodoActual = null;
 
     // Color de acento de la ventana según el área del botón pulsado.
@@ -100,27 +95,23 @@
       }
       return "#2b5bd7";
     }
-    document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
-    modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) cerrarModal(); });
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && !modalOverlay.hidden) cerrarModal();
+    document.getElementById("modal-cerrar").addEventListener("click", () => modalMarco.close());
+    modalMarco.addEventListener("close", () => {
+      if (nodoActual) {
+        nodoActual.firstElementChild.removeAttribute("id");
+        colocarEnTablero(nodoActual, true);
+      }
+      nodoActual = null;
     });
 
-    // Nota médica animada con el motivo de consulta.
-    const notaOverlay = document.getElementById("nota-overlay");
-    if (notaOverlay) {
-      const cerrarNota = () => {
-        notaOverlay.classList.add("cerrando");
-        setTimeout(() => notaOverlay.remove(), 420);
-      };
-      document.getElementById("nota-cerrar").addEventListener("click", cerrarNota);
-      notaOverlay.addEventListener("click", e => {
-        if (e.target === notaOverlay) cerrarNota();
+    const etapas = document.querySelectorAll("[data-etapa]");
+    etapas.forEach(boton => boton.addEventListener("click", () => {
+      etapas.forEach(etapa => {
+        const seleccionada = etapa === boton;
+        etapa.setAttribute("aria-pressed", seleccionada);
+        document.getElementById(etapa.getAttribute("aria-controls")).hidden = !seleccionada;
       });
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && document.getElementById("nota-overlay")) cerrarNota();
-      });
-    }
+    }));
 
     const SEXO = { f: "Femenino", m: "Masculino" };
     const EMBARAZO = { si: "Sí", no: "No", no_aplica: "No aplica" };
@@ -172,13 +163,12 @@
       "tratamiento": "Tratamiento recomendado",
       "explicacion": "Explicación lógica",
       "diagnostico": "Emitir diagnóstico",
-      "informe": "Informe final del caso",
       "bitacora": "Bitácora de la consulta"
     };
 
     function esc(s) {
-      return String(s).replace(/[&<>"]/g, c =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      return String(s).replace(/[&<>"']/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     async function pedir(url, opciones) {
@@ -220,41 +210,21 @@
         art.classList.remove("recien");
         void art.offsetWidth;
         art.classList.add("recien");
-        art.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        art.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
         setTimeout(() => art.classList.remove("recien"), 1200);
       }
     }
 
     function abrirModal(art) {
-      // Si ya había otra tarjeta en la ventana, se guarda en el tablero sin perderla.
-      if (nodoActual && nodoActual !== art) colocarEnTablero(nodoActual, false);
-      // Recuerda su posición en el tablero para devolverla al mismo lugar al cerrar.
-      art._ancla = (art.parentNode === hallazgos) ? art.nextSibling : null;
+      art._ancla = art.parentNode === hallazgos ? art.nextSibling : null;
       modalCuerpo.replaceChildren(art);
       nodoActual = art;
-      modalOverlay.hidden = false;
-      modalOverlay.classList.remove("cerrando");
-      // Reinicia la animación de entrada aunque la ventana ya estuviera abierta.
-      modalMarco.style.animation = "none";
-      void modalMarco.offsetWidth;
-      modalMarco.style.animation = "";
-    }
-
-    function cerrarModal() {
-      if (!nodoActual) { modalOverlay.hidden = true; return; }
-      const art = nodoActual;
-      nodoActual = null;
-      modalOverlay.classList.add("cerrando");
-      setTimeout(() => {
-        modalOverlay.hidden = true;
-        modalOverlay.classList.remove("cerrando");
-        colocarEnTablero(art, true);
-      }, 300);
+      modalMarco.showModal();
     }
 
     function pintar(accion, cuerpoHtml) {
       const art = tarjeta(accion);
-      art.innerHTML = "<h3>" + esc(TITULOS[accion] || accion) + "</h3>" + cuerpoHtml;
+      art.innerHTML = "<h3 id='titulo-resultado'>" + esc(TITULOS[accion] || accion) + "</h3>" + cuerpoHtml;
       modalMarco.style.setProperty("--marco-acento", colorDeAccion(accion));
       abrirModal(art);
     }
@@ -400,24 +370,6 @@
         "<p>Diagnóstico del sistema: <strong>" + sis + "</strong></p></div>";
     }
 
-    function renderInforme(d) {
-      let h = "<div class='informe'>";
-      h += "<h4>Veredicto</h4>";
-      const u = d.diagnostico_usuario ? esc(d.diagnostico_usuario.texto) : "aún no emitido";
-      const s = d.diagnostico_sistema ? esc(d.diagnostico_sistema.texto) : "sin determinar";
-      h += "<p>Diagnóstico del usuario: <strong>" + u + "</strong></p>";
-      h += "<p>Diagnóstico del sistema: <strong>" + s + "</strong>";
-      if (d.diagnostico_usuario) h += " · " + (d.acierto ? "coincide ✓" : "difiere ✕");
-      h += "</p>";
-      h += "<h4>Probabilidades</h4>" + render.probabilidades(d.probabilidades);
-      h += "<h4>Tratamiento</h4>" + render.tratamiento(d.tratamiento);
-      if (d.contradicciones.length) h += "<h4>Contradicciones</h4>" + render.contradicciones(d.contradicciones);
-      h += "<h4>Explicación lógica</h4>" + render.explicacion(d.explicacion);
-      if (d.pista) h += "<h4>Pista</h4><p class='texto-pista'>" + esc(d.pista) + "</p>";
-      h += "</div>";
-      return h;
-    }
-
     function fallo(accion, json) {
       pintar(accion, "<p class='error'>" + esc(json.error || "Error") + "</p>");
     }
@@ -441,10 +393,6 @@
           const json = await pedir(base + "/candidatas");
           return json.ok ? pintar(accion, render.diagnostico(json.data)) : fallo(accion, json);
         }
-        if (accion === "informe") {
-          const json = await pedir(base + "/informe");
-          return json.ok ? pintar(accion, renderInforme(json.data)) : fallo(accion, json);
-        }
         if (accion === "bitacora") {
           const json = await pedir(base + "/bitacora");
           return json.ok ? pintar(accion, render.bitacora(json.data)) : fallo(accion, json);
@@ -456,13 +404,22 @@
       }
     }
 
-    document.querySelectorAll(".acciones button").forEach(b =>
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".acciones button.activo")
-          .forEach(x => x.classList.remove("activo"));
-        b.classList.add("activo");
-        ejecutar(b.dataset.accion);
+    const estadoAccion = document.getElementById("estado-accion");
+    let cargandoAccion = false;
+    document.querySelectorAll(".acciones [data-accion]").forEach(boton =>
+      boton.addEventListener("click", async () => {
+        if (cargandoAccion || guardandoDiagnostico) return;
+        cargandoAccion = true;
+        estadoAccion.textContent = "Cargando resultado…";
+        try {
+          await ejecutar(boton.dataset.accion);
+        } finally {
+          cargandoAccion = false;
+          estadoAccion.textContent = "";
+        }
       }));
+
+    let guardandoDiagnostico = false;
 
     // Delegación para botones generados dinámicamente (en la ventana o en el tablero).
     document.addEventListener("click", async e => {
@@ -475,6 +432,7 @@
           destino.innerHTML = json.ok
             ? "<p class='texto-resultado'>" + esc(json.data.resultado) + "</p>"
             : "<p class='error'>" + esc(json.error) + "</p>";
+          if (!json.ok) solicitar.disabled = false;
         } catch (err) {
           destino.innerHTML = "<p class='error'>No se pudo solicitar la prueba.</p>";
           solicitar.disabled = false;
@@ -483,18 +441,27 @@
       }
 
       const elegir = e.target.closest(".elegir");
-      if (elegir) {
+      if (elegir && !guardandoDiagnostico) {
+        guardandoDiagnostico = true;
         const destino = document.getElementById("veredicto");
         try {
           const json = await pedir(base + "/diagnostico", postJson({ enfermedad: elegir.dataset.enf }));
           if (json.ok) {
             destino.innerHTML = renderVeredicto(json.data);
             estadoConsulta.textContent = "diagnóstico emitido";
+            const enlace = document.getElementById("enlace-informe");
+            enlace.hidden = false;
+            const abrirInforme = enlace.cloneNode(true);
+            abrirInforme.removeAttribute("id");
+            destino.appendChild(abrirInforme);
+            abrirInforme.focus();
           } else {
             destino.innerHTML = "<p class='error'>" + esc(json.error) + "</p>";
           }
         } catch (err) {
           destino.innerHTML = "<p class='error'>No se pudo emitir el diagnóstico.</p>";
+        } finally {
+          guardandoDiagnostico = false;
         }
       }
     });

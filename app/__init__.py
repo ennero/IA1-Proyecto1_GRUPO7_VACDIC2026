@@ -59,6 +59,16 @@ def create_app(config_override=None):
 
     _registrar_manejadores(app)
 
+    @app.context_processor
+    def enlaces_disponibles():
+        """Muestra la entrada administrativa cuando existe una ruta web."""
+        return {
+            "administracion_disponible": any(
+                regla.rule.rstrip("/") == "/admin" and "GET" in regla.methods
+                for regla in app.url_map.iter_rules()
+            )
+        }
+
     return app
 
 

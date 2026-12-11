@@ -35,6 +35,14 @@ def _post_json(ruta, cuerpo):
 
 
 class PantallaInicioTest(unittest.TestCase):
+    def test_icono_de_pestana_existe(self):
+        with urlopen(_base() + "/", timeout=5) as respuesta:
+            html = respuesta.read().decode("utf-8")
+        self.assertIn('rel="icon" type="image/png"', html)
+        with urlopen(_base() + "/static/favicon.png", timeout=5) as respuesta:
+            self.assertEqual(respuesta.headers.get_content_type(), "image/png")
+            self.assertEqual(respuesta.read(8), b"\x89PNG\r\n\x1a\n")
+
     def test_inicio_responde_con_aviso_academico_y_casos(self):
         with urlopen(_base() + "/", timeout=5) as respuesta:
             self.assertEqual(respuesta.status, 200)

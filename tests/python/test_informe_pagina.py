@@ -64,6 +64,19 @@ class InformePaginaTest(unittest.TestCase):
         status, _, _ = _get_html("/consulta/999999/informe")
         self.assertEqual(status, 404)
 
+    def test_consulta_muestra_etapas_y_respeta_estado_del_informe(self):
+        consulta = _nueva_consulta("caso_fiebre")
+        status, _, html = _get_html(f"/consulta/{consulta}")
+        self.assertEqual(status, 200)
+        self.assertIn('aria-controls="etapa-investigar" aria-pressed="true"', html)
+        self.assertIn('id="etapa-analizar" hidden', html)
+        enlace = f'href="/consulta/{consulta}/informe"'
+        self.assertIn(enlace, html)
+        self.assertEqual(
+            enlace + " hidden" in html,
+            'id="estado-consulta">investigación en curso' in html,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
