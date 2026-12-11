@@ -6,6 +6,8 @@
 
 > ⚠️ **Aviso académico:** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales.
 
+[Instalación](#instalación-y-ejecución) · [Documentación](docs/README.md) · [Solución de problemas](docs/solucion-de-problemas.md)
+
 ## Visión del producto
 
 Logic Detective es un **sistema experto** que pone al usuario en el papel de un médico investigador. A partir de un caso clínico, el usuario interroga al paciente y a sus familiares, revisa antecedentes, examina síntomas y signos y solicita pruebas. Un **motor de inferencia en Prolog** analiza toda esa evidencia para:
@@ -66,9 +68,8 @@ feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ─�
 
 ## Instalación y ejecución
 
-Instala Docker con el complemento Compose v2. La aplicación completa requiere
-el esqueleto Flask de [#13](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/13)
-y el punto de carga de Prolog de [#37](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/37).
+Instala Docker con el complemento Compose v2 y usa la rama `develop` para
+trabajar con la versión integrada de Flask y Prolog.
 
 ```bash
 # En Linux, usar el UID y GID del usuario que tiene ./data.
@@ -82,18 +83,24 @@ La API responde `{"status":"ok"}` en `/health`. La aplicación está en
 entrada WSGI por defecto. Si el equipo utiliza otro, colócalo en `WSGI_APP`
 en un archivo `.env` local o expórtalo antes de iniciar Compose.
 
-Compose inicia también PostgreSQL 18 con un volumen dedicado. La aplicación
-recibe su conexión en `DATABASE_URL`. La persistencia de consultas, bitácora y
-cambios administrativos queda sujeta a que los módulos de #13 y #6 guarden
-esos datos en PostgreSQL. El montaje `./data` queda disponible para archivos
-locales de trabajo.
+Compose inicia también PostgreSQL 18 con un volumen dedicado y proporciona
+`DATABASE_URL` a la aplicación para guardar consultas y bitácora. Las
+verificaciones de entrega se registran en la [guía de QA](docs/operacion-y-qa.md).
+El montaje `./data` queda disponible para archivos locales de trabajo.
 
 Detén el entorno con `docker compose down` para conservar el volumen de la base.
 
 [Guía de CI, QA y despliegue en Heroku](docs/operacion-y-qa.md).
 La URL pública se añadirá después de verificar el despliegue.
 
-## Documentación
+## Estructura del repositorio
 
-- Manual de usuario: `docs/manual_usuario.md` _(12/12)_
-- Documentación técnica: `docs/documentacion_tecnica.md` _(12/12)_
+| Ruta | Contenido |
+| --- | --- |
+| [`app/`](app/) | API Flask, integración con PySwip, vistas y recursos web. |
+| [`prolog/`](prolog/) | Hechos de los casos, catálogo y reglas de inferencia. |
+| [`tests/`](tests/) | Pruebas HTTP y de Prolog. |
+| [`deploy/`](deploy/) | Publicación y comprobación de la versión en Heroku. |
+| [`.github/`](.github/) | Flujos de CI/CD y plantillas de colaboración. |
+| [`data/`](data/) | Montaje local del contenedor. |
+| [`docs/`](docs/README.md) | Guías, casos esperados, convenciones y evidencias del curso. |

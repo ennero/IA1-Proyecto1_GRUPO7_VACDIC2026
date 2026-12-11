@@ -29,10 +29,10 @@ el salbutamol como tratamiento actual de la paciente simulada.
 | Resp-11 · Alternativas e interacciones | Cuando exista una alternativa elegible, su principio activo es distinto y pasa las restricciones registradas. |
 | Resp-12 · Explicación final | El resultado enlaza las evidencias y reglas que justifican el diagnóstico y la exclusión del medicamento. |
 
-En CI, `caso_respiratorio_test.pl` comprueba los hechos por separado para que
-el equipo pueda avanzar mientras se escriben las reglas. Los casos 1 y 2 y los
-resultados por predicado se agregan a
-[#25](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/25) con los
-datos que entregue I2.
+En CI, [`caso_respiratorio_test.pl`](../../tests/prolog/caso_respiratorio_test.pl)
+comprueba los hechos por separado y
+[`inferencia_test.pl`](../../tests/prolog/inferencia_test.pl) valida los
+resultados del motor sobre los tres casos. La API también comprueba que el
+informe respiratorio refleje los descartes por alergia e interacción.
 
 [Referencia para los síntomas del caso simulado](https://medlineplus.gov/ency/article/000813.htm)

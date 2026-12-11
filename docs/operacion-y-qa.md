@@ -8,30 +8,42 @@ Docker Compose levanta el servicio `app`. En el workflow **CI**, el trabajo
 trabajo **pruebas** construye la aplicación y ejecuta las pruebas dentro del
 contenedor.
 
-Un PR a `develop` ejecuta **entorno** y omite **pruebas** si los archivos
-pendientes también faltan en la rama base. CI falla si el PR elimina alguno
-que ya existe en `develop`. Al incorporar los archivos de #13 y #37, CI
-ejecuta las pruebas de integración, incluso en borradores. Los PR a `main`
-y las publicaciones exigen una aplicación completa.
+Con Flask y Prolog integrados en `develop`, CI ejecuta ambos trabajos en los
+PR, incluidos los borradores. Los PR a `main` y las publicaciones también
+exigen una aplicación completa.
 
 ```bash
 docker compose config --quiet
+docker compose up --build --wait
 docker compose exec -T app python -m unittest discover -s tests/python -v
 docker compose exec -T app swipl -q \
-  -g "consult('prolog/main.pl'), consult('tests/prolog/contrato.pl'), run_tests" -t halt
+  -g "consult('prolog/main.pl'), consult(['tests/prolog/contrato.pl', 'tests/prolog/inferencia_test.pl']), run_tests" -t halt
+docker compose down
 ```
 
-Las pruebas iniciales comprueban el contrato de `/health` y las firmas de los
-predicados de inferencia. Registra el resultado de un run real de CI y agrega
-las verificaciones pendientes en [#25](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/25)
-y [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26).
+La suite de Prolog comprueba 18 firmas y ejecuta 21 pruebas de inferencia
+sobre los tres casos ficticios, con resultados esperados para las 16
+inferencias del enunciado. La suite HTTP cubre salud, inicio, investigación,
+análisis e informe. GitHub Actions conserva el resultado por trabajo y commit
+en el [historial del workflow](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/workflows/ci.yml).
 
 | Verificación para la entrega | Evidencia esperada |
 | --- | --- |
-| Caso respiratorio | Identificadores acordados con I2, restricciones acordadas con I1 y resultado esperado documentado. |
-| Motor de inferencia | Diez o más consultas con resultados esperados para los tres casos y las 16 inferencias. |
-| API y persistencia | Consulta completa, operaciones de administración y recuperación de cambios al recrear el contenedor. |
+| Motor de inferencia | Las tres candidatas principales coinciden con sus fichas. También se comprueban descartes, contradicciones, alarmas y restricciones del catálogo. |
+| Consulta | La API devuelve el informe de los tres casos y expone los motivos de exclusión que reporta Prolog. |
+| Bitácora | CI compara la consulta y sus registros antes y después de recrear el contenedor web con el mismo PostgreSQL. |
+| Administración | Con [#6](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/6) integrado, comprobar acceso sin sesión, acceso autorizado, validación de entradas y persistencia de una edición tras recrear el contenedor. Pendiente en [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26). |
 | Producción | HTTPS válido, `/health` en verde, acceso administrativo autenticado y recorrido completo de cada integrante. |
+
+En la validación local del 10 de diciembre de 2026 pasaron las 34 pruebas
+HTTP y las 39 de contrato e inferencia de Prolog. Con PostgreSQL 18, la
+consulta completada y su bitácora se conservaron al recrear el contenedor web.
+
+La [ficha digestiva](caso_digestivo_esperado.md) enumera dos candidatas que
+cumplen criterios mínimos. El motor también devuelve
+`gastroenteritis_viral` en esa consulta, y luego la excluye por evidencia.
+La diferencia queda por resolver con I2 en
+[#45](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/45).
 
 ## Producción en Heroku
 
@@ -47,7 +59,9 @@ GitHub Actions → imagen probada → Heroku Container Registry
 1. Confirma el crédito aplicado y los planes disponibles en la cuenta.
    La configuración propuesta usa un dyno Basic y Heroku Postgres
    Essential‑0, con un costo base publicado [de USD 12 al mes](https://devcenter.heroku.com/articles/usage-and-billing).
-   Consulta [los requisitos del beneficio estudiantil](https://www.heroku.com/students/).
+   El beneficio estudiantil aplica hasta USD 13 al mes durante 24 meses a
+   los productos elegibles de Heroku. El crédito de cada mes vence si no
+   se usa. Revisa [las condiciones del beneficio](https://help.heroku.com/Z3RHNRHD/how-does-the-heroku-for-github-students-program-work).
 2. Crea una aplicación [Cedar con el stack `container`](https://devcenter.heroku.com/articles/container-registry-and-runtime).
    Adjunta [Heroku Postgres Essential‑0](https://devcenter.heroku.com/articles/provisioning-heroku-postgres)
    y elige PostgreSQL 18 para igualar Compose. Heroku inyecta `DATABASE_URL` y
@@ -59,8 +73,10 @@ GitHub Actions → imagen probada → Heroku Container Registry
    heroku pg:wait --app "$HEROKU_APP_NAME"
    ```
 
-3. Configura `SECRET_KEY` en Heroku según el contrato de Flask. Prepara las
-   migraciones idempotentes que crean el esquema en el primer arranque.
+3. Configura `SECRET_KEY` y `PGSSLMODE=require` en Heroku. Con
+   `DATABASE_URL` definida, Flask requiere una conexión disponible con
+   PostgreSQL antes de atender consultas. Las tablas de la bitácora y de
+   consultas se preparan en el arranque.
    Las consultas, la bitácora, los cambios
    administrativos y los hechos editables deben poder recuperarse desde
    PostgreSQL al arrancar otro dyno. Para producción, el cliente de PostgreSQL
@@ -84,6 +100,23 @@ Tras la primera publicación, confirma el tipo de dyno con
 `heroku ps --app "$HEROKU_APP_NAME"` y elige Basic si la cuenta quedó en Eco.
 Publica la URL en el README después del recorrido de humo.
 
+### Prueba de humo en la URL pública
+
+Cada integrante registra fecha, versión, caso, resultado y enlace a su
+evidencia en [#32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32).
+
+1. Abre la URL HTTPS y comprueba que `/health` y `/api/casos` respondan y
+   aparezcan los tres casos en el inicio.
+2. Abre una consulta, interroga al paciente, solicita una prueba del caso y
+   verifica el análisis. Confirma un diagnóstico y comprueba el informe y
+   su bitácora.
+3. Abre el módulo administrativo en una ventana sin sesión y verifica que
+   requiera autenticación. Con la cuenta de prueba, verifica una edición
+   acordada con el equipo y restáurala al terminar.
+4. Comprueba que una consulta terminada y su bitácora sigan accesibles tras
+   recrear el dyno en una prueba coordinada. Registra los errores con el
+   paso que los produjo y la versión de Heroku.
+
 ### Recuperar una versión
 
 Si la nueva versión falla el chequeo de salud, el flujo solicita recuperar
@@ -98,7 +131,7 @@ respaldos y las migraciones de la base de datos por separado.
 
 | Síntoma | Qué revisar |
 | --- | --- |
-| Faltan `requirements.txt` o `prolog/main.pl` | Actualiza tu rama desde `develop` después de integrar #13 y #37. |
+| Faltan `requirements.txt` o `prolog/main.pl` | Comprueba que estás en la raíz y trae los cambios recientes de `develop`. |
 | El contenedor falla al arrancar | Ejecuta `docker compose logs app`. Confirma el valor de `WSGI_APP` y la conexión indicada en `DATABASE_URL`. |
 | HTTPS todavía falla | Usa la URL oficial de Heroku y revisa el estado del dyno, su puerto y sus registros. |
 | La administración solicita credenciales | Usa la cuenta de demostración acordada con I1. |
