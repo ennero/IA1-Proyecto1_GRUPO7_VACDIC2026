@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión · Administración{% endblock %}
+{% block contenido %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <p class="volver"><a href="/">← Volver al inicio</a></p>
+  <section class="panel login-caja">
+    <h2>Módulo administrativo</h2>
+    {% if deshabilitado %}
+      <p class="error" role="alert">{{ deshabilitado }}</p>
+    {% else %}
+      <p class="motivo-consulta">Inicia sesión para gestionar los casos clínicos y el catálogo de medicamentos.</p>
+      {% if mensaje %}<p class="error" role="alert">{{ mensaje }}</p>{% endif %}
+      <form method="post" action="/admin/login" class="admin-formulario login-form" autocomplete="on">
+        <input type="hidden" name="next" value="{{ siguiente }}">
+        <label class="campo" for="usuario"><span>Usuario</span>
+          <input id="usuario" name="usuario" type="text" autocomplete="username" required autofocus value="{{ usuario or '' }}" maxlength="80">
+        </label>
+        <label class="campo" for="clave"><span>Contraseña</span>
+          <input id="clave" name="clave" type="password" autocomplete="current-password" required maxlength="200">
+        </label>
+        <div class="admin-botones"><button class="boton-admin boton-primario" type="submit">Iniciar sesión</button></div>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -6,6 +6,9 @@ services:
     environment:
       WSGI_APP: "${WSGI_APP:-app:create_app()}"
       DATABASE_URL: "${DATABASE_URL:-postgresql://logic:logic_local@db:5432/logic_detective}"
+      # Credenciales locales del módulo administrativo; en producción se definen por entorno.
+      ADMIN_USER: "${ADMIN_USER:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin-local}"
     depends_on:
       db:
         condition: service_healthy
