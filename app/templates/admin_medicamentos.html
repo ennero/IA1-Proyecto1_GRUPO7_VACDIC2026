@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}Medicamentos · Administración{% endblock %}
+{% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
   <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% set volver_a = "/admin" %}{% set volver_texto = "Administración" %}
   {% include "_admin_barra.html" %}
   <header class="cabecera-consulta">
     <h2>Catálogo de medicamentos</h2>
@@ -14,6 +14,8 @@
     <aside class="panel">
       <h3>Medicamentos</h3>
       <button class="boton-admin boton-primario" type="button" id="nuevo">Nuevo medicamento</button>
+      <label class="filtro" for="filtro"><input id="filtro" type="search" placeholder="Buscar por nombre, principio o familia" autocomplete="off"></label>
+      <p class="sub" id="conteo" aria-live="polite"></p>
       <ul class="admin-lista" id="lista"></ul>
     </aside>
     <section class="panel" id="editor"></section>
@@ -37,17 +39,27 @@
     let medicamentos = [];
     let actual = null;
 
-    async function cargar() {
-      medicamentos = await api("/api/admin/medicamentos");
-      document.getElementById("lista").replaceChildren(...medicamentos.map((m) =>
+    function coincide(m, texto) {
+      const t = texto.trim().toLowerCase();
+      return !t || [m.nombre, m.principio_activo, m.familia, m.med_id]
+        .some((v) => String(v).toLowerCase().includes(t));
+    }
+
+    function dibujarLista() {
+      const texto = document.getElementById("filtro").value;
+      const visibles = medicamentos.filter((m) => coincide(m, texto));
+      document.getElementById("conteo").textContent =
+        `${visibles.length} de ${medicamentos.length} medicamentos`;
+      document.getElementById("lista").replaceChildren(...visibles.map((m) =>
         el("li", {}, el("button", {
           clase: "boton-admin" + (actual && actual.med_id === m.med_id ? " activo" : ""),
-          type: "button", onclick: () => { actual = m; dibujar(); cargarListaSolo(); },
+          type: "button", onclick: () => { actual = m; dibujar(); dibujarLista(); },
         }, m.nombre, el("span", { clase: "completo" }, m.principio_activo)))));
     }
-    function cargarListaSolo() {
-      document.querySelectorAll("#lista button").forEach((b, i) =>
-        b.classList.toggle("activo", actual && medicamentos[i].med_id === actual.med_id));
+
+    async function cargar() {
+      medicamentos = await api("/api/admin/medicamentos");
+      dibujarLista();
     }
 
     function dibujar() {
@@ -87,7 +99,8 @@
       });
     }
 
-    document.getElementById("nuevo").addEventListener("click", () => { actual = null; dibujar(); cargarListaSolo(); });
+    document.getElementById("nuevo").addEventListener("click", () => { actual = null; dibujar(); dibujarLista(); });
+    document.getElementById("filtro").addEventListener("input", dibujarLista);
     intentar(async () => { await cargar(); dibujar(); });
   </script>
 {% endblock %}

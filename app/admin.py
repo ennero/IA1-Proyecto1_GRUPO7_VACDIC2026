@@ -15,7 +15,10 @@ import json
 import os
 import re
 import threading
+import unicodedata
+from collections import Counter
 from contextlib import contextmanager
+from datetime import datetime, timezone
 
 # Predicados cuyos hechos edita el módulo administrativo, con su aridad.
 PREDICADOS_EDITABLES = (
@@ -26,6 +29,9 @@ PREDICADOS_EDITABLES = (
     ("medicamento", 4), ("indicacion", 2), ("contraindicacion", 2),
     ("interaccion", 2), ("edad_minima", 2), ("dosis_referencia", 2),
     ("dosis_mg_kg", 3),
+    ("enfermedad", 2), ("sintoma_cardinal", 2), ("evidencia_relacionada", 2),
+    ("criterio_minimo", 3), ("factor_riesgo", 2), ("evolucion", 3),
+    ("exclusion", 3), ("complicacion", 2),
     ("texto", 2),
 )
 
@@ -40,6 +46,12 @@ _PREDICADOS_DE_CASO = (
 _PREDICADOS_DE_MEDICAMENTO = (
     "medicamento", "indicacion", "contraindicacion", "interaccion",
     "edad_minima", "dosis_referencia", "dosis_mg_kg",
+)
+
+# Predicados que cuelgan de una enfermedad (el primer argumento es su id).
+_PREDICADOS_DE_ENFERMEDAD = (
+    "enfermedad", "sintoma_cardinal", "evidencia_relacionada", "criterio_minimo",
+    "factor_riesgo", "evolucion", "exclusion", "complicacion",
 )
 
 DIFICULTADES = ("basico", "intermedio", "avanzado")
@@ -68,6 +80,8 @@ MAX_CASOS = 30
 MAX_MEDICAMENTOS = 200
 MAX_POR_SECCION = 60
 MAX_ELEMENTOS_LISTA = 40
+MAX_ENFERMEDADES = 60
+ESTADOS_EXCLUSION = ("presente", "ausente")
 
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,59}$")
 
@@ -142,10 +156,21 @@ def _lista_ids(valor, campo):
     return resultado
 
 
+def _identificador_desde_texto(texto):
+    """``'Dengue grave con signos'`` -> ``dengue_grave_con_signos`` (ASCII, snake_case)."""
+    ascii_ = unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode()
+    ident = re.sub(r"[^a-z0-9]+", "_", ascii_.lower()).strip("_")[:50].strip("_")
+    if not ident or not ident[0].isalpha():
+        ident = "c_" + ident if ident else ""
+    return ident
+
+
 def _termino(valor):
     """Texto Prolog de un valor: número tal cual, texto como átomo entre comillas."""
     if isinstance(valor, bool):
         raise TypeError("Booleano no soportado")
+    if isinstance(valor, (list, tuple)):
+        return "[" + ", ".join(_termino(v) for v in valor) + "]"
     if isinstance(valor, (int, float)):
         return repr(valor)
     cuerpo = (
@@ -182,6 +207,15 @@ class AlmacenArchivo:
         with open(self.ruta, encoding="utf-8") as archivo:
             return json.load(archivo)
 
+    nombre = "Archivo local (data/)"
+
+    def ultima_modificacion(self):
+        if not os.path.exists(self.ruta):
+            return None
+        return datetime.fromtimestamp(os.path.getmtime(self.ruta), timezone.utc).isoformat(
+            timespec="seconds"
+        )
+
     def guardar(self, datos):
         os.makedirs(os.path.dirname(self.ruta) or ".", exist_ok=True)
         temporal = self.ruta + ".tmp"
@@ -214,10 +248,17 @@ class AlmacenPostgres:
                 "actualizado TIMESTAMPTZ NOT NULL DEFAULT now())"
             )
 
+    nombre = "PostgreSQL"
+
     def cargar(self):
         with self._pool.connection() as con:
             fila = con.execute("SELECT hechos FROM admin_hechos WHERE id = 1").fetchone()
         return json.loads(fila["hechos"]) if fila else None
+
+    def ultima_modificacion(self):
+        with self._pool.connection() as con:
+            fila = con.execute("SELECT actualizado FROM admin_hechos WHERE id = 1").fetchone()
+        return fila["actualizado"].isoformat(timespec="seconds") if fila else None
 
     def guardar(self, datos):
         with self._pool.connection() as con:
@@ -232,8 +273,13 @@ class AlmacenPostgres:
 class AlmacenMemoria:
     """Sin persistencia: solo para pruebas unitarias."""
 
+    nombre = "Memoria (sin persistencia)"
+
     def __init__(self):
         self.datos = None
+
+    def ultima_modificacion(self):
+        return None
 
     def cargar(self):
         return self.datos
@@ -357,6 +403,12 @@ class Admin:
     def _ids_enfermedades(self):
         return {f[0] for f in self._filas("enfermedad", 2)}
 
+    def resumen(self):
+        return construir_resumen(self)
+
+    def detalle_base(self):
+        return construir_detalle_base(self)
+
     def base_conocimiento(self):
         """Hechos cargados, tal como los exporta ``listar_base/2`` de Prolog."""
         self._disponible()
@@ -365,6 +417,268 @@ class Admin:
             filas = self._prolog.consultar(f"listar_base({tipo}, Lista)")
             resultado[tipo] = list(filas[0]["Lista"]) if filas else []
         return resultado
+
+    # -- Enfermedades ---------------------------------------------------------
+
+    def listar_enfermedades(self):
+        """Enfermedades con un resumen; ``enfermedad`` y ``nombre`` sirven de selector."""
+        self._disponible()
+        cardinales = _agrupar(self._filas("sintoma_cardinal", 2))
+        candidatas = _agrupar(self._filas("candidata", 2), 1)
+        indicadas = _agrupar(self._filas("indicacion", 2), 1)
+        return sorted(
+            (
+                {
+                    "enfermedad": f[0],
+                    "nombre": f[1],
+                    "sintomas_cardinales": len(cardinales.get(f[0], [])),
+                    "medicamentos": len(indicadas.get(f[0], [])),
+                    "casos": len(candidatas.get(f[0], [])),
+                }
+                for f in self._filas("enfermedad", 2)
+            ),
+            key=lambda e: e["nombre"],
+        )
+
+    def _exigir_enfermedad(self, enfermedad_id):
+        self._disponible()
+        _id(enfermedad_id, "enfermedad")
+        if not self._filas("enfermedad", 2, (enfermedad_id,)):
+            raise ErrorAdmin(f"La enfermedad '{enfermedad_id}' no existe.", 404)
+
+    def obtener_enfermedad(self, enfermedad_id):
+        self._exigir_enfermedad(enfermedad_id)
+        textos = self._textos()
+        nombre = self._filas("enfermedad", 2, (enfermedad_id,))[0][1]
+        criterio = self._filas("criterio_minimo", 3, (enfermedad_id,))
+        evolucion = self._filas("evolucion", 3, (enfermedad_id,))
+        datos = {
+            "enfermedad": enfermedad_id,
+            "nombre": nombre,
+            "sintomas_cardinales": [f[1] for f in self._filas("sintoma_cardinal", 2, (enfermedad_id,))],
+            "evidencias_relacionadas": [
+                f[1] for f in self._filas("evidencia_relacionada", 2, (enfermedad_id,))
+            ],
+            "criterio_minimo": (
+                {"evidencias": list(criterio[0][1]), "minimo": criterio[0][2]} if criterio else None
+            ),
+            "factores_riesgo": [f[1] for f in self._filas("factor_riesgo", 2, (enfermedad_id,))],
+            "evolucion": (
+                {"dia_min": evolucion[0][1], "dia_max": evolucion[0][2]} if evolucion else None
+            ),
+            "exclusiones": [
+                {"evidencia": f[1], "estado": f[2]}
+                for f in self._filas("exclusion", 3, (enfermedad_id,))
+            ],
+            "complicaciones": [
+                {"id": f[1], "texto": textos.get(f[1]) or f[1].replace("_", " ")}
+                for f in self._filas("complicacion", 2, (enfermedad_id,))
+            ],
+            "medicamentos": [f[0] for f in self._filas("indicacion", 2) if f[1] == enfermedad_id],
+        }
+        datos["advertencias"] = self._advertencias_enfermedad(datos)
+        return datos
+
+    def _advertencias_enfermedad(self, datos):
+        """Avisos que explican por qué una enfermedad podría no activarse.
+
+        Las exclusiones no cuentan: una exclusión que ningún caso tiene es lo normal
+        (la enfermedad sigue activa hasta que alguien registre esa evidencia).
+        """
+        en_casos = {f[1] for f in self._filas("evidencia", 4)}
+        antecedentes = {f[1] for f in self._filas("antecedente", 3)}
+        usadas = (
+            set(datos["sintomas_cardinales"]) | set(datos["evidencias_relacionadas"])
+            | set((datos["criterio_minimo"] or {}).get("evidencias", []))
+        )
+        avisos = []
+        sin_caso = sorted(usadas - en_casos)
+        if sin_caso:
+            avisos.append(
+                "Estas evidencias no aparecen en ningún caso, así que no se activarán hasta "
+                "agregarlas a uno: " + ", ".join(sin_caso) + "."
+            )
+        sin_antecedente = sorted(set(datos["factores_riesgo"]) - antecedentes
+                                 - {f[1] for f in self._filas("enfermedad_cronica", 2)})
+        if sin_antecedente:
+            avisos.append(
+                "Estos factores de riesgo no aparecen en ningún caso: "
+                + ", ".join(sin_antecedente) + "."
+            )
+        if not any(f[1] == datos["enfermedad"] for f in self._filas("candidata", 2)):
+            avisos.append("No es candidata de ningún caso: agrégala desde la pantalla de casos.")
+        if not datos["medicamentos"]:
+            avisos.append("Ningún medicamento la indica: ante este diagnóstico se referirá al médico.")
+        return avisos
+
+    def _datos_enfermedad(self, datos):
+        nombre = _texto(datos.get("nombre"), "nombre", maximo=120)
+        cardinales = _lista_ids(datos.get("sintomas_cardinales"), "sintomas_cardinales")
+        if not cardinales:
+            raise ErrorAdmin("Indica al menos un síntoma cardinal.")
+        relacionadas = _lista_ids(datos.get("evidencias_relacionadas"), "evidencias_relacionadas")
+        criterio = datos.get("criterio_minimo")
+        if not isinstance(criterio, dict):
+            raise ErrorAdmin("Falta 'criterio_minimo' con 'evidencias' y 'minimo'.")
+        evidencias_criterio = _lista_ids(criterio.get("evidencias"), "criterio_minimo.evidencias")
+        if not evidencias_criterio:
+            raise ErrorAdmin("El criterio mínimo necesita al menos una evidencia.")
+        minimo = _numero(criterio.get("minimo"), "criterio_minimo.minimo", 1, len(evidencias_criterio))
+        evolucion = datos.get("evolucion")
+        if not isinstance(evolucion, dict):
+            raise ErrorAdmin("Falta 'evolucion' con 'dia_min' y 'dia_max'.")
+        dia_min = _numero(evolucion.get("dia_min"), "evolucion.dia_min", 0, 365)
+        dia_max = _numero(evolucion.get("dia_max"), "evolucion.dia_max", 0, 365)
+        if dia_min > dia_max:
+            raise ErrorAdmin("'evolucion.dia_min' no puede superar a 'evolucion.dia_max'.")
+        factores = _lista_ids(datos.get("factores_riesgo"), "factores_riesgo")
+
+        exclusiones = []
+        crudas = datos.get("exclusiones") or []
+        if not isinstance(crudas, list) or len(crudas) > MAX_ELEMENTOS_LISTA:
+            raise ErrorAdmin("'exclusiones' debe ser una lista de hasta "
+                             f"{MAX_ELEMENTOS_LISTA} elementos.")
+        for item in crudas:
+            if not isinstance(item, dict):
+                raise ErrorAdmin("Cada exclusión necesita 'evidencia' y 'estado'.")
+            par = (
+                _id(item.get("evidencia"), "exclusiones.evidencia"),
+                _opcion(item.get("estado"), "exclusiones.estado", ESTADOS_EXCLUSION),
+            )
+            if par not in exclusiones:
+                exclusiones.append(par)
+
+        complicaciones = []
+        crudas = datos.get("complicaciones") or []
+        if not isinstance(crudas, list) or len(crudas) > MAX_ELEMENTOS_LISTA:
+            raise ErrorAdmin("'complicaciones' debe ser una lista de hasta "
+                             f"{MAX_ELEMENTOS_LISTA} elementos.")
+        for item in crudas:
+            if isinstance(item, str):
+                item = {"texto": item}
+            if not isinstance(item, dict):
+                raise ErrorAdmin("Cada complicación necesita 'texto'.")
+            texto = _texto(item.get("texto"), "complicaciones.texto", maximo=200)
+            ident = item.get("id") or _identificador_desde_texto(texto)
+            ident = _id(ident, "complicaciones.id")
+            if ident not in [c[0] for c in complicaciones]:
+                complicaciones.append((ident, texto))
+
+        medicamentos = _lista_ids(datos.get("medicamentos"), "medicamentos")
+        existentes = {f[0] for f in self._filas("medicamento", 4)}
+        faltan = [m for m in medicamentos if m not in existentes]
+        if faltan:
+            raise ErrorAdmin("Medicamentos que no existen: " + ", ".join(faltan))
+
+        # Las cardinales y las del criterio mínimo también son evidencias relacionadas.
+        relacionadas = list(dict.fromkeys(cardinales + evidencias_criterio + relacionadas))
+        return (nombre, cardinales, relacionadas, evidencias_criterio, minimo,
+                dia_min, dia_max, factores, exclusiones, complicaciones, medicamentos)
+
+    def _escribir_enfermedad(self, enfermedad_id, valores):
+        (nombre, cardinales, relacionadas, evidencias_criterio, minimo, dia_min, dia_max,
+         factores, exclusiones, complicaciones, medicamentos) = valores
+        for predicado in _PREDICADOS_DE_ENFERMEDAD:
+            self._borrar(predicado, dict(PREDICADOS_EDITABLES)[predicado], enfermedad_id)
+        self._ejecutar(f"retractall(indicacion(_, {_termino(enfermedad_id)}))")
+        self._agregar("enfermedad", enfermedad_id, nombre)
+        self._fijar_texto(enfermedad_id, nombre)
+        for evidencia in cardinales:
+            self._agregar("sintoma_cardinal", enfermedad_id, evidencia)
+        for evidencia in relacionadas:
+            self._agregar("evidencia_relacionada", enfermedad_id, evidencia)
+        self._agregar("criterio_minimo", enfermedad_id, evidencias_criterio, minimo)
+        for factor in factores:
+            self._agregar("factor_riesgo", enfermedad_id, factor)
+        self._agregar("evolucion", enfermedad_id, dia_min, dia_max)
+        for evidencia, estado in exclusiones:
+            self._agregar("exclusion", enfermedad_id, evidencia, estado)
+        for ident, texto in complicaciones:
+            self._agregar("complicacion", enfermedad_id, ident)
+            self._fijar_texto(ident, texto)
+        for med_id in medicamentos:
+            self._agregar("indicacion", med_id, enfermedad_id)
+
+    def crear_enfermedad(self, datos):
+        self._disponible()
+        enfermedad_id = _id(datos.get("enfermedad"), "enfermedad")
+        valores = self._datos_enfermedad(datos)
+        with self._transaccion():
+            if self._filas("enfermedad", 2, (enfermedad_id,)):
+                raise ErrorAdmin(f"La enfermedad '{enfermedad_id}' ya existe.", 409)
+            if len(self._filas("enfermedad", 2)) >= MAX_ENFERMEDADES:
+                raise ErrorAdmin(f"Se alcanzó el máximo de {MAX_ENFERMEDADES} enfermedades.", 409)
+            self._escribir_enfermedad(enfermedad_id, valores)
+        return self.obtener_enfermedad(enfermedad_id)
+
+    def actualizar_enfermedad(self, enfermedad_id, datos):
+        self._exigir_enfermedad(enfermedad_id)
+        valores = self._datos_enfermedad(datos)
+        with self._transaccion():
+            self._escribir_enfermedad(enfermedad_id, valores)
+        return self.obtener_enfermedad(enfermedad_id)
+
+    def eliminar_enfermedad(self, enfermedad_id):
+        self._exigir_enfermedad(enfermedad_id)
+        casos = [f[0] for f in self._filas("candidata", 2) if f[1] == enfermedad_id]
+        if casos:
+            raise ErrorAdmin(
+                "La enfermedad es candidata de estos casos; quítala de ellos primero: "
+                + ", ".join(casos) + ".",
+                409,
+            )
+        with self._transaccion():
+            for predicado in _PREDICADOS_DE_ENFERMEDAD:
+                self._borrar(predicado, dict(PREDICADOS_EDITABLES)[predicado], enfermedad_id)
+            self._ejecutar(f"retractall(indicacion(_, {_termino(enfermedad_id)}))")
+        return {"enfermedad": enfermedad_id}
+
+    def ids_conocidos(self):
+        """Ids de evidencias y antecedentes que ya existen y qué enfermedades los usan.
+
+        Sirve para sugerir ids al escribir un caso: reutilizar un id conocido es
+        lo que hace que el dato influya en el diagnóstico.
+        """
+        self._disponible()
+        textos = self._textos()
+        nombres = {f[0]: f[1] for f in self._filas("enfermedad", 2)}
+        usan_evidencia, usan_factor = {}, {}
+
+        def anotar(destino, identificador, enfermedad):
+            destino.setdefault(identificador, set()).add(nombres.get(enfermedad, enfermedad))
+
+        for enfermedad, evidencia in self._filas("sintoma_cardinal", 2):
+            anotar(usan_evidencia, evidencia, enfermedad)
+        for enfermedad, evidencia in self._filas("evidencia_relacionada", 2):
+            anotar(usan_evidencia, evidencia, enfermedad)
+        for enfermedad, evidencias, _minimo in self._filas("criterio_minimo", 3):
+            for evidencia in evidencias:
+                anotar(usan_evidencia, evidencia, enfermedad)
+        for enfermedad, evidencia, _estado in self._filas("exclusion", 3):
+            anotar(usan_evidencia, evidencia, enfermedad)
+        for enfermedad, factor in self._filas("factor_riesgo", 2):
+            anotar(usan_factor, factor, enfermedad)
+
+        ev_en_casos = {f[1] for f in self._filas("evidencia", 4)}
+        ant_en_casos = {f[1] for f in self._filas("antecedente", 3)}
+
+        def armar(identificadores, usan):
+            return sorted(
+                (
+                    {
+                        "id": i,
+                        "nombre": textos.get(i) or i.replace("_", " "),
+                        "usada_por": sorted(usan.get(i, [])),
+                    }
+                    for i in identificadores
+                ),
+                key=lambda e: e["nombre"].lower(),
+            )
+
+        return {
+            "evidencias": armar(ev_en_casos | set(usan_evidencia), usan_evidencia),
+            "antecedentes": armar(ant_en_casos | set(usan_factor), usan_factor),
+        }
 
     # -- Casos ----------------------------------------------------------------
 
@@ -883,3 +1197,297 @@ class Admin:
             for predicado in _PREDICADOS_DE_MEDICAMENTO:
                 self._borrar(predicado, dict(PREDICADOS_EDITABLES)[predicado], med_id)
         return {"med_id": med_id}
+
+
+# --- Panel de control ------------------------------------------------------------
+
+def _porcentaje(cantidad, minimo):
+    return min(100, round(100 * cantidad / minimo)) if minimo else 100
+
+
+def _resumen_casos(admin, estados):
+    casos = []
+    for caso_id, titulo, _motivo, dificultad in admin._filas("caso", 4):
+        conteos = {
+            "candidatas": len(admin._filas("candidata", 2, (caso_id,))),
+            "evidencias": len(admin._filas("evidencia", 4, (caso_id,))),
+            "antecedentes": len(admin._filas("antecedente", 3, (caso_id,))),
+            "declaraciones": len(admin._filas("declaracion", 5, (caso_id,))),
+        }
+        tiene_paciente = bool(admin._filas("paciente", 6, (caso_id,)))
+        partes = [100 if tiene_paciente else 0] + [
+            _porcentaje(conteos[clave], minimo) for clave, _e, minimo in _MINIMOS
+        ]
+        casos.append(
+            {
+                "caso_id": caso_id,
+                "titulo": titulo,
+                "dificultad": dificultad,
+                "paciente": tiene_paciente,
+                "conteos": conteos,
+                "minimos": {clave: minimo for clave, _e, minimo in _MINIMOS},
+                "cumplimiento": round(sum(partes) / len(partes)),
+                "faltantes": admin._faltantes(caso_id),
+                "consulta": estados.get(caso_id, "sin_iniciar"),
+            }
+        )
+    return casos
+
+
+def construir_resumen(admin):
+    """Indicadores del panel de control: solo lectura, sin efectos secundarios."""
+    admin._disponible()
+    consultas = admin._consultas.listar()
+    estados = {c["caso_id"]: c["estado"] for c in consultas}
+    nombres = {f[0]: f[1] for f in admin._filas("caso", 4)}
+
+    casos = _resumen_casos(admin, estados)
+
+    medicamentos = admin._filas("medicamento", 4)
+    indicaciones = admin._filas("indicacion", 2)
+    por_enfermedad = Counter(f[1] for f in indicaciones)
+    con_indicacion = {f[0] for f in indicaciones}
+    familias = Counter(f[3] for f in medicamentos)
+    enfermedades = [
+        {"enfermedad": f[0], "nombre": f[1], "medicamentos": por_enfermedad.get(f[0], 0)}
+        for f in admin._filas("enfermedad", 2)
+    ]
+    enfermedades.sort(key=lambda e: (-e["medicamentos"], e["nombre"]))
+    sin_indicacion = [f[0] for f in medicamentos if f[0] not in con_indicacion]
+
+    acciones = Counter()
+    actividad = []
+    for consulta in consultas:
+        for entrada in admin._consultas.bitacora(consulta["consulta_id"]):
+            acciones[entrada["accion"]] += 1
+            actividad.append(
+                {
+                    "fecha_hora": entrada["fecha_hora"],
+                    "consulta_id": consulta["consulta_id"],
+                    "caso": nombres.get(consulta["caso_id"], consulta["caso_id"]),
+                    "accion": entrada["accion"],
+                    "detalle": entrada["detalle"],
+                }
+            )
+    actividad.sort(key=lambda a: a["fecha_hora"] or "", reverse=True)
+
+    completadas = sum(1 for c in consultas if c["estado"] == "completada")
+    iniciadas = len(consultas) - completadas
+
+    almacen = admin._almacen
+    sistema = {
+        "prolog": admin._prolog.ready,
+        "persistencia": getattr(almacen, "nombre", type(almacen).__name__),
+        "ultima_edicion": almacen.ultima_modificacion()
+        if hasattr(almacen, "ultima_modificacion") else None,
+    }
+
+    alertas = []
+    incompletos = [c for c in casos if c["faltantes"]]
+    if incompletos:
+        alertas.append(
+            {
+                "nivel": "aviso",
+                "texto": f"{len(incompletos)} caso(s) no cumplen los mínimos del enunciado: "
+                + ", ".join(c["titulo"] for c in incompletos),
+                "enlace": "/admin/casos",
+            }
+        )
+    if sin_indicacion:
+        alertas.append(
+            {
+                "nivel": "aviso",
+                "texto": f"{len(sin_indicacion)} medicamento(s) sin ninguna indicación: "
+                + ", ".join(sin_indicacion[:5]) + ("…" if len(sin_indicacion) > 5 else ""),
+                "enlace": "/admin/medicamentos",
+            }
+        )
+    sin_cobertura = [e["nombre"] for e in enfermedades if e["medicamentos"] == 0]
+    if sin_cobertura:
+        alertas.append(
+            {
+                "nivel": "info",
+                "texto": "Enfermedades sin medicamento indicado (se referirá al médico): "
+                + ", ".join(sin_cobertura),
+                "enlace": "/admin/base-conocimiento",
+            }
+        )
+    if not sistema["prolog"]:
+        alertas.append({"nivel": "critico", "texto": "Prolog no está disponible.", "enlace": None})
+    if sistema["persistencia"].startswith("Archivo") and os.environ.get("DYNO"):
+        alertas.append(
+            {
+                "nivel": "critico",
+                "texto": "Producción sin PostgreSQL: los cambios se perderán al reiniciar el dyno.",
+                "enlace": None,
+            }
+        )
+
+    return {
+        "sistema": sistema,
+        "totales": {
+            "casos": len(casos),
+            "medicamentos": len(medicamentos),
+            "enfermedades": len(enfermedades),
+            "reglas": len(admin._filas("regla", 2)),
+            "alarmas": len(admin._filas("sintoma_alarma", 1)),
+            "evidencias": sum(c["conteos"]["evidencias"] for c in casos),
+            "consultas": len(consultas),
+            "acciones": sum(acciones.values()),
+        },
+        "cumplimiento_global": round(sum(c["cumplimiento"] for c in casos) / len(casos))
+        if casos else 0,
+        "casos": casos,
+        "familias": [{"familia": f, "cantidad": n} for f, n in familias.most_common()],
+        "enfermedades": enfermedades,
+        "medicamentos_sin_indicacion": sin_indicacion,
+        "consultas": {
+            "sin_iniciar": sum(1 for c in casos if c["consulta"] == "sin_iniciar"),
+            "iniciadas": iniciadas,
+            "completadas": completadas,
+        },
+        "acciones": [{"accion": a, "cantidad": n} for a, n in acciones.most_common(8)],
+        "actividad": actividad[:8],
+        "alertas": alertas,
+    }
+
+
+# --- Vista detallada de la base de conocimiento -------------------------------------
+
+def _agrupar(filas, indice=0):
+    """``{clave: [fila, ...]}`` agrupando por el argumento ``indice``."""
+    grupos = {}
+    for fila in filas:
+        grupos.setdefault(fila[indice], []).append(fila)
+    return grupos
+
+
+def construir_detalle_base(admin):
+    """Cada elemento de ``listar_base/2`` con su nombre legible y sus datos.
+
+    Los identificadores y su orden salen de ``listar_base/2``; el resto se lee
+    de los hechos para que la vista sea explicable sin abrir los archivos.
+    """
+    ids = admin.base_conocimiento()
+    textos = admin._textos()
+
+    def nombre(identificador):
+        return textos.get(identificador) or str(identificador).replace("_", " ")
+
+    def nombres(lista):
+        return ", ".join(nombre(i) for i in lista) or "—"
+
+    enfermedades = {f[0]: f[1] for f in admin._filas("enfermedad", 2)}
+    cardinales = _agrupar(admin._filas("sintoma_cardinal", 2))
+    relacionadas = _agrupar(admin._filas("evidencia_relacionada", 2))
+    criterios = {f[0]: f for f in admin._filas("criterio_minimo", 3)}
+    riesgos = _agrupar(admin._filas("factor_riesgo", 2))
+    evoluciones = {f[0]: f for f in admin._filas("evolucion", 3)}
+    exclusiones = _agrupar(admin._filas("exclusion", 3))
+    complicaciones = _agrupar(admin._filas("complicacion", 2))
+    candidatas = _agrupar(admin._filas("candidata", 2), 1)
+    indicadas = _agrupar(admin._filas("indicacion", 2), 1)
+    med_nombres = {f[0]: f[1] for f in admin._filas("medicamento", 4)}
+
+    casos_filas = {f[0]: f for f in admin._filas("caso", 4)}
+    pacientes = {f[0]: f for f in admin._filas("paciente", 6)}
+    ev_por_caso = _agrupar(admin._filas("evidencia", 4))
+    ant_por_caso = _agrupar(admin._filas("antecedente", 3))
+    decl_por_caso = _agrupar(admin._filas("declaracion", 5))
+    cand_por_caso = _agrupar(admin._filas("candidata", 2))
+    ev_en_casos = _agrupar(admin._filas("evidencia", 4), 1)
+    ant_en_casos = _agrupar(admin._filas("antecedente", 3), 1)
+
+    detalle = {tipo: [] for tipo in TIPOS_BASE}
+
+    for caso_id in ids["casos"]:
+        _, titulo, motivo, dificultad = casos_filas.get(caso_id, (caso_id, caso_id, "", ""))
+        paciente = pacientes.get(caso_id)
+        detalle["casos"].append({
+            "id": caso_id, "nombre": titulo, "resumen": motivo,
+            "etiquetas": [dificultad] if dificultad else [],
+            "datos": [
+                ["Paciente", f"{paciente[1]}, {paciente[2]} años, {paciente[3]} kg" if paciente else "Sin registrar"],
+                ["Candidatas", nombres([f[1] for f in cand_por_caso.get(caso_id, [])])],
+                ["Evidencias", str(len(ev_por_caso.get(caso_id, [])))],
+                ["Antecedentes", str(len(ant_por_caso.get(caso_id, [])))],
+                ["Declaraciones", str(len(decl_por_caso.get(caso_id, [])))],
+            ],
+        })
+
+    for enf_id in ids["enfermedades"]:
+        criterio = criterios.get(enf_id)
+        evolucion = evoluciones.get(enf_id)
+        datos = [
+            ["Síntomas cardinales", nombres([f[1] for f in cardinales.get(enf_id, [])])],
+            ["Criterio mínimo", f"{criterio[2]} de {len(criterio[1])} evidencias" if criterio else "—"],
+            ["Evolución típica", f"{evolucion[1]} a {evolucion[2]} días" if evolucion else "—"],
+            ["Factores de riesgo", nombres([f[1] for f in riesgos.get(enf_id, [])])],
+            ["Se descarta con", ", ".join(
+                f"{nombre(f[1])} ({f[2]})" for f in exclusiones.get(enf_id, [])) or "—"],
+            ["Complicaciones", nombres([f[1] for f in complicaciones.get(enf_id, [])])],
+            ["Medicamentos indicados", ", ".join(
+                med_nombres.get(f[0], f[0]) for f in indicadas.get(enf_id, [])) or "Ninguno (se refiere al médico)"],
+        ]
+        en_casos = [casos_filas[f[0]][1] for f in candidatas.get(enf_id, []) if f[0] in casos_filas]
+        detalle["enfermedades"].append({
+            "id": enf_id, "nombre": enfermedades.get(enf_id, nombre(enf_id)),
+            "resumen": f"{len(relacionadas.get(enf_id, []))} evidencias relacionadas",
+            "etiquetas": [f"Candidata en {len(en_casos)} caso(s)"] if en_casos else ["Sin caso"],
+            "datos": datos,
+        })
+
+    meds = {f[0]: f for f in admin._filas("medicamento", 4)}
+    contra = _agrupar(admin._filas("contraindicacion", 2))
+    inter = _agrupar(admin._filas("interaccion", 2))
+    indic_med = _agrupar(admin._filas("indicacion", 2))
+    edades = {f[0]: f[1] for f in admin._filas("edad_minima", 2)}
+    dosis = {f[0]: f[1] for f in admin._filas("dosis_referencia", 2)}
+    for med_id in ids["medicamentos"]:
+        _, nom, principio, familia = meds.get(med_id, (med_id, med_id, "", ""))
+        detalle["medicamentos"].append({
+            "id": med_id, "nombre": nom, "resumen": f"Principio activo: {nombre(principio)}",
+            "etiquetas": [str(familia).replace("_", " ")] if familia else [],
+            "datos": [
+                ["Indicado para", nombres([f[1] for f in indic_med.get(med_id, [])])],
+                ["Contraindicado en", nombres([f[1] for f in contra.get(med_id, [])])],
+                ["Interacciones", nombres([f[1] for f in inter.get(med_id, [])])],
+                ["Edad mínima", f"{edades[med_id]} años" if med_id in edades else "—"],
+                ["Dosis de referencia", dosis.get(med_id, "—")],
+            ],
+        })
+
+    ev_ids_tipo = {f[1]: f[2] for filas in ev_por_caso.values() for f in filas}
+    for ev_id in ids["evidencias"]:
+        usos = ev_en_casos.get(ev_id, [])
+        detalle["evidencias"].append({
+            "id": ev_id, "nombre": nombre(ev_id),
+            "resumen": "Usada en " + (", ".join(casos_filas[f[0]][1] for f in usos if f[0] in casos_filas) or "ningún caso"),
+            "etiquetas": [ev_ids_tipo[ev_id]] if ev_id in ev_ids_tipo else [],
+            "datos": [["Aparece en", f"{len(usos)} caso(s)"]],
+        })
+
+    for ant_id in ids["antecedentes"]:
+        usos = ant_en_casos.get(ant_id, [])
+        detalle["antecedentes"].append({
+            "id": ant_id, "nombre": nombre(ant_id),
+            "resumen": "Usado en " + (", ".join(casos_filas[f[0]][1] for f in usos if f[0] in casos_filas) or "ningún caso"),
+            "etiquetas": sorted({f[2] for f in usos}),
+            "datos": [["Aparece en", f"{len(usos)} caso(s)"]],
+        })
+
+    descripciones = {f[0]: f[1] for f in admin._filas("regla", 2)}
+    for regla_id in ids["reglas"]:
+        detalle["reglas"].append({
+            "id": regla_id, "nombre": descripciones.get(regla_id, regla_id),
+            "resumen": "", "etiquetas": [], "datos": [],
+        })
+
+    for alarma_id in ids["alarmas"]:
+        detalle["alarmas"].append({
+            "id": alarma_id, "nombre": nombre(alarma_id),
+            "resumen": "Si está presente, el sistema recomienda referir al paciente a un médico.",
+            "etiquetas": ["alarma"], "datos": [],
+        })
+
+    return detalle

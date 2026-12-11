@@ -1,4 +1,8 @@
-<div class="admin-barra">
-  <p class="volver">{% if volver_a %}<a href="{{ volver_a }}">← {{ volver_texto }}</a>{% else %}<a href="/">← Volver al inicio</a>{% endif %}</p>
+<nav class="admin-pestanas" aria-label="Secciones de administración">
+  <ul>
+    {% for clave, ruta, texto in [("panel", "/admin", "Panel"), ("casos", "/admin/casos", "Casos clínicos"), ("enfermedades", "/admin/enfermedades", "Enfermedades"), ("medicamentos", "/admin/medicamentos", "Medicamentos"), ("base", "/admin/base-conocimiento", "Base de conocimiento")] %}
+    <li><a href="{{ ruta }}"{% if seccion_activa == clave %} class="activa" aria-current="page"{% endif %}>{{ texto }}</a></li>
+    {% endfor %}
+  </ul>
   <form method="post" action="/admin/logout"><button class="boton-admin" type="submit">Cerrar sesión</button></form>
-</div>
+</nav>

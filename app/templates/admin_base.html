@@ -1,31 +1,37 @@
 {% extends "base.html" %}
 {% block titulo %}Base de conocimiento · Logic Detective{% endblock %}
+{% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
   <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% set volver_a = "/admin" %}{% set volver_texto = "Administración" %}
   {% include "_admin_barra.html" %}
-  <header class="cabecera-consulta">
-    <h2>Base de conocimiento</h2>
-    <p class="motivo-consulta">Hechos cargados ahora en Prolog, exportados con <code>listar_base/2</code>. Refleja las altas, ediciones y bajas del administrador.</p>
+
+  <header class="panel-cabecera">
+    <div>
+      <h2>Base de conocimiento</h2>
+      <p class="motivo-consulta">Lo que Prolog tiene cargado ahora mismo, exportado con <code>listar_base/2</code> y completado con los hechos de cada elemento. Refleja las altas, ediciones y bajas del administrador.</p>
+    </div>
+    <div class="panel-acciones">
+      <span class="actualizado" id="actualizado" aria-live="polite"></span>
+      <button class="boton-admin" type="button" id="refrescar">Actualizar</button>
+    </div>
   </header>
+
   <div id="aviso" class="aviso-admin" hidden></div>
-  <section class="panel" id="base"><p class="cuerpo-vacio">Cargando…</p></section>
+
+  <div class="base-barra">
+    <div class="base-tabs" id="tabs" role="tablist" aria-label="Tipos de elemento"></div>
+    <label class="base-buscar" for="buscar">
+      <span class="visualmente-oculto">Buscar en la base de conocimiento</span>
+      <input id="buscar" type="search" placeholder="Buscar por nombre, id o dato…" autocomplete="off">
+    </label>
+  </div>
+  <p class="base-descripcion" id="descripcion"></p>
+  <p class="sub" id="conteo" aria-live="polite"></p>
+
+  <section class="base-rejilla" id="elementos" role="tabpanel" aria-live="polite">
+    <p class="cuerpo-vacio">Cargando…</p>
+  </section>
+
   <script src="{{ url_for('static', filename='admin.js') }}"></script>
-  <script>
-    const ETIQUETAS = {
-      casos: "Casos clínicos", enfermedades: "Enfermedades", medicamentos: "Medicamentos",
-      reglas: "Reglas de inferencia", alarmas: "Síntomas de alarma",
-      evidencias: "Evidencias", antecedentes: "Antecedentes y factores de riesgo",
-    };
-    intentar(async () => {
-      const base = await api("/api/admin/base-conocimiento");
-      const contenedor = document.getElementById("base");
-      contenedor.replaceChildren(...Object.entries(base).map(([tipo, ids]) =>
-        el("details", { clase: "base-grupo", open: tipo === "casos" },
-          el("summary", {}, `${ETIQUETAS[tipo] || tipo} (${ids.length})`),
-          el("div", { clase: "base-ids" }, ids.length
-            ? ids.map((id) => el("code", {}, id))
-            : el("span", { clase: "cuerpo-vacio" }, "Sin elementos")))));
-    });
-  </script>
+  <script src="{{ url_for('static', filename='admin_base.js') }}"></script>
 {% endblock %}

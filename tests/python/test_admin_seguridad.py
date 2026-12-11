@@ -191,6 +191,140 @@ class RobustezTest(unittest.TestCase):
         self.assertEqual(r.get_json()["data"]["nombre"], "Restaurado")
         self.cliente.delete("/api/admin/medicamentos/zz_restaurado")
 
+    def _tratamiento(self, consulta_id):
+        r = self.cliente.get(f"/api/consultas/{consulta_id}/tratamiento")
+        self.assertEqual(r.status_code, 200, r.get_json())
+        datos = r.get_json()["data"]
+        recomendados = [m["id"] for m in datos["recomendados"]]
+        descartados = {(d["medicamento"]["id"], d["motivo"]) for d in datos["descartados"]}
+        return recomendados, descartados
+
+    def test_los_cambios_del_administrador_llegan_al_motor_de_inferencia(self):
+        """Editar al paciente cambia el tratamiento que razona Prolog."""
+        r = self.cliente.post("/api/consultas", json={"caso_id": "caso_fiebre"})
+        consulta = r.get_json()["data"]["consulta_id"]
+        recomendados, _ = self._tratamiento(consulta)
+        self.assertIn("paracetamol_500", recomendados)
+
+        paciente = self.cliente.get("/api/admin/casos/caso_fiebre/paciente").get_json()["data"]
+        original = dict(paciente)
+        try:
+            # El paciente pasa a ser alérgico al paracetamol: Prolog debe descartarlo.
+            paciente["alergias"] = paciente["alergias"] + ["paracetamol"]
+            r = self.cliente.put("/api/admin/casos/caso_fiebre/paciente", json=paciente)
+            self.assertEqual(r.status_code, 200, r.get_json())
+            recomendados, descartados = self._tratamiento(consulta)
+            self.assertNotIn("paracetamol_500", recomendados)
+            self.assertIn(("paracetamol_500", "alergia"), descartados)
+        finally:
+            r = self.cliente.put("/api/admin/casos/caso_fiebre/paciente", json=original)
+            self.assertEqual(r.status_code, 200)
+        recomendados, descartados = self._tratamiento(consulta)
+        self.assertIn("paracetamol_500", recomendados)
+        self.assertNotIn(("paracetamol_500", "alergia"), descartados)
+
+    def test_una_contraindicacion_nueva_descarta_el_medicamento(self):
+        """Editar el catálogo también cambia lo que razona Prolog."""
+        r = self.cliente.post("/api/consultas", json={"caso_id": "caso_fiebre"})
+        consulta = r.get_json()["data"]["consulta_id"]
+        paciente = self.cliente.get("/api/admin/casos/caso_fiebre/paciente").get_json()["data"]
+        med = self.cliente.get("/api/admin/medicamentos/oseltamivir_75").get_json()["data"]
+        self.assertIn("oseltamivir_75", self._tratamiento(consulta)[0])
+        try:
+            # Una condición nueva del paciente y una contraindicación nueva del medicamento.
+            self.cliente.put("/api/admin/casos/caso_fiebre/paciente", json={
+                **paciente, "enfermedades_cronicas": paciente["enfermedades_cronicas"] + ["zz_condicion"],
+            })
+            r = self.cliente.put("/api/admin/medicamentos/oseltamivir_75", json={
+                **med, "contraindicaciones": med["contraindicaciones"] + ["zz_condicion"],
+            })
+            self.assertEqual(r.status_code, 200, r.get_json())
+            recomendados, descartados = self._tratamiento(consulta)
+            self.assertNotIn("oseltamivir_75", recomendados)
+            self.assertIn(("oseltamivir_75", "contraindicacion"), descartados)
+        finally:
+            self.cliente.put("/api/admin/medicamentos/oseltamivir_75", json=med)
+            self.cliente.put("/api/admin/casos/caso_fiebre/paciente", json=paciente)
+        self.assertIn("oseltamivir_75", self._tratamiento(consulta)[0])
+
+    def test_una_enfermedad_nueva_participa_en_el_diagnostico(self):
+        """Enfermedad + caso creados desde el administrador: Prolog los razona."""
+        c = self.cliente
+        try:
+            r = c.post("/api/admin/enfermedades", json={
+                "enfermedad": "zz_enf", "nombre": "Enfermedad nueva",
+                "sintomas_cardinales": ["zz_sint"], "evidencias_relacionadas": [],
+                "criterio_minimo": {"evidencias": ["zz_sint", "zz_otro"], "minimo": 2},
+                "factores_riesgo": ["zz_riesgo"], "evolucion": {"dia_min": 1, "dia_max": 9},
+                "exclusiones": [], "complicaciones": [{"texto": "Complicación nueva"}],
+                "medicamentos": ["paracetamol_500"],
+            })
+            self.assertEqual(r.status_code, 201, r.get_json())
+            c.post("/api/admin/casos", json={
+                "caso_id": "zz_caso_e2e", "titulo": "Caso e2e", "motivo": "m",
+                "dificultad": "basico", "dias_evolucion": 3,
+            })
+            base = "/api/admin/casos/zz_caso_e2e"
+            c.put(base + "/paciente", json={
+                "nombre": "P", "edad": 30, "peso_kg": 70, "sexo": "f", "embarazo": "no",
+            })
+            for enfermedad in ("zz_enf", "dengue", "influenza", "covid19"):
+                c.post(base + "/candidatas", json={"enfermedad": enfermedad})
+            for evidencia in ("zz_sint", "zz_otro"):
+                r = c.post(base + "/evidencias", json={
+                    "evidencia_id": evidencia, "tipo": "sintoma", "estado": "presente", "dia": 1,
+                })
+                self.assertEqual(r.status_code, 201, r.get_json())
+            c.post(base + "/antecedentes", json={"antecedente_id": "zz_riesgo", "tipo": "otro"})
+
+            # No se puede borrar una enfermedad que es candidata de un caso.
+            r = c.delete("/api/admin/enfermedades/zz_enf")
+            self.assertEqual(r.status_code, 409)
+            self.assertIn("zz_caso_e2e", r.get_json()["error"])
+
+            consulta = c.post("/api/consultas", json={"caso_id": "zz_caso_e2e"}).get_json()["data"]["consulta_id"]
+            probabilidades = {
+                p["id"]: p for p in c.get(f"/api/consultas/{consulta}/probabilidades").get_json()["data"]
+            }
+            self.assertNotEqual(probabilidades["zz_enf"]["nivel"], "descartada")
+            self.assertTrue(probabilidades["zz_enf"]["es_mas_probable"], probabilidades)
+            recomendados = [
+                m["id"] for m in c.get(f"/api/consultas/{consulta}/tratamiento").get_json()["data"]["recomendados"]
+            ]
+            self.assertIn("paracetamol_500", recomendados)
+
+            # Un criterio de exclusión nuevo descarta la enfermedad.
+            actual = c.get("/api/admin/enfermedades/zz_enf").get_json()["data"]
+            actual["exclusiones"] = [{"evidencia": "zz_otro", "estado": "presente"}]
+            r = c.put("/api/admin/enfermedades/zz_enf", json=actual)
+            self.assertEqual(r.status_code, 200, r.get_json())
+            probabilidades = {
+                p["id"]: p for p in c.get(f"/api/consultas/{consulta}/probabilidades").get_json()["data"]
+            }
+            self.assertEqual(probabilidades["zz_enf"]["nivel"], "descartada")
+        finally:
+            self.app.extensions["consultas"]._consultas.clear()
+            c.delete("/api/admin/casos/zz_caso_e2e")
+            c.delete("/api/admin/enfermedades/zz_enf")
+
+    def test_restaurar_recupera_una_enfermedad_con_su_criterio(self):
+        c = self.cliente
+        servicio = self.app.extensions["admin"]
+        try:
+            r = c.post("/api/admin/enfermedades", json={
+                "enfermedad": "zz_enf_snap", "nombre": "Snap", "sintomas_cardinales": ["zz_a"],
+                "criterio_minimo": {"evidencias": ["zz_a", "zz_b"], "minimo": 2},
+                "evolucion": {"dia_min": 1, "dia_max": 3},
+            })
+            self.assertEqual(r.status_code, 201, r.get_json())
+            servicio._ejecutar("retractall(criterio_minimo(zz_enf_snap, _, _)), retractall(enfermedad(zz_enf_snap, _))")
+            self.assertEqual(c.get("/api/admin/enfermedades/zz_enf_snap").status_code, 404)
+            self.assertTrue(servicio.restaurar())
+            datos = c.get("/api/admin/enfermedades/zz_enf_snap").get_json()["data"]
+            self.assertEqual(datos["criterio_minimo"], {"evidencias": ["zz_a", "zz_b"], "minimo": 2})
+        finally:
+            c.delete("/api/admin/enfermedades/zz_enf_snap")
+
     def test_texto_con_comillas_y_caracteres_especiales(self):
         r = self.cliente.post("/api/admin/casos", json={
             "caso_id": "zz_comillas", "titulo": "It's \"raro\" \\ ñandú",

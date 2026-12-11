@@ -97,6 +97,156 @@ class BaseConocimientoTest(unittest.TestCase):
         self.assertGreaterEqual(len(datos["medicamentos"]), 15)
 
 
+class PanelTest(unittest.TestCase):
+    def test_resumen_trae_los_indicadores_del_panel(self):
+        codigo, cuerpo = _json("GET", "/api/admin/resumen")
+        self.assertEqual(codigo, 200, cuerpo)
+        datos = cuerpo["data"]
+        for clave in (
+            "sistema", "totales", "cumplimiento_global", "casos", "familias",
+            "enfermedades", "consultas", "acciones", "actividad", "alertas",
+        ):
+            self.assertIn(clave, datos)
+        self.assertTrue(datos["sistema"]["prolog"])
+        self.assertGreaterEqual(datos["totales"]["casos"], 3)
+        self.assertGreaterEqual(datos["totales"]["medicamentos"], 15)
+        self.assertEqual(datos["totales"]["enfermedades"], len(datos["enfermedades"]))
+        self.assertTrue(0 <= datos["cumplimiento_global"] <= 100)
+        for caso in datos["casos"]:
+            self.assertTrue(0 <= caso["cumplimiento"] <= 100)
+            self.assertEqual(set(caso["minimos"]), {"candidatas", "evidencias", "antecedentes", "declaraciones"})
+        consultas = datos["consultas"]
+        self.assertLessEqual(consultas["sin_iniciar"], datos["totales"]["casos"])
+        self.assertEqual(consultas["completadas"] + consultas["iniciadas"], datos["totales"]["consultas"])
+
+    def test_resumen_exige_sesion(self):
+        codigo, _ = _json("GET", "/api/admin/resumen", auth=False)
+        self.assertEqual(codigo, 401)
+
+    def test_un_caso_nuevo_aparece_incompleto_en_el_panel(self):
+        _json("DELETE", "/api/admin/casos/zz_panel")
+        try:
+            _json("POST", "/api/admin/casos", {"caso_id": "zz_panel", "titulo": "Panel", "motivo": "m"})
+            _, cuerpo = _json("GET", "/api/admin/resumen")
+            caso = [c for c in cuerpo["data"]["casos"] if c["caso_id"] == "zz_panel"][0]
+            self.assertEqual(caso["consulta"], "sin_iniciar")
+            self.assertLess(caso["cumplimiento"], 100)
+            self.assertFalse(caso["paciente"])
+            self.assertTrue(any(a["nivel"] == "aviso" for a in cuerpo["data"]["alertas"]))
+        finally:
+            _json("DELETE", "/api/admin/casos/zz_panel")
+
+
+class DetalleBaseTest(unittest.TestCase):
+    def test_detalle_enriquece_cada_elemento_de_listar_base(self):
+        _, ids = _json("GET", "/api/admin/base-conocimiento")
+        codigo, cuerpo = _json("GET", "/api/admin/base-conocimiento/detalle")
+        self.assertEqual(codigo, 200, cuerpo)
+        detalle = cuerpo["data"]
+        self.assertEqual(set(detalle), set(ids["data"]))
+        for tipo, elementos in detalle.items():
+            self.assertEqual(
+                [e["id"] for e in elementos], ids["data"][tipo], tipo
+            )
+            for elemento in elementos:
+                self.assertTrue(elemento["nombre"], (tipo, elemento["id"]))
+        dengue = [e for e in detalle["enfermedades"] if e["id"] == "dengue"][0]
+        self.assertEqual(dengue["nombre"], "Dengue")
+        datos = dict(dengue["datos"])
+        self.assertIn("Síntomas cardinales", datos)
+        self.assertIn("Paracetamol", datos["Medicamentos indicados"])
+        medicamento = [e for e in detalle["medicamentos"] if e["id"] == "paracetamol_500"][0]
+        self.assertIn("Dosis de referencia", dict(medicamento["datos"]))
+
+    def test_detalle_exige_sesion(self):
+        codigo, _ = _json("GET", "/api/admin/base-conocimiento/detalle", auth=False)
+        self.assertEqual(codigo, 401)
+
+
+ENFERMEDAD = {
+    "nombre": "Enfermedad de prueba", "sintomas_cardinales": ["zz_sintoma"],
+    "evidencias_relacionadas": ["zz_otro"],
+    "criterio_minimo": {"evidencias": ["zz_sintoma", "zz_otro"], "minimo": 2},
+    "factores_riesgo": ["zz_riesgo"], "evolucion": {"dia_min": 1, "dia_max": 5},
+    "exclusiones": [{"evidencia": "zz_prueba_negativa", "estado": "presente"}],
+    "complicaciones": [{"texto": "Complicación de prueba"}], "medicamentos": ["paracetamol_500"],
+}
+
+
+class EnfermedadesTest(unittest.TestCase):
+    ID = "zz_enfermedad"
+
+    def setUp(self):
+        _json("DELETE", f"/api/admin/enfermedades/{self.ID}")
+
+    tearDown = setUp
+
+    def test_crud_de_enfermedades(self):
+        codigo, cuerpo = _json("POST", "/api/admin/enfermedades", {**ENFERMEDAD, "enfermedad": self.ID})
+        self.assertEqual(codigo, 201, cuerpo)
+        datos = cuerpo["data"]
+        self.assertEqual(datos["criterio_minimo"], {"evidencias": ["zz_sintoma", "zz_otro"], "minimo": 2})
+        # Las cardinales y las del criterio también son evidencias relacionadas.
+        self.assertEqual(set(datos["evidencias_relacionadas"]), {"zz_sintoma", "zz_otro"})
+        self.assertEqual(datos["complicaciones"][0]["id"], "complicacion_de_prueba")
+        self.assertEqual(datos["medicamentos"], ["paracetamol_500"])
+        self.assertTrue(datos["advertencias"], "debe avisar de lo que no se activará")
+
+        codigo, _ = _json("POST", "/api/admin/enfermedades", {**ENFERMEDAD, "enfermedad": self.ID})
+        self.assertEqual(codigo, 409)
+
+        ruta = f"/api/admin/enfermedades/{self.ID}"
+        codigo, cuerpo = _json("PUT", ruta, {**ENFERMEDAD, "nombre": "Renombrada",
+                                              "medicamentos": [], "factores_riesgo": []})
+        self.assertEqual(codigo, 200, cuerpo)
+        self.assertEqual(cuerpo["data"]["nombre"], "Renombrada")
+        self.assertEqual(cuerpo["data"]["medicamentos"], [])
+
+        _, lista = _json("GET", "/api/admin/enfermedades")
+        self.assertIn(self.ID, [e["enfermedad"] for e in lista["data"]])
+        _, base = _json("GET", "/api/admin/base-conocimiento")
+        self.assertIn(self.ID, base["data"]["enfermedades"])
+
+        codigo, _ = _json("DELETE", ruta)
+        self.assertEqual(codigo, 200)
+        codigo, _ = _json("GET", ruta)
+        self.assertEqual(codigo, 404)
+
+    def test_valida_las_entradas(self):
+        casos = [
+            ({**ENFERMEDAD, "enfermedad": "Mala Id"}, "enfermedad"),
+            ({**ENFERMEDAD, "enfermedad": self.ID, "nombre": ""}, "nombre"),
+            ({**ENFERMEDAD, "enfermedad": self.ID, "sintomas_cardinales": []}, "cardinal"),
+            ({**ENFERMEDAD, "enfermedad": self.ID,
+              "criterio_minimo": {"evidencias": ["zz_a"], "minimo": 2}}, "minimo"),
+            ({**ENFERMEDAD, "enfermedad": self.ID,
+              "evolucion": {"dia_min": 9, "dia_max": 2}}, "dia_min"),
+            ({**ENFERMEDAD, "enfermedad": self.ID,
+              "exclusiones": [{"evidencia": "zz_x", "estado": "quizas"}]}, "estado"),
+            ({**ENFERMEDAD, "enfermedad": self.ID, "medicamentos": ["no_existe"]}, "no existen"),
+            ({k: v for k, v in ENFERMEDAD.items() if k != "evolucion"} | {"enfermedad": self.ID}, "evolucion"),
+        ]
+        for cuerpo, texto in casos:
+            codigo, respuesta = _json("POST", "/api/admin/enfermedades", cuerpo)
+            self.assertEqual(codigo, 400, cuerpo)
+            self.assertIn(texto, respuesta["error"])
+        codigo, _ = _json("GET", f"/api/admin/enfermedades/{self.ID}")
+        self.assertEqual(codigo, 404, "ninguna entrada inválida debe dejar datos a medias")
+
+    def test_ids_conocidos_indican_que_enfermedades_los_usan(self):
+        codigo, cuerpo = _json("GET", "/api/admin/ids-conocidos")
+        self.assertEqual(codigo, 200)
+        antecedentes = {a["id"]: a for a in cuerpo["data"]["antecedentes"]}
+        self.assertEqual(antecedentes["viaje_zona_endemica"]["usada_por"], ["Dengue"])
+        evidencias = {e["id"]: e for e in cuerpo["data"]["evidencias"]}
+        self.assertIn("Dengue", evidencias["fiebre"]["usada_por"])
+
+    def test_exige_sesion(self):
+        for ruta in ("/api/admin/enfermedades", "/api/admin/ids-conocidos", "/api/admin/enfermedades/dengue"):
+            codigo, _ = _json("GET", ruta, auth=False)
+            self.assertEqual(codigo, 401, ruta)
+
+
 class CasosTest(unittest.TestCase):
     CASO = "zz_caso_prueba"
 

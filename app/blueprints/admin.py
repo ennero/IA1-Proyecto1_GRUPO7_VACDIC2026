@@ -258,38 +258,66 @@ def _opciones():
 
 @bp.get("/admin")
 def pagina_admin():
-    prolog_ok = current_app.extensions["prolog"].ready
-    resumen = None
-    if prolog_ok:
-        servicio = _admin()
-        resumen = {
-            "casos": len(servicio.listar_casos()),
-            "medicamentos": len(servicio.listar_medicamentos()),
-            "enfermedades": len(servicio.enfermedades()),
-        }
-    return render_template("admin_inicio.html", resumen=resumen, prolog_ok=prolog_ok)
+    return render_template("admin_inicio.html", seccion_activa="panel")
 
 
 @bp.get("/admin/casos")
 def pagina_casos():
-    return render_template("admin_casos.html", opciones=_opciones())
+    return render_template("admin_casos.html", opciones=_opciones(), seccion_activa="casos")
+
+
+@bp.get("/admin/enfermedades")
+def pagina_enfermedades():
+    return render_template("admin_enfermedades.html", seccion_activa="enfermedades")
 
 
 @bp.get("/admin/medicamentos")
 def pagina_medicamentos():
-    return render_template("admin_medicamentos.html")
+    return render_template("admin_medicamentos.html", seccion_activa="medicamentos")
 
 
 @bp.get("/admin/base-conocimiento")
 def pagina_base():
-    return render_template("admin_base.html")
+    return render_template("admin_base.html", seccion_activa="base")
+
+
+# --- API: panel de control -------------------------------------------------------
+
+@bp.get("/api/admin/resumen")
+def api_resumen():
+    return ok(_admin().resumen())
 
 
 # --- API: casos ----------------------------------------------------------------
 
 @bp.get("/api/admin/enfermedades")
 def api_enfermedades():
-    return ok(_admin().enfermedades())
+    return ok(_admin().listar_enfermedades())
+
+
+@bp.post("/api/admin/enfermedades")
+def api_crear_enfermedad():
+    return ok(_admin().crear_enfermedad(_cuerpo()), 201)
+
+
+@bp.get("/api/admin/enfermedades/<enfermedad_id>")
+def api_obtener_enfermedad(enfermedad_id):
+    return ok(_admin().obtener_enfermedad(enfermedad_id))
+
+
+@bp.put("/api/admin/enfermedades/<enfermedad_id>")
+def api_actualizar_enfermedad(enfermedad_id):
+    return ok(_admin().actualizar_enfermedad(enfermedad_id, _cuerpo()))
+
+
+@bp.delete("/api/admin/enfermedades/<enfermedad_id>")
+def api_eliminar_enfermedad(enfermedad_id):
+    return ok(_admin().eliminar_enfermedad(enfermedad_id))
+
+
+@bp.get("/api/admin/ids-conocidos")
+def api_ids_conocidos():
+    return ok(_admin().ids_conocidos())
 
 
 @bp.get("/api/admin/casos")
@@ -436,3 +464,8 @@ def api_eliminar_medicamento(med_id):
 @bp.get("/api/admin/base-conocimiento")
 def api_base_conocimiento():
     return ok(_admin().base_conocimiento())
+
+
+@bp.get("/api/admin/base-conocimiento/detalle")
+def api_base_conocimiento_detalle():
+    return ok(_admin().detalle_base())

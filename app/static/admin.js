@@ -95,3 +95,88 @@ function leerFormulario(formulario, defs) {
   }
   return datos;
 }
+
+/* --- Sugerencias de ids y avisos ------------------------------------------ */
+
+/* Texto de ayuda según el id escrito: reutilizar un id conocido es lo que hace
+   que el dato influya en el diagnóstico. */
+function pistaDeId(valor, conocidos) {
+  const id = String(valor || "").trim();
+  if (!id) return null;
+  const hallado = conocidos.find((c) => c.id === id);
+  if (hallado && hallado.usada_por.length) {
+    return ["ok", `Ya existe. Influye en el diagnóstico de: ${hallado.usada_por.join(", ")}.`];
+  }
+  if (hallado) {
+    return ["aviso", `Ya existe en otros casos, pero ninguna enfermedad lo usa: no influye en el diagnóstico.`];
+  }
+  return ["aviso", `Id nuevo: se mostrará en el caso, pero no influirá en el diagnóstico hasta que una enfermedad lo use (pestaña Enfermedades).`];
+}
+
+/* Campo de texto con lista de sugerencias (datalist) y, opcionalmente, pista. */
+function campoConSugerencias(def, valor, sugerencias, pistaEtiqueta) {
+  const etiqueta = campo({ ...def, tipo: "text" }, valor);
+  const control = etiqueta.querySelector("input");
+  const idLista = `dl-${def.nombre}`;
+  control.setAttribute("list", idLista);
+  control.setAttribute("autocomplete", "off");
+  etiqueta.append(el("datalist", { id: idLista },
+    sugerencias.map((s) => el("option", { value: s.id }, s.nombre || ""))));
+  if (pistaEtiqueta) {
+    const pista = el("small", { clase: "pista", "aria-live": "polite" });
+    const actualizar = () => {
+      const r = pistaDeId(control.value, sugerencias);
+      pista.textContent = r ? r[1] : "";
+      pista.className = "pista" + (r ? ` pista-${r[0]}` : "");
+    };
+    control.addEventListener("input", actualizar);
+    etiqueta.append(pista);
+    actualizar();
+  }
+  return etiqueta;
+}
+
+/* Entrada de varios valores como "chips". nodo.valor() devuelve la lista actual,
+   incluido lo que haya quedado escrito sin confirmar. */
+function entradaDeChips(cfg) {
+  const items = [...(cfg.valores || [])];
+  const clave = cfg.clave || ((x) => x);
+  const mostrar = cfg.mostrar || ((x) => x);
+  const lista = el("div", { clase: "chips-lista" });
+  const entrada = el("input", { type: "text", placeholder: cfg.ayuda || "", autocomplete: "off",
+    list: cfg.sugerencias ? `dl-${cfg.nombre}` : null });
+  const dl = cfg.sugerencias
+    ? el("datalist", { id: `dl-${cfg.nombre}` }, cfg.sugerencias.map((s) => el("option", { value: s.id }, s.nombre || "")))
+    : null;
+  function pintar() {
+    lista.replaceChildren(...(items.length ? items.map((item, i) =>
+      el("span", { clase: "chip-edit" }, mostrar(item),
+        el("button", { type: "button", "aria-label": `Quitar ${mostrar(item)}`,
+          onclick: () => { items.splice(i, 1); pintar(); } }, "×")))
+      : [el("span", { clase: "cuerpo-vacio" }, "Ninguno")]));
+  }
+  function agregar() {
+    const crudo = entrada.value.trim();
+    if (!crudo) return true;
+    let item;
+    try { item = cfg.parse ? cfg.parse(crudo) : crudo; }
+    catch (e) { aviso(e.message, "error"); return false; }
+    if (!items.some((x) => clave(x) === clave(item))) items.push(item);
+    entrada.value = "";
+    pintar();
+    return true;
+  }
+  entrada.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === ",") { ev.preventDefault(); agregar(); }
+  });
+  const nodo = el("div", { clase: "campo chips-campo" },
+    el("span", {}, cfg.etiqueta),
+    lista,
+    el("div", { clase: "chips-entrada" }, entrada,
+      el("button", { clase: "boton-admin", type: "button", onclick: agregar }, "Agregar")),
+    cfg.nota && el("small", { clase: "pista" }, cfg.nota),
+    dl);
+  nodo.valor = () => { if (!agregar()) throw new Error(`Revisa «${cfg.etiqueta}».`); return items; };
+  pintar();
+  return nodo;
+}

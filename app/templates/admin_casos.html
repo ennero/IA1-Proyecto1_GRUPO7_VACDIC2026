@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}Casos clínicos · Administración{% endblock %}
+{% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
   <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% set volver_a = "/admin" %}{% set volver_texto = "Administración" %}
   {% include "_admin_barra.html" %}
   <header class="cabecera-consulta">
     <h2>Casos clínicos</h2>
@@ -66,6 +66,7 @@
 
     let casoActual = null;
     let enfermedades = [];
+    let conocidos = { evidencias: [], antecedentes: [] };
 
     const base = () => `/api/admin/casos/${casoActual.caso_id}`;
 
@@ -82,6 +83,7 @@
 
     async function abrir(casoId) {
       await intentar(async () => {
+        conocidos = await api("/api/admin/ids-conocidos");
         casoActual = await api(`/api/admin/casos/${casoId}`);
         await cargarLista();
         dibujar();
@@ -89,6 +91,7 @@
     }
 
     async function refrescar(mensaje) {
+      conocidos = await api("/api/admin/ids-conocidos");
       casoActual = await api(`/api/admin/casos/${casoActual.caso_id}`);
       await cargarLista();
       dibujar();
@@ -184,9 +187,24 @@
       const lista = casoActual[sec.clave];
       let editando = null;
       const contenedor = el("section", { clase: "panel admin-seccion" });
+      const crearCampo = (d, valor) => {
+        const def = { ...d, soloLectura: editando && d.nombre === sec.id };
+        if (d.nombre === sec.id && (sec.clave === "evidencias" || sec.clave === "antecedentes")) {
+          // Sugiere ids que ya existen y avisa si el id es nuevo (no influiría en el diagnóstico).
+          return campoConSugerencias(def, valor, conocidos[sec.clave], true);
+        }
+        if (sec.clave === "declaraciones" && d.nombre === "sobre") {
+          const propios = [
+            ...casoActual.evidencias.map((e) => ({ id: e.evidencia_id, nombre: e.texto || "" })),
+            ...casoActual.antecedentes.map((a) => ({ id: a.antecedente_id, nombre: a.texto || "" })),
+          ];
+          return campoConSugerencias(def, valor, propios, false);
+        }
+        return campo(def, valor);
+      };
       const dibujarForm = () => {
         const f = el("form", { clase: "admin-formulario" },
-          sec.defs.map((d) => campo({ ...d, soloLectura: editando && d.nombre === sec.id }, editando ? editando[d.nombre] : (d.tipo === "select" ? undefined : ""))),
+          sec.defs.map((d) => crearCampo(d, editando ? editando[d.nombre] : (d.tipo === "select" ? undefined : ""))),
           el("div", { clase: "admin-botones" },
             el("button", { clase: "boton-admin boton-primario", type: "submit" }, editando ? "Guardar cambios" : "Agregar"),
             editando && el("button", { clase: "boton-admin", type: "button", onclick: () => { editando = null; dibujarContenido(); } }, "Cancelar")));
@@ -205,7 +223,7 @@
         const cols = sec.defs.filter((d) => d.nombre !== "resultado");
         contenedor.replaceChildren(
           el("h3", {}, `${sec.titulo} (${lista.length}/${sec.minimo} mínimo)`),
-          lista.length ? el("table", { clase: "admin-tabla" },
+          lista.length ? el("div", { clase: "tabla-scroll" }, el("table", { clase: "admin-tabla" },
             el("thead", {}, el("tr", {}, cols.map((d) => el("th", {}, d.etiqueta)), el("th", {}, ""))),
             el("tbody", {}, lista.map((item) => el("tr", {},
               cols.map((d) => el("td", {}, item[d.nombre] ?? "")),
@@ -214,7 +232,7 @@
                 el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: () => intentar(async () => {
                   await api(`${base()}/${sec.clave}/${item[sec.id]}`, "DELETE");
                   await refrescar("Elemento eliminado.");
-                }) }, "Eliminar")))))) : el("p", { clase: "cuerpo-vacio" }, "Todavía no hay elementos."),
+                }) }, "Eliminar"))))))) : el("p", { clase: "cuerpo-vacio" }, "Todavía no hay elementos."),
           dibujarForm());
       };
       dibujarContenido();
