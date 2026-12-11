@@ -48,7 +48,7 @@
     </nav>
   </header>
 
-  <main class="contenedor">
+  <main class="contenedor {% block clase_main %}{% endblock %}">
     {% block contenido %}
       <p>{{ contenido }}</p>
     {% endblock %}

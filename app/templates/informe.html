@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block titulo %}Informe final · Logic Detective{% endblock %}
+{% block contenido %}
+  {% set sexo_map = {"f": "Femenino", "m": "Masculino"} %}
+  {% set embarazo_map = {"si": "Sí", "no": "No", "no_aplica": "No aplica"} %}
+  {% set nivel_map = {"alta": "Alta", "media": "Media", "baja": "Baja", "descartada": "Descartada"} %}
+  {% set motivo_map = {"alergia": "Alergia", "contraindicacion": "Contraindicación", "edad": "Edad", "embarazo": "Embarazo", "interaccion": "Interacción"} %}
+
+  <p class="volver no-print">
+    <a href="/consulta/{{ consulta.consulta_id }}">← Volver a la consulta</a>
+  </p>
+
+  {% if not prolog_ok %}
+    <div class="aviso-error">
+      <p>La base de conocimiento no está disponible, por lo que no se puede generar el informe.</p>
+      {% if prolog_error %}<p class="detalle-error">{{ prolog_error }}</p>{% endif %}
+    </div>
+  {% else %}
+  <div class="receta-acciones no-print">
+    <button type="button" class="btn-imprimir" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <article class="receta" id="informe-final">
+
+    {# --- Cabecera estilo receta --- #}
+    <header class="receta-cabecera">
+      <div class="receta-marca">
+        <span class="receta-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+        </span>
+        <div>
+          <p class="receta-clinica">Logic Detective</p>
+          <p class="receta-sub">Diagnóstico y Farmacia · Sistema experto académico</p>
+        </div>
+      </div>
+      <div class="receta-meta">
+        <p><span>Informe de caso</span> {{ titulo or "—" }}</p>
+        <p><span>Consulta</span> #{{ consulta.consulta_id }} ·
+          {{ 'Diagnóstico emitido' if consulta.estado == 'completada' else 'En curso' }}</p>
+      </div>
+    </header>
+    <div class="receta-linea"></div>
+
+    {# --- Datos del paciente tipo formulario --- #}
+    {% set p = informe.paciente.paciente %}
+    <section class="receta-paciente">
+      {% if p %}
+      <div class="campo"><span>Paciente</span><b>{{ p.nombre }}</b></div>
+      <div class="campo"><span>Edad</span><b>{{ p.edad }} años</b></div>
+      <div class="campo"><span>Peso</span><b>{{ p.peso_kg }} kg</b></div>
+      <div class="campo"><span>Sexo</span><b>{{ sexo_map.get(p.sexo, p.sexo) }}</b></div>
+      <div class="campo"><span>Embarazo</span><b>{{ embarazo_map.get(p.embarazo, p.embarazo) }}</b></div>
+      {% if informe.paciente.dias_evolucion is not none %}
+      <div class="campo"><span>Evolución</span><b>{{ informe.paciente.dias_evolucion }} días</b></div>
+      {% endif %}
+      {% else %}
+      <p class="vacio">Sin datos del paciente.</p>
+      {% endif %}
+    </section>
+
+    {% if informe.paciente.motivo %}
+    <p class="receta-motivo"><span>Motivo de consulta:</span> “{{ informe.paciente.motivo }}”</p>
+    {% endif %}
+
+    {% if informe.paciente.alergias or informe.paciente.enfermedades_cronicas or informe.paciente.tratamiento_actual %}
+    <div class="receta-antecedentes">
+      {% if informe.paciente.alergias %}
+      <p><span>Alergias:</span> {{ informe.paciente.alergias | join(', ') }}</p>{% endif %}
+      {% if informe.paciente.enfermedades_cronicas %}
+      <p><span>Enfermedades crónicas:</span> {{ informe.paciente.enfermedades_cronicas | join(', ') }}</p>{% endif %}
+      {% if informe.paciente.tratamiento_actual %}
+      <p><span>Tratamiento actual:</span> {{ informe.paciente.tratamiento_actual | join(', ') }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    {# --- Rx: diagnóstico, tratamiento y descartados --- #}
+    <section class="receta-rx">
+      <div class="rx-simbolo" aria-hidden="true">℞</div>
+      <div class="rx-cuerpo">
+
+        <h3>Diagnóstico</h3>
+        <div class="veredicto {{ 'acierto' if informe.acierto else 'difiere' }}">
+          {% if informe.diagnostico_usuario %}
+            <p class="veredicto-titulo">
+              {{ '✓ Tu diagnóstico coincide con el del sistema' if informe.acierto else '✕ Tu diagnóstico difiere del sistema' }}
+            </p>
+            <p>Diagnóstico del usuario: <strong>{{ informe.diagnostico_usuario.texto }}</strong></p>
+          {% else %}
+            <p class="veredicto-titulo">Diagnóstico aún no emitido</p>
+          {% endif %}
+          <p>Diagnóstico del sistema:
+            <strong>{{ informe.diagnostico_sistema.texto if informe.diagnostico_sistema else 'sin determinar' }}</strong></p>
+        </div>
+
+        <h3>Tratamiento recomendado</h3>
+        {% if informe.tratamiento.requiere_referencia %}
+        <p class="alerta-referir">⚠ El caso presenta señales de alarma: el paciente debe ser referido a un médico.</p>
+        {% endif %}
+        {% if informe.tratamiento.senales_alarma %}
+        <ul class="chips chips-alarma">
+          {% for s in informe.tratamiento.senales_alarma %}<li>{{ s.texto }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if informe.tratamiento.recomendados %}
+        <ul class="meds">
+          {% for m in informe.tratamiento.recomendados %}
+          <li>
+            <span class="med-nombre">{{ m.nombre }}</span>
+            {% if m.principio_activo %}<span class="med-dato">{{ m.principio_activo }}</span>{% endif %}
+            {% if m.familia %}<span class="med-dato">{{ m.familia }}</span>{% endif %}
+            {% if m.dosis %}<span class="med-dosis">{{ m.dosis }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="vacio">No hay un medicamento recomendado; valora referir al paciente.</p>
+        {% endif %}
+
+        <h3>Medicamentos descartados para este paciente</h3>
+        {% if informe.tratamiento.descartados %}
+        <ul class="descartados">
+          {% for d in informe.tratamiento.descartados %}
+          <li>
+            <p class="desc-cabeza">
+              <span class="med-nombre">{{ d.medicamento.nombre }}</span>
+              <span class="badge motivo">{{ motivo_map.get(d.motivo, d.motivo) }}</span>
+            </p>
+            {% if d.detalle %}<p class="desc-detalle">{{ d.detalle }}</p>{% endif %}
+            {% if d.alternativa %}
+            <p class="desc-alt">Alternativa segura: <strong>{{ d.alternativa.nombre }}</strong>
+              {% if d.alternativa.principio_activo %}({{ d.alternativa.principio_activo }}){% endif %}</p>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="vacio">No se descartó ningún medicamento para este paciente.</p>{% endif %}
+      </div>
+    </section>
+
+    {# --- Probabilidades --- #}
+    <section class="receta-bloque">
+      <h3>Nivel de probabilidad por diagnóstico</h3>
+      {% if informe.probabilidades %}
+      <ul class="probabilidades">
+        {% for pr in informe.probabilidades %}
+        <li>
+          <span class="prob-nombre">{{ pr.texto }}{% if pr.es_mas_probable %} <span class="prob-top">más probable</span>{% endif %}</span>
+          <span class="badge nivel n-{{ pr.nivel }}">{{ nivel_map.get(pr.nivel, pr.nivel) }}</span>
+          <span class="prob-puntaje">{{ pr.puntaje }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="vacio">El sistema no determinó niveles de probabilidad.</p>{% endif %}
+    </section>
+
+    {# --- Contradicciones --- #}
+    {% if informe.contradicciones %}
+    <section class="receta-bloque">
+      <h3>Contradicciones detectadas</h3>
+      <ul class="contradicciones">
+        {% for c in informe.contradicciones %}
+        <li>
+          <span class="tipo">{{ 'Entre declaraciones' if c.tipo == 'declaraciones' else 'Declaración vs. evidencia' }}</span>
+          <span>{{ c.a }}</span> <span class="choca">↔</span> <span>{{ c.b }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {# --- Explicación lógica: reglas activadas --- #}
+    <section class="receta-bloque">
+      <h3>Explicación lógica (reglas activadas)</h3>
+      {% if informe.explicacion %}
+      <div class="explicacion">
+        {% for e in informe.explicacion %}
+        <div class="expl-item">
+          <p class="expl-conclusion">{{ e.conclusion }}</p>
+          <ul class="expl-reglas">
+            {% for r in e.reglas %}<li>{{ r.texto }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="vacio">El sistema no registró reglas activadas.</p>{% endif %}
+    </section>
+
+    {# --- Pie: firma y sello --- #}
+    <footer class="receta-pie">
+      <div class="firma">
+        <span class="firma-linea"></span>
+        <p>Médico investigador — Logic Detective</p>
+      </div>
+      <div class="receta-sello">
+        <span class="receta-logo pequeno" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+        </span>
+        <p>Logic Detective<br><small>Diagnóstico y Farmacia · IA-1</small></p>
+      </div>
+    </footer>
+
+    <p class="receta-aviso">
+      Sistema con fines exclusivamente académicos; no sustituye el criterio de un
+      profesional de la salud y no debe usarse con pacientes reales.
+    </p>
+
+  </article>
+  {% endif %}
+{% endblock %}

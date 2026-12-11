@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}Consulta · Logic Detective{% endblock %}
+{% block clase_main %}contenedor-ancho{% endblock %}
 {% block contenido %}
-  <p class="volver"><a href="/">← Volver al inicio</a></p>
+  <p class="volver"><a href="/mis-consultas">← Volver a mis consultas</a></p>
 
   <header class="cabecera-consulta">
     <h2>{{ titulo or "Consulta" }}</h2>
@@ -24,31 +25,46 @@
   </div>
   {% endif %}
 
+  <div class="modal-overlay" id="modal-resultado" hidden>
+    <div class="modal-marco" role="dialog" aria-modal="true" aria-label="Resultado de la acción">
+      <button type="button" class="modal-cerrar" id="modal-cerrar"
+              aria-label="Cerrar y guardar en el tablero" title="Cerrar y guardar en el tablero">&times;</button>
+      <div class="modal-cuerpo" id="modal-cuerpo"></div>
+    </div>
+  </div>
+
   <div class="investigacion">
     <aside class="acciones">
-      <h3>Investigar</h3>
-      <button type="button" data-accion="paciente">Datos del paciente</button>
-      <button type="button" data-accion="candidatas">Candidatas</button>
-      <button type="button" data-accion="interrogar-paciente">Interrogar al paciente</button>
-      <button type="button" data-accion="interrogar-familiar">Interrogar a un familiar</button>
-      <button type="button" data-accion="antecedentes">Antecedentes</button>
-      <button type="button" data-accion="examen">Examen (síntomas y signos)</button>
-      <button type="button" data-accion="pruebas">Pruebas</button>
-      <button type="button" data-accion="linea-temporal">Línea temporal</button>
+      <div class="grupo grupo-investigar">
+        <h3>Investigar</h3>
+        <button type="button" data-accion="paciente">Datos del paciente</button>
+        <button type="button" data-accion="candidatas">Candidatas</button>
+        <button type="button" data-accion="interrogar-paciente">Interrogar al paciente</button>
+        <button type="button" data-accion="interrogar-familiar">Interrogar a un familiar</button>
+        <button type="button" data-accion="antecedentes">Antecedentes</button>
+        <button type="button" data-accion="examen">Examen (síntomas y signos)</button>
+        <button type="button" data-accion="pruebas">Pruebas</button>
+        <button type="button" data-accion="linea-temporal">Línea temporal</button>
+      </div>
 
-      <h3>Analizar</h3>
-      <button type="button" data-accion="probabilidades">Probabilidades</button>
-      <button type="button" data-accion="criterios">Criterios mínimos</button>
-      <button type="button" data-accion="exclusiones">Exclusiones</button>
-      <button type="button" data-accion="contradicciones">Contradicciones</button>
-      <button type="button" data-accion="pista">Pista del sistema</button>
-      <button type="button" data-accion="tratamiento">Tratamiento</button>
-      <button type="button" data-accion="explicacion">Explicación lógica</button>
+      <div class="grupo grupo-analizar">
+        <h3>Analizar</h3>
+        <button type="button" data-accion="probabilidades">Probabilidades</button>
+        <button type="button" data-accion="criterios">Criterios mínimos</button>
+        <button type="button" data-accion="exclusiones">Exclusiones</button>
+        <button type="button" data-accion="contradicciones">Contradicciones</button>
+        <button type="button" data-accion="pista">Pista del sistema</button>
+        <button type="button" data-accion="tratamiento">Tratamiento</button>
+        <button type="button" data-accion="explicacion">Explicación lógica</button>
+      </div>
 
-      <h3>Concluir</h3>
-      <button type="button" class="destacado" data-accion="diagnostico">Emitir diagnóstico</button>
-      <button type="button" data-accion="informe">Informe final</button>
-      <button type="button" data-accion="bitacora">Bitácora</button>
+      <div class="grupo grupo-concluir">
+        <h3>Concluir</h3>
+        <button type="button" data-accion="diagnostico">Emitir diagnóstico</button>
+        <button type="button" data-accion="informe">Informe final</button>
+        <a class="boton-enlace" href="/consulta/{{ consulta.consulta_id }}/informe">Abrir informe en página</a>
+        <button type="button" data-accion="bitacora">Bitácora</button>
+      </div>
     </aside>
 
     <section class="hallazgos" id="hallazgos" aria-live="polite">
@@ -61,6 +77,34 @@
     const base = "/api/consultas/" + consultaId;
     const hallazgos = document.getElementById("hallazgos");
     const estadoConsulta = document.getElementById("estado-consulta");
+
+    // Ventana (modal) donde se despliega el resultado al pulsar una acción.
+    const modalOverlay = document.getElementById("modal-resultado");
+    const modalCuerpo = document.getElementById("modal-cuerpo");
+    const modalMarco = modalOverlay.querySelector(".modal-marco");
+    let nodoActual = null;
+
+    // Color de acento de la ventana según el área del botón pulsado.
+    const COLORES_AREA = {
+      "grupo-investigar": "#2e7d50",
+      "grupo-analizar": "#b5407c",
+      "grupo-concluir": "#2a63c0",
+    };
+    function colorDeAccion(accion) {
+      const btn = document.querySelector('.acciones button[data-accion="' + accion + '"]');
+      const grupo = btn && btn.closest(".grupo");
+      if (grupo) {
+        for (const clase in COLORES_AREA) {
+          if (grupo.classList.contains(clase)) return COLORES_AREA[clase];
+        }
+      }
+      return "#2b5bd7";
+    }
+    document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
+    modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) cerrarModal(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !modalOverlay.hidden) cerrarModal();
+    });
 
     // Nota médica animada con el motivo de consulta.
     const notaOverlay = document.getElementById("nota-overlay");
@@ -86,6 +130,11 @@
     const MOTIVO = {
       alergia: "Alergia", contraindicacion: "Contraindicación",
       edad: "Edad", embarazo: "Embarazo", interaccion: "Interacción"
+    };
+    const TIPO_ANT = {
+      exposicion: "Exposición", viaje: "Viaje", alimento: "Alimento",
+      contacto: "Contacto", cronico: "Crónico", otro: "Otro",
+      medicamento: "Medicamento", habito: "Hábito"
     };
     const ACCIONES = {
       paciente: "Revisó los datos del paciente",
@@ -148,20 +197,66 @@
     function tarjeta(accion) {
       let art = document.getElementById("hallazgo-" + accion);
       if (!art) {
-        const pista = hallazgos.querySelector(".pista-inicial");
-        if (pista) pista.remove();
         art = document.createElement("article");
         art.className = "hallazgo";
         art.id = "hallazgo-" + accion;
-        hallazgos.appendChild(art);
+        art.dataset.accion = accion;
       }
       return art;
+    }
+
+    // Coloca la tarjeta en el tablero. Si ya tenía un lugar, lo conserva (no salta).
+    function colocarEnTablero(art, brillo) {
+      const pista = hallazgos.querySelector(".pista-inicial");
+      if (pista) pista.remove();
+      if (art._ancla && art._ancla.parentNode === hallazgos) {
+        hallazgos.insertBefore(art, art._ancla);
+      } else {
+        hallazgos.appendChild(art);
+      }
+      art._ancla = null;
+      if (brillo) {
+        art.style.setProperty("--brillo-color", colorDeAccion(art.dataset.accion));
+        art.classList.remove("recien");
+        void art.offsetWidth;
+        art.classList.add("recien");
+        art.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => art.classList.remove("recien"), 1200);
+      }
+    }
+
+    function abrirModal(art) {
+      // Si ya había otra tarjeta en la ventana, se guarda en el tablero sin perderla.
+      if (nodoActual && nodoActual !== art) colocarEnTablero(nodoActual, false);
+      // Recuerda su posición en el tablero para devolverla al mismo lugar al cerrar.
+      art._ancla = (art.parentNode === hallazgos) ? art.nextSibling : null;
+      modalCuerpo.replaceChildren(art);
+      nodoActual = art;
+      modalOverlay.hidden = false;
+      modalOverlay.classList.remove("cerrando");
+      // Reinicia la animación de entrada aunque la ventana ya estuviera abierta.
+      modalMarco.style.animation = "none";
+      void modalMarco.offsetWidth;
+      modalMarco.style.animation = "";
+    }
+
+    function cerrarModal() {
+      if (!nodoActual) { modalOverlay.hidden = true; return; }
+      const art = nodoActual;
+      nodoActual = null;
+      modalOverlay.classList.add("cerrando");
+      setTimeout(() => {
+        modalOverlay.hidden = true;
+        modalOverlay.classList.remove("cerrando");
+        colocarEnTablero(art, true);
+      }, 300);
     }
 
     function pintar(accion, cuerpoHtml) {
       const art = tarjeta(accion);
       art.innerHTML = "<h3>" + esc(TITULOS[accion] || accion) + "</h3>" + cuerpoHtml;
-      art.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      modalMarco.style.setProperty("--marco-acento", colorDeAccion(accion));
+      abrirModal(art);
     }
 
     function lista(items, pinta) {
@@ -201,7 +296,8 @@
       "declaraciones": d => lista(d, x =>
         "<li>" + esc(x.texto) + " " + badge("v-" + x.valor, VALOR[x.valor] || x.valor) + "</li>"),
       "antecedentes": d => lista(d, a =>
-        "<li>" + esc(a.texto) + " <span class='tipo'>" + esc(a.tipo) + "</span></li>"),
+        "<li>" + esc(a.texto) + " <span class='tipo tipo-" + esc(a.tipo) + "'>" +
+        esc(TIPO_ANT[a.tipo] || a.tipo) + "</span></li>"),
       "examen": d => lista(d, e =>
         "<li>" + esc(e.texto) + " " + badge("e-" + e.estado, ESTADO[e.estado] || e.estado) + "</li>"),
       "pruebas": d => d.length
@@ -361,10 +457,15 @@
     }
 
     document.querySelectorAll(".acciones button").forEach(b =>
-      b.addEventListener("click", () => ejecutar(b.dataset.accion)));
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".acciones button.activo")
+          .forEach(x => x.classList.remove("activo"));
+        b.classList.add("activo");
+        ejecutar(b.dataset.accion);
+      }));
 
-    // Delegación para botones generados dinámicamente.
-    hallazgos.addEventListener("click", async e => {
+    // Delegación para botones generados dinámicamente (en la ventana o en el tablero).
+    document.addEventListener("click", async e => {
       const solicitar = e.target.closest(".solicitar");
       if (solicitar) {
         solicitar.disabled = true;
