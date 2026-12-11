@@ -48,6 +48,7 @@
       <h3>Concluir</h3>
       <button type="button" class="destacado" data-accion="diagnostico">Emitir diagnóstico</button>
       <button type="button" data-accion="informe">Informe final</button>
+      <button type="button" data-accion="bitacora">Bitácora</button>
     </aside>
 
     <section class="hallazgos" id="hallazgos" aria-live="polite">
@@ -86,6 +87,25 @@
       alergia: "Alergia", contraindicacion: "Contraindicación",
       edad: "Edad", embarazo: "Embarazo", interaccion: "Interacción"
     };
+    const ACCIONES = {
+      paciente: "Revisó los datos del paciente",
+      candidatas: "Revisó las enfermedades candidatas",
+      interrogar: "Interrogó",
+      antecedentes: "Revisó los antecedentes",
+      examen: "Examinó síntomas y signos",
+      pruebas: "Consultó las pruebas disponibles",
+      solicitar_prueba: "Solicitó una prueba",
+      linea_temporal: "Revisó la línea temporal",
+      criterios: "Revisó los criterios mínimos",
+      exclusiones: "Revisó las exclusiones",
+      contradicciones: "Revisó las contradicciones",
+      probabilidades: "Revisó las probabilidades",
+      pista: "Pidió una pista",
+      tratamiento: "Revisó el tratamiento",
+      explicacion: "Revisó la explicación lógica",
+      diagnostico: "Emitió el diagnóstico",
+      informe: "Abrió el informe final"
+    };
     const TITULOS = {
       "paciente": "Datos del paciente",
       "candidatas": "Enfermedades candidatas",
@@ -103,7 +123,8 @@
       "tratamiento": "Tratamiento recomendado",
       "explicacion": "Explicación lógica",
       "diagnostico": "Emitir diagnóstico",
-      "informe": "Informe final del caso"
+      "informe": "Informe final del caso",
+      "bitacora": "Bitácora de la consulta"
     };
 
     function esc(s) {
@@ -260,7 +281,18 @@
             "<li><span>" + esc(c.texto) + "</span>" +
             "<button type='button' class='elegir' data-enf='" + esc(c.id) + "'>Elegir</button></li>"
           ).join("") + "</ul><div id='veredicto'></div>";
-      }
+      },
+
+      "bitacora": d => d.length
+        ? "<ul class='lista-hallazgo bitacora'>" + d.map(e => {
+            const etiqueta = ACCIONES[e.accion] || e.accion;
+            const detalle = e.detalle ? " <span class='bita-detalle'>" + esc(e.detalle) + "</span>" : "";
+            let hora = e.fecha_hora;
+            try { hora = new Date(e.fecha_hora).toLocaleString(); } catch (x) {}
+            return "<li><span class='bita-hora'>" + esc(hora) + "</span>" +
+              "<span class='bita-accion'>" + esc(etiqueta) + detalle + "</span></li>";
+          }).join("") + "</ul>"
+        : "<p class='vacio'>Aún no hay acciones registradas en esta consulta.</p>"
     };
 
     function renderVeredicto(v) {
@@ -316,6 +348,10 @@
         if (accion === "informe") {
           const json = await pedir(base + "/informe");
           return json.ok ? pintar(accion, renderInforme(json.data)) : fallo(accion, json);
+        }
+        if (accion === "bitacora") {
+          const json = await pedir(base + "/bitacora");
+          return json.ok ? pintar(accion, render.bitacora(json.data)) : fallo(accion, json);
         }
         const json = await pedir(base + rutas[accion]);
         return json.ok ? pintar(accion, render[accion](json.data)) : fallo(accion, json);

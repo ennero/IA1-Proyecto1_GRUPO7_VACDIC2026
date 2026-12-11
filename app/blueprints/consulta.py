@@ -43,6 +43,11 @@ def _consulta_lista(consulta_id):
     return caso_id, None
 
 
+def _registrar(consulta_id, accion, detalle=None):
+    """Anota una acción del usuario en la bitácora de la consulta (T3.5)."""
+    _consultas().registrar(consulta_id, accion, detalle)
+
+
 # --- Rutas web -------------------------------------------------------------
 
 @bp.get("/")
@@ -144,6 +149,7 @@ def api_consulta(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "paciente")
     return ok(investigacion.datos_paciente(_prolog(), caso_id))
 
 
@@ -154,6 +160,7 @@ def api_candidatas(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "candidatas")
     return ok(investigacion.candidatas(_prolog(), caso_id))
 
 
@@ -169,6 +176,7 @@ def api_interrogar(consulta_id):
     resultado = investigacion.declaraciones(_prolog(), caso_id, emisor)
     if resultado is None:
         return error("El emisor debe ser 'paciente' o 'familiar'.")
+    _registrar(consulta_id, "interrogar", emisor)
     return ok(resultado)
 
 
@@ -179,6 +187,7 @@ def api_antecedentes(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "antecedentes")
     return ok(investigacion.antecedentes(_prolog(), caso_id))
 
 
@@ -189,6 +198,7 @@ def api_examen(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "examen")
     return ok(investigacion.examen(_prolog(), caso_id))
 
 
@@ -199,6 +209,7 @@ def api_pruebas(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "pruebas")
     return ok(investigacion.pruebas(_prolog(), caso_id))
 
 
@@ -216,6 +227,7 @@ def api_solicitar_prueba(consulta_id):
     resultado = investigacion.resultado_prueba(_prolog(), caso_id, prueba_id)
     if resultado is None:
         return error(f"La prueba '{prueba_id}' no está disponible en este caso.", 404)
+    _registrar(consulta_id, "solicitar_prueba", prueba_id)
     return ok(resultado)
 
 
@@ -226,6 +238,7 @@ def api_linea_temporal(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "linea_temporal")
     return ok(investigacion.linea_temporal(_prolog(), caso_id))
 
 
@@ -236,6 +249,7 @@ def api_criterios(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "criterios")
     return ok(analisis.criterios(_prolog(), caso_id))
 
 
@@ -244,6 +258,7 @@ def api_exclusiones(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "exclusiones")
     return ok(analisis.exclusiones(_prolog(), caso_id))
 
 
@@ -252,6 +267,7 @@ def api_contradicciones(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "contradicciones")
     return ok(analisis.contradicciones(_prolog(), caso_id))
 
 
@@ -260,6 +276,7 @@ def api_probabilidades(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "probabilidades")
     return ok(analisis.probabilidades(_prolog(), caso_id))
 
 
@@ -268,6 +285,7 @@ def api_pista(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "pista")
     return ok({"pista": analisis.pista(_prolog(), caso_id)})
 
 
@@ -276,6 +294,7 @@ def api_tratamiento(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "tratamiento")
     return ok(analisis.tratamiento(_prolog(), caso_id))
 
 
@@ -284,6 +303,7 @@ def api_explicacion(consulta_id):
     caso_id, fallo = _consulta_lista(consulta_id)
     if fallo:
         return fallo
+    _registrar(consulta_id, "explicacion")
     return ok(analisis.explicacion(_prolog(), caso_id))
 
 
@@ -299,6 +319,7 @@ def api_diagnostico(consulta_id):
     if enfermedad not in analisis.candidatas_ids(_prolog(), caso_id):
         return error(f"'{enfermedad}' no es una enfermedad candidata del caso.", 404)
     _consultas().marcar_completada(consulta_id, enfermedad)
+    _registrar(consulta_id, "diagnostico", enfermedad)
     return ok(analisis.veredicto(_prolog(), caso_id, enfermedad))
 
 
@@ -309,6 +330,15 @@ def api_informe(consulta_id):
         return error("La consulta no existe.", 404)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
+    _registrar(consulta_id, "informe")
     return ok(
         analisis.informe(_prolog(), consulta["caso_id"], consulta["diagnostico_usuario"])
     )
+
+
+@bp.get("/api/consultas/<int:consulta_id>/bitacora")
+def api_bitacora(consulta_id):
+    """Bitácora de la consulta: cada acción registrada con fecha y detalle (T3.5)."""
+    if _consultas().obtener(consulta_id) is None:
+        return error("La consulta no existe.", 404)
+    return ok(_consultas().bitacora(consulta_id))

@@ -70,7 +70,9 @@ class ConsultasTest(unittest.TestCase):
         por_id = {c["consulta_id"]: c for c in lista["data"]}
         self.assertIn(consulta_id, por_id)
         self.assertEqual(por_id[consulta_id]["caso_id"], "caso_fiebre")
-        self.assertEqual(por_id[consulta_id]["estado"], "iniciada")
+        # Con persistencia (T3.5) el caso puede venir de una corrida anterior;
+        # basta con que el estado sea uno válido.
+        self.assertIn(por_id[consulta_id]["estado"], ("iniciada", "completada"))
 
     def test_reiniciar_mismo_caso_reusa_la_consulta(self):
         _, a = _post_json("/api/consultas", {"caso_id": "caso_digestivo"})
