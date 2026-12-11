@@ -1,10 +1,10 @@
 :- encoding(utf8).
 % =============================================================================
 %  Logic Detective: Diagnóstico y Farmacia
-%  Reglas de diagnóstico — Contrato ejecutable con datos fijos (T2.1)
-%  Las reglas reales de inferencia se implementan en T2.6 sin cambiar firmas.
+%  Reglas de inferencia diagnóstica y línea temporal (T2.6) — Responsable: I2
 %
-%  Predicados cubiertos (sección 4.4 de docs/convenciones.md):
+%  Contrato: docs/convenciones.md, sección 4.4.
+%  Predicados públicos consumidos por Python (sin términos compuestos):
 %    1. compatible_por_sintomas(CasoId, Enfermedad)
 %    2. compatible_por_antecedentes(CasoId, Enfermedad)
 %    3. compatible_por_evolucion(CasoId, Enfermedad)
@@ -18,91 +18,215 @@
 %    —  linea_temporal(CasoId, ListaOrdenada)
 % =============================================================================
 
-% 1. compatible_por_sintomas(CasoId, Enfermedad)
-compatible_por_sintomas(caso_fiebre, dengue).
-compatible_por_sintomas(caso_fiebre, influenza).
-compatible_por_sintomas(caso_digestivo, amebiasis).
-compatible_por_sintomas(caso_digestivo, gastroenteritis_viral).
-compatible_por_sintomas(caso_respiratorio, rinitis_alergica).
-compatible_por_sintomas(caso_respiratorio, resfriado_comun).
+% -----------------------------------------------------------------------------
+%  1. compatible_por_sintomas(CasoId, Enfermedad) — Regla r01
+%     Una enfermedad candidata es compatible por síntomas si presenta al menos
+%     un síntoma cardinal con estado 'presente' en el caso.
+% -----------------------------------------------------------------------------
+compatible_por_sintomas(CasoId, Enfermedad) :-
+    candidata(CasoId, Enfermedad),
+    tiene_sintoma_cardinal_presente(CasoId, Enfermedad).
 
-% 2. compatible_por_antecedentes(CasoId, Enfermedad)
-compatible_por_antecedentes(caso_fiebre, dengue).
-compatible_por_antecedentes(caso_digestivo, amebiasis).
-compatible_por_antecedentes(caso_respiratorio, rinitis_alergica).
+tiene_sintoma_cardinal_presente(CasoId, Enfermedad) :-
+    sintoma_cardinal(Enfermedad, EvidenciaId),
+    evidencia(CasoId, EvidenciaId, _, presente),
+    !.
 
-% 3. compatible_por_evolucion(CasoId, Enfermedad)
-compatible_por_evolucion(caso_fiebre, dengue).
-compatible_por_evolucion(caso_fiebre, influenza).
-compatible_por_evolucion(caso_digestivo, amebiasis).
-compatible_por_evolucion(caso_digestivo, gastritis).
-compatible_por_evolucion(caso_respiratorio, rinitis_alergica).
-compatible_por_evolucion(caso_respiratorio, resfriado_comun).
+% -----------------------------------------------------------------------------
+%  2. compatible_por_antecedentes(CasoId, Enfermedad) — Regla r03
+%     Una enfermedad candidata es compatible por antecedentes si el paciente
+%     presenta al menos un factor de riesgo asociado a ella.
+% -----------------------------------------------------------------------------
+compatible_por_antecedentes(CasoId, Enfermedad) :-
+    candidata(CasoId, Enfermedad),
+    tiene_factor_riesgo_presente(CasoId, Enfermedad).
 
-% 4. cumple_criterios_minimos(CasoId, Enfermedad)
-cumple_criterios_minimos(caso_fiebre, dengue).
-cumple_criterios_minimos(caso_digestivo, amebiasis).
-cumple_criterios_minimos(caso_respiratorio, rinitis_alergica).
+tiene_factor_riesgo_presente(CasoId, Enfermedad) :-
+    factor_riesgo(Enfermedad, AntecedenteId),
+    antecedente_presente_en_caso(CasoId, AntecedenteId),
+    !.
 
-% 5. diagnostico_descartado(CasoId, Enfermedad, EvidenciaId)
-diagnostico_descartado(caso_fiebre, faringitis_bacteriana, prueba_ns1_positiva).
-diagnostico_descartado(caso_digestivo, intoxicacion_alimentaria, prueba_copro_ameba).
-diagnostico_descartado(caso_respiratorio, bronquitis, tos).
+% -----------------------------------------------------------------------------
+%  3. compatible_por_evolucion(CasoId, Enfermedad) — Regla r04
+%     Los días de evolución del caso caen dentro del rango típico [DiaMin, DiaMax].
+% -----------------------------------------------------------------------------
+compatible_por_evolucion(CasoId, Enfermedad) :-
+    candidata(CasoId, Enfermedad),
+    dias_evolucion(CasoId, Dias),
+    evolucion(Enfermedad, DiaMin, DiaMax),
+    Dias >= DiaMin,
+    Dias =< DiaMax.
 
-% 6. no_descartable(CasoId, Enfermedad)
-no_descartable(caso_fiebre, dengue).
-no_descartable(caso_fiebre, influenza).
-no_descartable(caso_fiebre, covid19).
-no_descartable(caso_digestivo, amebiasis).
-no_descartable(caso_digestivo, gastroenteritis_viral).
-no_descartable(caso_digestivo, gastritis).
-no_descartable(caso_respiratorio, rinitis_alergica).
-no_descartable(caso_respiratorio, resfriado_comun).
-no_descartable(caso_respiratorio, sinusitis).
+% -----------------------------------------------------------------------------
+%  4. cumple_criterios_minimos(CasoId, Enfermedad) — Regla r05
+%     Cuenta recursivamente cuántas evidencias del criterio mínimo de la
+%     enfermedad están presentes y verifica que alcancen el umbral requerido.
+% -----------------------------------------------------------------------------
+cumple_criterios_minimos(CasoId, Enfermedad) :-
+    candidata(CasoId, Enfermedad),
+    criterio_minimo(Enfermedad, ListaRequerida, MinimoCoincidencias),
+    eliminar_duplicados(ListaRequerida, ListaUnica),
+    contar_evidencias_presentes(CasoId, ListaUnica, Coincidencias),
+    Coincidencias >= MinimoCoincidencias.
 
-% 10. evidencias_de(CasoId, Enfermedad, ListaEvidencias)
-evidencias_de(caso_fiebre, dengue, [fiebre, dolor_retroocular, mialgias, prueba_ns1_positiva]).
-evidencias_de(caso_fiebre, influenza, [fiebre, mialgias]).
-evidencias_de(caso_fiebre, covid19, [fiebre, mialgias]).
-evidencias_de(caso_fiebre, faringitis_bacteriana, [fiebre]).
+% -----------------------------------------------------------------------------
+%  5. diagnostico_descartado(CasoId, Enfermedad, EvidenciaId) — Regla r06
+%     Una candidata queda descartada cuando una evidencia del caso coincide con
+%     el estado excluyente ('presente' o 'ausente') de exclusion/3.
+% -----------------------------------------------------------------------------
+diagnostico_descartado(CasoId, Enfermedad, EvidenciaId) :-
+    candidata(CasoId, Enfermedad),
+    exclusion(Enfermedad, EvidenciaId, EstadoExcluyente),
+    evidencia(CasoId, EvidenciaId, _, EstadoExcluyente).
 
-evidencias_de(caso_digestivo, amebiasis, [dolor_abdominal, diarrea_con_moco, sangre_en_heces, prueba_copro_ameba]).
-evidencias_de(caso_digestivo, gastroenteritis_viral, [dolor_abdominal]).
-evidencias_de(caso_digestivo, intoxicacion_alimentaria, [dolor_abdominal]).
-evidencias_de(caso_digestivo, gastritis, [dolor_abdominal]).
+% -----------------------------------------------------------------------------
+%  6. no_descartable(CasoId, Enfermedad) — Regla r07
+%     Usa negación por fallo (\+): candidata que no tiene ningún criterio de
+%     exclusión activado en el caso.
+% -----------------------------------------------------------------------------
+no_descartable(CasoId, Enfermedad) :-
+    candidata(CasoId, Enfermedad),
+    \+ diagnostico_descartado(CasoId, Enfermedad, _).
 
-evidencias_de(caso_respiratorio, rinitis_alergica, [estornudos, rinorrea_acuosa, prurito_nasal, prurito_ocular, congestion_nasal, lagrimeo]).
-evidencias_de(caso_respiratorio, resfriado_comun, [estornudos, rinorrea_acuosa, congestion_nasal]).
-evidencias_de(caso_respiratorio, sinusitis, [congestion_nasal]).
-evidencias_de(caso_respiratorio, bronquitis, []).
+% -----------------------------------------------------------------------------
+%  10. evidencias_de(CasoId, Enfermedad, ListaEvidencias) — Regla r02
+%      Devuelve la lista plana (sin duplicados) de evidencias presentes en el
+%      caso que respaldan a la enfermedad candidata.
+% -----------------------------------------------------------------------------
+evidencias_de(CasoId, Enfermedad, ListaEvidencias) :-
+    candidata(CasoId, Enfermedad),
+    findall(Ev, evidencia_relacionada(Enfermedad, Ev), Relacionadas),
+    eliminar_duplicados(Relacionadas, RelacionadasUnicas),
+    filtrar_evidencias_presentes(CasoId, RelacionadasUnicas, ListaEvidencias).
 
-% 11. complicacion_posible(CasoId, Enfermedad, Complicacion)
-complicacion_posible(caso_fiebre, dengue, dengue_grave).
-complicacion_posible(caso_digestivo, amebiasis, absceso_hepatico_amebiano).
-complicacion_posible(caso_respiratorio, rinitis_alergica, sinusitis_secundaria).
+% -----------------------------------------------------------------------------
+%  11. complicacion_posible(CasoId, Enfermedad, Complicacion) — Regla r08
+%      Complicaciones o enfermedades asociadas de las candidatas viables
+%      (no descartadas y con compatibilidad sintomática).
+% -----------------------------------------------------------------------------
+complicacion_posible(CasoId, Enfermedad, Complicacion) :-
+    no_descartable(CasoId, Enfermedad),
+    compatible_por_sintomas(CasoId, Enfermedad),
+    complicacion(Enfermedad, Complicacion).
 
-% 12. probabilidad(CasoId, Enfermedad, Nivel, Puntaje)
-probabilidad(caso_fiebre, dengue, alta, 90).
-probabilidad(caso_fiebre, influenza, media, 45).
-probabilidad(caso_fiebre, covid19, baja, 25).
-probabilidad(caso_fiebre, faringitis_bacteriana, descartada, 0).
+% -----------------------------------------------------------------------------
+%  12. probabilidad(CasoId, Enfermedad, Nivel, Puntaje) — Regla r09
+%      Calcula un puntaje ponderado entero de 0 a 100 para cada candidata:
+%        - Si tiene criterio de exclusión activado -> Nivel = descartada, Puntaje = 0
+%        - Si es no_descartable -> suma de 5 componentes:
+%            * Evidencias relacionadas presentes: hasta 40 pts
+%            * Síntomas cardinales presentes:     hasta 20 pts
+%            * Factores de riesgo presentes:      hasta 15 pts
+%            * Evolución temporal compatible:     10 pts
+%            * Criterios mínimos cumplidos:       15 pts
+%      Nivel con cortes (!): alta (>= 70), media (>= 35), baja (< 35).
+% -----------------------------------------------------------------------------
+probabilidad(CasoId, Enfermedad, Nivel, Puntaje) :-
+    candidata(CasoId, Enfermedad),
+    evaluar_probabilidad_candidata(CasoId, Enfermedad, Nivel, Puntaje).
 
-probabilidad(caso_digestivo, amebiasis, alta, 88).
-probabilidad(caso_digestivo, gastroenteritis_viral, media, 40).
-probabilidad(caso_digestivo, gastritis, baja, 20).
-probabilidad(caso_digestivo, intoxicacion_alimentaria, descartada, 0).
+evaluar_probabilidad_candidata(CasoId, Enfermedad, descartada, 0) :-
+    diagnostico_descartado(CasoId, Enfermedad, _),
+    !.
+evaluar_probabilidad_candidata(CasoId, Enfermedad, Nivel, Puntaje) :-
+    puntaje_evidencias_relacionadas(CasoId, Enfermedad, PEvidencias),
+    puntaje_sintomas_cardinales(CasoId, Enfermedad, PCardinales),
+    puntaje_factores_riesgo(CasoId, Enfermedad, PRiesgo),
+    puntaje_evolucion_temporal(CasoId, Enfermedad, PEvolucion),
+    puntaje_criterios_minimos(CasoId, Enfermedad, PCriterios),
+    PuntajeBruto is PEvidencias + PCardinales + PRiesgo + PEvolucion + PCriterios,
+    acotar_puntaje(PuntajeBruto, Puntaje),
+    clasificar_nivel_puntaje(Puntaje, Nivel).
 
-probabilidad(caso_respiratorio, rinitis_alergica, alta, 92).
-probabilidad(caso_respiratorio, resfriado_comun, media, 45).
-probabilidad(caso_respiratorio, sinusitis, baja, 20).
-probabilidad(caso_respiratorio, bronquitis, descartada, 0).
+puntaje_evidencias_relacionadas(CasoId, Enfermedad, Puntos) :-
+    findall(Ev, evidencia_relacionada(Enfermedad, Ev), ListaRel),
+    eliminar_duplicados(ListaRel, Unicas),
+    longitud_lista(Unicas, Total),
+    Total > 0,
+    !,
+    contar_evidencias_presentes(CasoId, Unicas, Presentes),
+    Puntos is round(40 * Presentes / Total).
+puntaje_evidencias_relacionadas(_, _, 0).
 
-% 13. diagnostico_mas_probable(CasoId, Enfermedad)
-diagnostico_mas_probable(caso_fiebre, dengue).
-diagnostico_mas_probable(caso_digestivo, amebiasis).
-diagnostico_mas_probable(caso_respiratorio, rinitis_alergica).
+puntaje_sintomas_cardinales(CasoId, Enfermedad, Puntos) :-
+    findall(Ev, sintoma_cardinal(Enfermedad, Ev), ListaCard),
+    eliminar_duplicados(ListaCard, Unicas),
+    longitud_lista(Unicas, Total),
+    Total > 0,
+    !,
+    contar_evidencias_presentes(CasoId, Unicas, Presentes),
+    Puntos is round(20 * Presentes / Total).
+puntaje_sintomas_cardinales(_, _, 0).
 
-% linea_temporal(CasoId, ListaOrdenada)
-linea_temporal(caso_fiebre, [fiebre, mialgias, dolor_retroocular, prueba_ns1_positiva]).
-linea_temporal(caso_digestivo, [dolor_abdominal, diarrea_con_moco, sangre_en_heces, prueba_copro_ameba]).
-linea_temporal(caso_respiratorio, [estornudos, rinorrea_acuosa, prurito_nasal, prurito_ocular, congestion_nasal, lagrimeo, oximetria_normal]).
+puntaje_factores_riesgo(CasoId, Enfermedad, Puntos) :-
+    findall(Factor, factor_riesgo(Enfermedad, Factor), ListaFactores),
+    eliminar_duplicados(ListaFactores, Unicos),
+    longitud_lista(Unicos, Total),
+    Total > 0,
+    !,
+    contar_antecedentes_presentes(CasoId, Unicos, Presentes),
+    Puntos is round(15 * Presentes / Total).
+puntaje_factores_riesgo(_, _, 0).
+
+puntaje_evolucion_temporal(CasoId, Enfermedad, 10) :-
+    compatible_por_evolucion(CasoId, Enfermedad),
+    !.
+puntaje_evolucion_temporal(_, _, 0).
+
+puntaje_criterios_minimos(CasoId, Enfermedad, 15) :-
+    cumple_criterios_minimos(CasoId, Enfermedad),
+    !.
+puntaje_criterios_minimos(_, _, 0).
+
+acotar_puntaje(Bruto, 100) :-
+    Bruto > 100,
+    !.
+acotar_puntaje(Bruto, 0) :-
+    Bruto < 0,
+    !.
+acotar_puntaje(Bruto, Bruto).
+
+clasificar_nivel_puntaje(Puntaje, alta) :-
+    Puntaje >= 70,
+    !.
+clasificar_nivel_puntaje(Puntaje, media) :-
+    Puntaje >= 35,
+    !.
+clasificar_nivel_puntaje(_, baja).
+
+% -----------------------------------------------------------------------------
+%  13. diagnostico_mas_probable(CasoId, Enfermedad) — Regla r10
+%      Selecciona recursivamente la enfermedad candidata no descartada que
+%      obtiene el puntaje más alto en el caso (con puntaje > 0).
+% -----------------------------------------------------------------------------
+diagnostico_mas_probable(CasoId, Enfermedad) :-
+    caso(CasoId, _, _, _),
+    findall(
+        [Cand, Puntaje],
+        (   no_descartable(CasoId, Cand),
+            probabilidad(CasoId, Cand, _, Puntaje),
+            Puntaje > 0
+        ),
+        CandidatasPuntuadas
+    ),
+    CandidatasPuntuadas \= [],
+    mejor_candidata_puntaje(CandidatasPuntuadas, Enfermedad, _).
+
+% -----------------------------------------------------------------------------
+%  linea_temporal(CasoId, ListaOrdenada)
+%      Devuelve la lista plana de identificadores de evidencias presentes en
+%      el caso, ordenadas ascendentemente por día de inicio mediante inserción
+%      recursiva estable.
+% -----------------------------------------------------------------------------
+linea_temporal(CasoId, ListaOrdenada) :-
+    caso(CasoId, _, _, _),
+    findall(
+        [Dia, EvidenciaId],
+        (   inicio_evidencia(CasoId, EvidenciaId, Dia),
+            evidencia(CasoId, EvidenciaId, _, presente)
+        ),
+        ParesDiaEvidencia
+    ),
+    ordenar_pares_por_dia(ParesDiaEvidencia, ParesOrdenados),
+    extraer_segundos_elementos(ParesOrdenados, ListaConPosiblesDuplicados),
+    eliminar_duplicados(ListaConPosiblesDuplicados, ListaOrdenada).
