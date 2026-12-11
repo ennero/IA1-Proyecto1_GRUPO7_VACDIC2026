@@ -39,11 +39,8 @@ En la validación local del 10 de diciembre de 2026 pasaron las 34 pruebas
 HTTP y las 39 de contrato e inferencia de Prolog. Con PostgreSQL 18, la
 consulta completada y su bitácora se conservaron al recrear el contenedor web.
 
-La [ficha digestiva](caso_digestivo_esperado.md) enumera dos candidatas que
-cumplen criterios mínimos. El motor también devuelve
-`gastroenteritis_viral` en esa consulta, y luego la excluye por evidencia.
-La diferencia queda por resolver con I2 en
-[#45](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/45).
+El ajuste de criterios mínimos del caso digestivo se integró en
+[#72](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/72).
 
 ## Producción en Heroku
 
@@ -68,8 +65,8 @@ GitHub Actions → imagen probada → Heroku Container Registry
    el contenedor escucha el puerto dinámico `PORT`.
 
    ```bash
-   heroku create "$HEROKU_APP_NAME" --stack container
-   heroku addons:create heroku-postgresql:essential-0 --app "$HEROKU_APP_NAME" -- --version=18
+   heroku create "$HEROKU_APP_NAME" --stack container --no-remote
+   heroku addons:create heroku-postgresql:essential-0 --app "$HEROKU_APP_NAME" -- --version 18
    heroku pg:wait --app "$HEROKU_APP_NAME"
    ```
 
@@ -95,10 +92,24 @@ En GitHub, define `HEROKU_APP_NAME` como variable de Actions y agrega
 administrativo en Compose. Un merge a `main` ejecuta las pruebas, conserva la
 imagen probada y publica esa imagen en Docker Manifest V2 Schema 2. Para
 reintentar, ejecuta **CI** en Actions con la rama `main`. El flujo comprueba
-que el dyno web de la nueva versión esté activo y que `/health` responda por HTTPS.
+que el dyno web de la nueva versión esté activo y que, por HTTPS, `/health`
+responda, `/api/casos` liste el catálogo y `/api/consultas` pueda leer
+las consultas guardadas.
 Tras la primera publicación, confirma el tipo de dyno con
 `heroku ps --app "$HEROKU_APP_NAME"` y elige Basic si la cuenta quedó en Eco.
 Publica la URL en el README después del recorrido de humo.
+
+### Capacidad para la calificación
+
+Confirma el tamaño del dyno con `heroku ps --app "$HEROKU_APP_NAME"`.
+Si el ensayo en producción muestra demora con varios usuarios, aumenta el
+tamaño con margen antes de la calificación y verifica la URL al reiniciar el
+dyno. Al terminar la revisión, vuelve a Basic.
+
+```bash
+heroku ps:type web=standard-2x --app "$HEROKU_APP_NAME"
+heroku ps:type web=basic --app "$HEROKU_APP_NAME"
+```
 
 ### Prueba de humo en la URL pública
 

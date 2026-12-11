@@ -28,6 +28,7 @@ jobs:
 
       - name: Validar Compose e imagen base
         run: |
+          bash -n deploy/heroku-release.sh
           docker compose config --quiet
           docker build --target base --tag logic-detective-base:ci .
           docker run --rm logic-detective-base:ci python -c 'import sys; assert sys.version_info[:2] == (3, 11)'
