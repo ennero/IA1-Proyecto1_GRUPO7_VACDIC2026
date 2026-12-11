@@ -1,0 +1,5 @@
+# Dependencias de la aplicación
+# SWI-Prolog 9.x lo provee la imagen Docker; gunicorn se instala en el Dockerfile.
+Flask==3.0.3
+pyswip==0.3.2
+psycopg[binary,pool]==3.2.3

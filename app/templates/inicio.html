@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · Logic Detective{% endblock %}
+{% block clase_main %}contenedor-medio{% endblock %}
+{% block contenido %}
+  <section class="hero">
+    <div class="hero-texto">
+      <h1>Investiga el caso como un <span class="resalte">detective clínico</span></h1>
+      <p>Elige un caso simulado, reúne evidencia y compara tu diagnóstico con el razonamiento del sistema.</p>
+    </div>
+    <div class="hero-ilustracion" aria-hidden="true">
+      <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" role="img">
+        <circle cx="100" cy="92" r="80" fill="#ffffff" opacity="0.12"/>
+        <line x1="150" y1="140" x2="206" y2="190" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+        <circle cx="100" cy="90" r="58" fill="#ffffff" stroke="#17307a" stroke-width="7"/>
+        <g fill="#2b5bd7">
+          <rect x="90" y="58" width="20" height="64" rx="5"/>
+          <rect x="68" y="80" width="64" height="20" rx="5"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  {% if not prolog_ok %}
+    <p class="error">No se pudo cargar la base de conocimiento: {{ prolog_error }}</p>
+  {% endif %}
+
+  <section class="casos">
+    <div class="encabezado-casos">
+      <h2>Casos disponibles</h2>
+      {% if casos %}
+      <button type="button" class="iniciar" id="caso-aleatorio">Caso aleatorio</button>
+      {% endif %}
+    </div>
+    {% if casos %}
+    <p id="error-inicio" class="error" role="alert" hidden></p>
+    <ul class="lista-casos">
+      {% for caso in casos %}
+      {% set est = estados.get(caso.caso_id) %}
+      <li class="caso" data-dificultad="{{ caso.dificultad }}" data-caso="{{ caso.caso_id }}">
+        <div class="caso-arte" aria-hidden="true">
+          {% if caso.caso_id == 'caso_fiebre' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="47" cy="17" r="9" fill="currentColor" opacity=".14"/>
+            <path d="M43 11c1-2 4-2 5 0M47 7c1-2 5-2 6 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            <rect x="26" y="7" width="12" height="36" rx="6" fill="currentColor" opacity=".16"/>
+            <rect x="26" y="7" width="12" height="36" rx="6" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="32" cy="49" r="9" fill="currentColor" opacity=".16"/>
+            <circle cx="32" cy="49" r="5.5" fill="currentColor"/>
+            <rect x="30" y="22" width="4" height="26" rx="2" fill="currentColor"/>
+          </svg>
+          {% elif caso.caso_id == 'caso_respiratorio' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 10v15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M32 18h-7a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M32 18h7a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M24 23c-7 3-11 11-11 21 0 6 3 10 8 9 4-1 5-4 5-8V26c0-3-2-4-5-3z" fill="currentColor" opacity=".16"/>
+            <path d="M24 23c-7 3-11 11-11 21 0 6 3 10 8 9 4-1 5-4 5-8V26c0-3-2-4-5-3z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M40 23c7 3 11 11 11 21 0 6-3 10-8 9-4-1-5-4-5-8V26c0-3 2-4 5-3z" fill="currentColor" opacity=".16"/>
+            <path d="M40 23c7 3 11 11 11 21 0 6-3 10-8 9-4-1-5-4-5-8V26c0-3 2-4 5-3z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          {% elif caso.caso_id == 'caso_digestivo' %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="35" r="14" fill="currentColor" opacity=".16"/>
+            <circle cx="32" cy="35" r="14" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="32" cy="35" r="8" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M12 12v8c0 2 1.3 3.4 3 3.7M15 12v11.7M18 12v8c0 2-1.3 3.4-3 3.7M15 23.7V52" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M51 12c-3 1-4.4 5.3-4.4 10.6V30h3.1V12M49.6 30v22" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {% else %}
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor"
+               stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="56 32 46 32 38 52 26 12 20 32 8 32"/>
+          </svg>
+          {% endif %}
+        </div>
+        <div class="caso-cuerpo">
+          <h3>{{ caso.nombre }}</h3>
+          <p class="motivo">{{ caso.motivo }}</p>
+          <div class="caso-etiquetas">
+            <span class="dificultad" title="Nivel de dificultad">{{ caso.dificultad_texto }}</span>
+            {% if est %}
+            <span class="etiqueta-estado {{ est }}">{{ 'Completada' if est == 'completada' else 'En curso' }}</span>
+            {% endif %}
+          </div>
+          <button type="button" class="iniciar" data-caso="{{ caso.caso_id }}">
+            {{ 'Continuar consulta' if est else 'Iniciar consulta' }} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vacio">No hay casos disponibles por ahora.</p>
+    {% endif %}
+  </section>
+
+  <p class="nota-academica">
+    Sistema con fines exclusivamente académicos; no sustituye el criterio de un
+    profesional de la salud y no debe usarse con pacientes reales.
+  </p>
+
+  <script>
+    // Al volver con "Atrás" el navegador puede restaurar la página con el botón
+    // aún deshabilitado; lo reactivamos siempre que la página se muestra.
+    window.addEventListener('pageshow', function () {
+      iniciando = false;
+      document.querySelectorAll('.iniciar').forEach(function (boton) {
+        boton.disabled = false;
+      });
+    });
+
+    const errorInicio = document.getElementById('error-inicio');
+    let iniciando = false;
+    document.querySelectorAll('.iniciar').forEach(function (boton) {
+      boton.addEventListener('click', async function () {
+        if (iniciando) return;
+        iniciando = true;
+        errorInicio.hidden = true;
+        let casoId = boton.dataset.caso;
+        if (boton.id === 'caso-aleatorio') {
+          const tarjetas = document.querySelectorAll('.lista-casos > [data-caso]');
+          casoId = tarjetas[Math.floor(Math.random() * tarjetas.length)].dataset.caso;
+        }
+        boton.disabled = true;
+        try {
+          const resp = await fetch('/api/consultas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ caso_id: casoId })
+          });
+          const json = await resp.json();
+          if (json.ok) {
+            window.location = '/consulta/' + json.data.consulta_id;
+            return;
+          }
+          errorInicio.textContent = json.error || 'No se pudo iniciar la consulta.';
+        } catch (e) {
+          errorInicio.textContent = 'No se pudo iniciar la consulta. Inténtalo de nuevo.';
+        }
+        errorInicio.hidden = false;
+        iniciando = false;
+        boton.disabled = false;
+      });
+    });
+  </script>
+{% endblock %}
+
+{% block pie %}
+  <footer class="contenedor">
+    <p>Logic Detective · Sistema experto académico de diagnóstico diferencial · IA-1</p>
+  </footer>
+{% endblock %}
