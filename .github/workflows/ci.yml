@@ -92,7 +92,7 @@ jobs:
       - name: Ejecutar pruebas de Python y Prolog
         run: |
           docker compose exec -T app python -m unittest discover -s tests/python -v
-          docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult('tests/prolog/contrato.pl'), run_tests" -t halt
+          docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult(['tests/prolog/contrato.pl', 'tests/prolog/inferencia_test.pl']), run_tests" -t halt
 
       - name: Empaquetar la versión probada
         if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'

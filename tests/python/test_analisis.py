@@ -119,6 +119,36 @@ class AnalisisTest(unittest.TestCase):
         por_id = {c["consulta_id"]: c for c in lista["data"]}
         self.assertEqual(por_id[self.dig]["estado"], "completada")
 
+    def test_tratamiento_respiratorio_excluye_alergia_e_interaccion(self):
+        status, cuerpo = _get(f"/api/consultas/{self.resp}/tratamiento")
+        self.assertEqual(status, 200)
+        self.assertTrue(cuerpo["ok"])
+        datos = cuerpo["data"]
+        descartados = {
+            (fila["medicamento"]["id"], fila["motivo"]): fila["alternativa"]
+            for fila in datos["descartados"]
+        }
+        self.assertEqual(descartados[("loratadina_10", "alergia")]["id"], "cetirizina_10")
+        self.assertIn(("pseudoefedrina_60", "interaccion"), descartados)
+        recomendados = {med["id"] for med in datos["recomendados"]}
+        self.assertTrue({"loratadina_10", "pseudoefedrina_60"}.isdisjoint(recomendados))
+
+    def test_informe_devuelve_resultado_para_los_tres_casos(self):
+        for caso, diagnostico in (
+            ("caso_fiebre", "influenza"),
+            ("caso_digestivo", "amebiasis"),
+            ("caso_respiratorio", "rinitis_alergica"),
+        ):
+            with self.subTest(caso=caso):
+                consulta = _nueva_consulta(caso)
+                status, cuerpo = _get(f"/api/consultas/{consulta}/informe")
+                self.assertEqual(status, 200)
+                self.assertTrue(cuerpo["ok"])
+                informe = cuerpo["data"]
+                self.assertEqual(informe["diagnostico_sistema"]["id"], diagnostico)
+                self.assertEqual(informe["probabilidades"][0]["id"], diagnostico)
+                self.assertTrue(informe["explicacion"])
+
     def test_emitir_diagnostico_no_candidato_falla(self):
         status, cuerpo = _post(
             f"/api/consultas/{self.dig}/diagnostico", {"enfermedad": "dengue"}
