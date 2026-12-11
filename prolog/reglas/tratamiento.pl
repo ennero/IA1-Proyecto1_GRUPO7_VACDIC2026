@@ -30,8 +30,13 @@ omitir_repetidos_tratamiento(Elem, [Otro | Resto], [Otro | Resultado]) :-
 % -----------------------------------------------------------------------------
 medicamento_indicado(CasoId, MedId) :-
     diagnostico_mas_probable(CasoId, Enfermedad),
-    indicacion(MedId, Enfermedad),
-    medicamento(MedId, _, _, _).
+    findall(
+        M,
+        (indicacion(M, Enfermedad), medicamento(M, _, _, _)),
+        IndicadosBrutos
+    ),
+    lista_unica_tratamiento(IndicadosBrutos, IndicadosUnicos),
+    miembro_tratamiento(MedId, IndicadosUnicos).
 
 % -----------------------------------------------------------------------------
 %  15a. medicamento_descartado(CasoId, MedId, Motivo, Detalle) — Reglas r15..r19
@@ -81,17 +86,19 @@ coincide_alergia_medicamento(Sustancia, Sustancia, _) :-
 coincide_alergia_medicamento(Sustancia, _, Sustancia).
 
 % Verifica sin duplicar si una condición contraindicada aplica al paciente
-% (ya sea por su diagnóstico principal, por enfermedad crónica o por una
-% enfermedad candidata que no ha podido descartarse, como dengue).
+% (diagnóstico principal, enfermedad crónica o candidata no descartable),
+% funcionando de forma segura tanto con Condicion ligada como libre.
 condicion_clinica_activa(CasoId, Condicion) :-
-    diagnostico_mas_probable(CasoId, Condicion),
-    !.
-condicion_clinica_activa(CasoId, Condicion) :-
-    enfermedad_cronica(CasoId, Condicion),
-    !.
-condicion_clinica_activa(CasoId, Condicion) :-
-    no_descartable(CasoId, Condicion),
-    !.
+    findall(C, fuente_condicion_activa(CasoId, C), Brutas),
+    lista_unica_tratamiento(Brutas, Unicas),
+    miembro_tratamiento(Condicion, Unicas).
+
+fuente_condicion_activa(CasoId, Condicion) :-
+    diagnostico_mas_probable(CasoId, Condicion).
+fuente_condicion_activa(CasoId, Condicion) :-
+    enfermedad_cronica(CasoId, Condicion).
+fuente_condicion_activa(CasoId, Condicion) :-
+    no_descartable(CasoId, Condicion).
 
 % -----------------------------------------------------------------------------
 %  tratamiento_recomendado(CasoId, ListaMedIds) — Regla r20

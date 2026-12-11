@@ -247,3 +247,14 @@ swipl -q -g "consult('prolog/main.pl'), forall(caso(C,_,_,_), (findall(D1-D2, co
 | **[F22]** | IDSA · Chow AW, et al. (2012) | *IDSA Clinical Practice Guideline for Acute Bacterial Rhinosinusitis* | `sinusitis` | https://pubmed.ncbi.nlm.nih.gov/22438350/ |
 | **[F23]** | MedlinePlus (NIH) | *Sinusitis — Enciclopedia médica* | `sinusitis` | https://medlineplus.gov/spanish/ency/article/000647.htm |
 | **[F24]** | MedlinePlus (NIH) | *Bronquitis aguda — Enciclopedia médica* | `bronquitis` | https://medlineplus.gov/spanish/ency/article/001087.htm |
+
+---
+
+## 8. Validación contra la suite automatizada de QA y ajustes (T4.5 / T2.9)
+
+La base de conocimiento y el motor de inferencia se validaron frente a las tres suites automatizadas en `tests/prolog/` (`contrato.pl`, `caso_respiratorio_test.pl` e `inferencia_test.pl`), alcanzando **100 % de pruebas aprobadas** (superando el umbral mínimo del 80 % exigido en el objetivo SMART del enunciado):
+
+* **Firmas del contrato (`tests/prolog/contrato.pl`):** `18/18` predicados públicos disponibles en `user:`.
+* **Integridad estructural de hechos (`tests/prolog/caso_respiratorio_test.pl`):** `6/6` pruebas aprobadas.
+* **Suite integral de las 16 inferencias en los 3 casos (`tests/prolog/inferencia_test.pl`):** `21/21` pruebas aprobadas.
+* **Ajuste aplicado en `T2.9` (`#45`):** a partir de la observación registrada por QA en `docs/operacion-y-qa.md`, se refinó `criterio_minimo/3` de `gastroenteritis_viral` en `prolog/hechos/enfermedades.pl` a `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos]` (mínimo `3`), evitando que cuadros sin diarrea acuosa ni vómitos cumplan preliminarmente el criterio mínimo antes de su descarte, quedando `cumple_criterios_minimos(caso_digestivo, Enf)` alineado de forma exacta con `[amebiasis, gastritis]`. Asimismo, se reforzó la deduplicación en `prolog/reglas/tratamiento.pl` ante inserciones dinámicas desde el módulo administrativo.

@@ -102,7 +102,7 @@ El diagnóstico diferencial digestivo se apoya decisivamente en tres variables d
   * *Cardinales:* diarrea acuosa no sanguinolenta (`diarrea_acuosa`), náuseas (`nauseas`), vómitos (`vomitos`).
   * *Evidencias de apoyo:* dolor o cólico abdominal difuso (`dolor_abdominal`), febrícula (`febricula`), mialgias leves (`mialgias`) y examen coproparasitológico sin parásitos ni leucocitos fecales (`copro_negativo_parasitos`).
 * **Criterios mínimos y factores de riesgo:**
-  * *Criterio mínimo:* al menos **3 hallazgos** entre `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, febricula]`.
+  * *Criterio mínimo:* al menos **3 hallazgos** entre `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos]`.
   * *Factores de riesgo:* contacto con familiares o compañeros con diarrea/vómitos recientes (`contacto_familiar_diarrea`), asistencia a guardería, escuela o comedor colectivo (`brote_gastroenteritis_entorno`).
 * **Criterios de exclusión:**
   * Presencia de sangre franca en las heces (`sangre_en_heces`, `presente`) o identificación de parásitos invasivos en heces (`prueba_copro_ameba`, `presente`).
