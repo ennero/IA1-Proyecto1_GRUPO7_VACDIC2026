@@ -188,7 +188,7 @@ evidencia_relacionada(gastroenteritis_viral, mialgias).
 evidencia_relacionada(gastroenteritis_viral, copro_negativo_parasitos).
 
 criterio_minimo(gastroenteritis_viral,
-    [diarrea_acuosa, nauseas, vomitos, dolor_abdominal, febricula],
+    [diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos],
     3).
 
 factor_riesgo(gastroenteritis_viral, contacto_familiar_diarrea).
