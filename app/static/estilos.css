@@ -147,7 +147,9 @@ h1, h2, h3, h4 {
 .enlace-nav svg { width: 16px; height: 16px; }
 
 @media (max-width: 560px) {
-  .barra-nav { gap: .35rem; }
+  .barra-superior { flex-wrap: wrap; gap: .55rem 1rem; position: static; }
+  .barra-nav { flex-wrap: wrap; gap: .35rem; }
+  .contenedor, .contenedor-ancho { padding-inline: 1rem; }
   .barra-nav .enlace-nav { padding: .45rem .6rem; font-size: .82rem; }
 }
 
@@ -460,13 +462,13 @@ button:focus-visible {
 
 /* --- Módulo de consulta: investigación (T3.3) --- */
 .cabecera-consulta { margin: 1rem 0 .5rem; }
-.cabecera-consulta h2 { margin: 0 0 .2rem; }
+.cabecera-consulta h1, .cabecera-consulta h2 { margin: 0 0 .35rem; }
 .motivo-consulta { margin: 0 0 .3rem; font-size: 1.05rem; font-style: italic; }
 .meta-consulta { margin: 0; font-size: .82rem; color: var(--tinta-suave); }
 
 .investigacion {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
   gap: 1.8rem;
   align-items: start;
   margin-top: 1rem;
@@ -486,6 +488,24 @@ button:focus-visible {
 }
 .acciones::-webkit-scrollbar { width: 8px; }
 .acciones::-webkit-scrollbar-thumb { background: rgba(90, 102, 121, .3); border-radius: 999px; }
+
+.grupo[hidden], .boton-enlace[hidden] { display: none; }
+.etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+.acciones .etapas button {
+  padding: .5rem .25rem;
+  text-align: center;
+  font-size: .85rem;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--superficie);
+  box-shadow: none;
+}
+.acciones .etapas button[aria-pressed="true"] { color: #fff; background: var(--primario); }
+.estado-accion { margin: 0; font-size: .85rem; color: var(--tinta-suave); }
+.estado-accion:empty { display: none; }
+.tablero > h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.acciones .grupo > button, .acciones .boton-enlace { min-height: 44px; }
+#veredicto > a { display: inline-block; margin-top: .75rem; font-weight: 700; }
 
 /* Cada área de la consulta: color propio en sus botones, sin recuadro */
 .grupo {
@@ -705,80 +725,14 @@ button:focus-visible {
   background: #e9eefb; padding: .05rem .4rem; border-radius: 6px;
 }
 
-/* --- Nota médica animada (motivo de consulta) --- */
-.nota-overlay {
-  position: fixed; inset: 0; z-index: 60;
-  display: grid; place-items: center; padding: 1rem;
-  background: rgba(20, 28, 46, .5);
-  backdrop-filter: blur(2px);
-  animation: nota-fondo .3s ease both;
-}
-.nota-overlay.cerrando { animation: nota-fondo-out .4s ease both; }
-
-.nota-medica {
-  position: relative;
-  width: min(460px, 92vw);
-  background: #fffdf4;
-  background-image: repeating-linear-gradient(#fffdf4 0, #fffdf4 33px, #e9ead7 34px);
-  border: 1px solid #e6e2cf;
-  border-radius: 6px;
-  padding: 2.1rem 1.9rem 1.6rem;
-  box-shadow: 0 20px 45px rgba(20, 28, 46, .38);
-  transform-origin: top center;
-  animation: nota-entra .55s cubic-bezier(.18, .89, .32, 1.1) both;
-}
-.nota-overlay.cerrando .nota-medica { animation: nota-sale .4s ease forwards; }
-
-.nota-cinta {
-  position: absolute; top: -13px; left: 50%;
-  width: 130px; height: 28px;
-  transform: translateX(-50%) rotate(-2deg);
-  background: rgba(43, 91, 215, .18);
-  border: 1px dashed rgba(43, 91, 215, .45);
-  border-radius: 3px;
-}
-.nota-titulo {
-  margin: 0 0 .5rem; font-size: .72rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 2px; color: var(--medio);
-}
-.nota-caso {
-  margin: 0 0 1rem; font-size: 1.3rem; color: var(--tinta);
-  font-family: 'Segoe Script', 'Bradley Hand', 'Comic Sans MS', cursive;
-}
-.nota-etiqueta { margin: 0; font-size: .78rem; color: var(--tinta-suave); }
-.nota-motivo {
-  margin: .2rem 0 1.5rem; font-size: 1.5rem; line-height: 1.45; color: #27365a;
-  font-family: 'Segoe Script', 'Bradley Hand', 'Comic Sans MS', cursive;
-}
-.nota-cerrar {
-  font: inherit; font-weight: 600; cursor: pointer;
-  color: #fff; background: var(--primario); border: 0;
-  border-radius: 9px; padding: .5rem 1.2rem;
-  transition: background .15s ease;
-}
-.nota-cerrar:hover { background: #1f49b8; }
-
-@keyframes nota-fondo { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nota-fondo-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes nota-entra {
-  0%   { opacity: 0; transform: translateY(-45px) rotate(-3deg) scale(.9); }
-  60%  { transform: translateY(6px) rotate(1deg) scale(1.01); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes nota-sale {
-  from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(22px) rotate(2deg) scale(.95); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nota-overlay, .nota-overlay.cerrando,
-  .nota-medica, .nota-overlay.cerrando .nota-medica { animation: none; }
-}
-
 @media (max-width: 720px) {
   .investigacion { grid-template-columns: 1fr; }
-  .acciones { position: static; gap: 1rem; }
-  .grupo { flex-direction: row; flex-wrap: wrap; }
-  .grupo h3 { width: 100%; }
+  .acciones { position: static; gap: 1rem; max-height: none; overflow: visible; }
+  .grupo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acciones .grupo > button, .acciones .boton-enlace { border-radius: 12px; }
+  .bita-hora { min-width: 0; }
+  .bitacora li { flex-wrap: wrap; }
+  .modal-marco[open] { padding: 1.5rem 1rem 1rem; }
 }
 
 /* --- Informe final del caso (T3.6) --- */
@@ -925,20 +879,12 @@ button:focus-visible {
 .receta-aviso { margin: 1.4rem 0 0; padding: .7rem .9rem; border: 1px solid var(--aviso-borde); background: var(--aviso-fondo); border-radius: 10px; font-size: .8rem; text-align: center; }
 
 /* --- Ventana de resultado (se despliega al pulsar una acción) --- */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 70;
-  display: grid; place-items: center; padding: 1.2rem;
-  background: rgba(20, 28, 46, .5);
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  animation: modal-fondo .25s ease both;
-}
-.modal-overlay[hidden] { display: none; }
-.modal-overlay.cerrando { animation: modal-fondo-out .3s ease both; }
+.modal-marco::backdrop { background: rgba(20, 28, 46, .56); }
+.modal-marco[open] { display: flex; }
 .modal-marco {
-  position: relative;
   width: min(680px, 94vw);
-  max-height: 88vh;
-  display: flex;
+  max-height: 88dvh;
+  margin: auto;
   flex-direction: column;
   background:
     radial-gradient(130% 90% at 100% 0%, rgba(43, 91, 215, .07), transparent 60%),
@@ -950,11 +896,10 @@ button:focus-visible {
   box-shadow: 0 30px 70px -18px rgba(20, 28, 46, .5);
   animation: modal-entra .42s cubic-bezier(.18, .89, .32, 1.1) both;
 }
-.modal-overlay.cerrando .modal-marco { animation: modal-sale .3s ease forwards; }
 .modal-cuerpo { overflow-y: auto; min-height: 0; }
 .modal-cerrar {
   position: absolute; top: .9rem; right: 1rem; z-index: 3;
-  width: 36px; height: 36px; border: none; border-radius: 50%;
+  width: 44px; height: 44px; border: none; border-radius: 50%;
   background: #eef1f7; color: var(--tinta-suave);
   font-size: 1.45rem; line-height: 1; cursor: pointer;
   display: grid; place-items: center;
@@ -977,17 +922,10 @@ button:focus-visible {
   border-bottom: 2px solid color-mix(in srgb, var(--marco-acento, var(--primario)) 22%, transparent);
 }
 
-@keyframes modal-fondo { from { opacity: 0; } to { opacity: 1; } }
-@keyframes modal-fondo-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes modal-entra {
   0% { opacity: 0; transform: translateY(16px) scale(.96); }
   100% { opacity: 1; transform: none; }
 }
-@keyframes modal-sale {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(14px) scale(.97); }
-}
-
 /* Brillo de ~1s al colocar en el tablero la tarjeta recién vista */
 @keyframes brillo-recien {
   0%   { box-shadow: 0 0 0 3px var(--brillo-color, var(--primario)),
@@ -997,8 +935,7 @@ button:focus-visible {
 .hallazgo.recien { animation: brillo-recien 1.2s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal-overlay, .modal-overlay.cerrando,
-  .modal-marco, .modal-overlay.cerrando .modal-marco,
+  .modal-marco,
   .hallazgo.recien { animation: none; }
 }
 
