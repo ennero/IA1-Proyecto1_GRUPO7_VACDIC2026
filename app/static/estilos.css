@@ -878,6 +878,16 @@ button:focus-visible {
 .receta-sello small { font-weight: 500; color: #64727d; font-size: .72rem; }
 .receta-aviso { margin: 1.4rem 0 0; padding: .7rem .9rem; border: 1px solid var(--aviso-borde); background: var(--aviso-fondo); border-radius: 10px; font-size: .8rem; text-align: center; }
 
+@media screen and (max-width: 560px) {
+  .receta { padding: 1.25rem 1rem; }
+  .receta-meta { text-align: left; }
+  .receta-rx { display: block; }
+  .rx-simbolo { display: none; }
+  .receta .lista-hallazgo li { flex-wrap: wrap; }
+  .receta .badge { white-space: normal; }
+  .firma { min-width: 0; }
+}
+
 /* --- Ventana de resultado (se despliega al pulsar una acción) --- */
 .modal-marco::backdrop { background: rgba(20, 28, 46, .56); }
 .modal-marco[open] { display: flex; }
