@@ -35,7 +35,12 @@
   {% endif %}
 
   <section class="casos">
-    <h2>Casos disponibles</h2>
+    <div class="encabezado-casos">
+      <h2>Casos disponibles</h2>
+      {% if casos %}
+      <button type="button" class="iniciar" id="caso-aleatorio">Caso aleatorio</button>
+      {% endif %}
+    </div>
     {% if casos %}
     <ul class="lista-casos">
       {% for caso in casos %}
@@ -114,12 +119,17 @@
 
     document.querySelectorAll('.iniciar').forEach(function (boton) {
       boton.addEventListener('click', async function () {
+        let casoId = boton.dataset.caso;
+        if (boton.id === 'caso-aleatorio') {
+          const tarjetas = document.querySelectorAll('.lista-casos > [data-caso]');
+          casoId = tarjetas[Math.floor(Math.random() * tarjetas.length)].dataset.caso;
+        }
         boton.disabled = true;
         try {
           const resp = await fetch('/api/consultas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ caso_id: boton.dataset.caso })
+            body: JSON.stringify({ caso_id: casoId })
           });
           const json = await resp.json();
           if (json.ok) {
