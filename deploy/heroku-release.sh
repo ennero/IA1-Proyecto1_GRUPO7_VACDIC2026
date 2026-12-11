@@ -63,9 +63,22 @@ if [[ "$published_image" != "$expected_image" ]]; then
   exit 1
 fi
 
+deployed_image_id=$(api 3.docker-releases "$app_api/formation" \
+  | jq -r '.[] | select(.type == "web") | .docker_image.id // empty')
 updates=$(jq -cn --arg image "$published_image" '{updates: [{type: "web", docker_image: $image}]}')
-api 3.docker-releases --request PATCH --header 'Content-Type: application/json' \
-  --data "$updates" "$app_api/formation" >/dev/null
+requested_image_id=$(api 3.docker-releases --request PATCH --header 'Content-Type: application/json' \
+  --data "$updates" "$app_api/formation" \
+  | jq -er '.[] | select(.type == "web") | .docker_image.id')
+
+# Heroku conserva la versión actual al publicar la misma imagen.
+if [[ "$requested_image_id" == "$deployed_image_id" ]]; then
+  if health; then
+    printf 'La imagen ya está activa en %s\n' "$public_url"
+    exit 0
+  fi
+  echo "La imagen ya está publicada, pero la aplicación no responde a los chequeos." >&2
+  exit 1
+fi
 
 id=
 for ((attempt = 0; attempt < 24; attempt++)); do
