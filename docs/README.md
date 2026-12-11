@@ -8,7 +8,7 @@
 | Comprender la arquitectura | [Flujo del sistema](diagramas/flujo_sistema.png) y [base de conocimiento](base_conocimiento.md) |
 | Revisar el contrato de la API y de Prolog | [Convenciones](convenciones.md) y [átomos de la base de conocimiento](atomos_base_conocimiento.md) |
 | Trabajar en un issue | [Reparto, dependencias y calendario](reparto.md) |
-| Consultar evidencias del curso | [Tablero](kanban/), [registro de reuniones](reuniones.md) y [capturas](reuniones/) |
+| Consultar evidencias del curso | [Evolución del tablero kanban](kanban.md), [registro de reuniones](reuniones.md) y [capturas](reuniones/) |
 
 ## Casos simulados
 
