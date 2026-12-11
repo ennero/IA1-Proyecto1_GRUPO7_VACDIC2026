@@ -622,6 +622,15 @@ button:focus-visible {
 .informe h4 { border-top: 1px solid var(--borde); padding-top: .7rem; }
 .informe h4:first-child { border-top: 0; padding-top: 0; }
 
+/* Bitácora (T3.5) */
+.bitacora li { align-items: baseline; gap: .75rem; }
+.bita-hora { font-size: .74rem; color: var(--tinta-suave); min-width: 150px; font-variant-numeric: tabular-nums; }
+.bita-accion { flex: 1; }
+.bita-detalle {
+  color: var(--primario); font-weight: 600;
+  background: #e9eefb; padding: .05rem .4rem; border-radius: 6px;
+}
+
 /* --- Nota médica animada (motivo de consulta) --- */
 .nota-overlay {
   position: fixed; inset: 0; z-index: 60;
