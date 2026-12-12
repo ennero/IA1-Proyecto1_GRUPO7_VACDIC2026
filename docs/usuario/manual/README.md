@@ -4,7 +4,7 @@ Logic Detective permite practicar con casos ficticios. Elige un caso, reúne evi
 
 ## 1. Abrir un caso
 
-En el inicio, revisa el motivo y la dificultad de cada caso. Selecciona **Iniciar consulta** o usa **Caso aleatorio** para dejar que el sistema elija. Si el caso ya se había abierto, **Continuar consulta** vuelve al expediente existente.
+En el inicio, revisa el motivo y la dificultad de cada caso. Selecciona **Abrir expediente** o usa **Caso aleatorio** para dejar que el sistema elija. Si el caso ya se había abierto, **Continuar consulta** vuelve al expediente existente. Si ya emitiste tu diagnóstico, selecciona **Revisar caso**.
 
 ![Inicio con el botón de caso aleatorio y las tres tarjetas de casos](capturas/01-inicio.webp)
 
@@ -12,7 +12,7 @@ En el inicio, revisa el motivo y la dificultad de cada caso. Selecciona **Inicia
 
 En **Investigar**, empieza por **Datos del paciente**. Luego puedes revisar las **Candidatas**, interrogar al paciente o a un familiar, consultar **Antecedentes**, abrir el **Examen** y comparar la **Línea temporal**.
 
-En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. El tablero reúne los hallazgos de la vista actual. La bitácora conserva el registro de tus acciones cuando vuelves a abrir el caso.
+En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. La marca ✓ indica qué acciones has consultado. El contador muestra cuántas cartas hay en el tablero. El tablero reúne los hallazgos de la vista actual. La bitácora conserva el registro de tus acciones cuando vuelves a abrir el caso.
 
 ![Ventana de pruebas con un resultado solicitado y el tablero detrás](capturas/02-investigar.webp)
 
@@ -44,4 +44,6 @@ Si un botón falla o una prueba no aparece, consulta la [guía de solución de p
 
 ## Administración
 
-Pendiente de incorporar el recorrido y sus capturas después de integrar el [módulo administrativo #6](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/6).
+Si el módulo está habilitado, abre **Administración** e inicia sesión. En **Panel** puedes revisar los totales y en **Base de conocimiento** buscar registros. Las pestañas de edición permiten modificar los datos de la simulación. Cierra la sesión cuando termines.
+
+![Panel de administración](capturas/08-admin.webp)

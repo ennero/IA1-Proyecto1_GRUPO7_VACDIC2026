@@ -96,7 +96,7 @@ PySwip sea directa. El contrato ejecutable está en `tests/prolog/contrato.pl`.
   - `admin.py`: panel administrativo (páginas protegidas por sesión y su API).
 - **`templates/`**: plantillas Jinja2 (`base.html` y las páginas de inicio, consulta e
   informe). Un solo servicio sirve la interfaz y la API.
-- **`static/`**: hoja de estilos e íconos.
+- **`static/`**: estilos en `css/`, scripts en `js/`, ilustraciones en `img/` y tipografías en `fuentes/`.
 
 ### 3.3 Persistencia
 
