@@ -2,8 +2,8 @@
 {% block titulo %}Enfermedades · Administración{% endblock %}
 {% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% include "_admin_barra.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% include "admin/_admin_barra.html" %}
   <header class="cabecera-consulta">
     <h2>Enfermedades</h2>
     <p class="motivo-consulta">Conocimiento médico que usa el motor para diagnosticar: síntomas cardinales, criterio mínimo, factores de riesgo, exclusiones, complicaciones y medicamentos indicados.</p>
@@ -21,6 +21,6 @@
     <section class="panel" id="editor"></section>
   </div>
 
-  <script src="{{ url_for('static', filename='admin.js') }}"></script>
-  <script src="{{ url_for('static', filename='admin_enfermedades.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_enfermedades.js') }}"></script>
 {% endblock %}

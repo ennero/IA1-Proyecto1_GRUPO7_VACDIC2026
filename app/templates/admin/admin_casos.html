@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Casos clínicos · Administración{% endblock %}
+{% block clase_main %}admin-ancho{% endblock %}
+{% block contenido %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% include "admin/_admin_barra.html" %}
+  <header class="cabecera-consulta">
+    <h2>Casos clínicos</h2>
+    <p class="motivo-consulta">Crea y edita casos: paciente, enfermedades candidatas, evidencias, antecedentes y declaraciones. Cada caso debe cumplir los mínimos del enunciado.</p>
+  </header>
+  <div id="aviso" class="aviso-admin" hidden></div>
+
+  <div class="admin-rejilla">
+    <aside class="panel">
+      <h3>Casos</h3>
+      <ul class="admin-lista" id="lista-casos"></ul>
+      <form class="admin-formulario" id="form-nuevo" style="grid-template-columns:1fr"></form>
+    </aside>
+    <section id="editor"><p class="panel cuerpo-vacio">Elige un caso de la lista o crea uno nuevo.</p></section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script type="application/json" id="opciones">{{ opciones | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/admin/admin_casos.js') }}"></script>
+{% endblock %}

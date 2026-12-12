@@ -14,8 +14,10 @@ Aplicación que sirve la interfaz y la API de Logic Detective. Python no decide 
 | `admin.py` | Lógica del módulo administrativo: edición de hechos, validaciones y recarga en Prolog. |
 | `responses.py` | Respuestas JSON comunes. |
 | `blueprints/` | Rutas: `core.py` (salud), `consulta.py` (consulta e informe) y `admin.py` (administración). |
-| `templates/` | Plantillas Jinja2 de inicio, consulta, informe, «Mis consultas» y administración. |
-| `static/` | Estilos, scripts, ilustraciones e icono. |
+| `templates/` | Plantillas Jinja2 de inicio, consulta, informe, «Mis consultas». Las vistas administrativas viven en `templates/admin/`. |
+| `static/css/` | Estilos compartidos en `base.css` y hojas de archivo, consulta, informe y administración. |
+| `static/js/` | Inicio, tablero de consulta y scripts de gestión en `admin/`. |
+| `static/img/`, `static/fuentes/` | Retratos ficticios, textura y fuentes locales con sus licencias. |
 
 ## Interfaz
 

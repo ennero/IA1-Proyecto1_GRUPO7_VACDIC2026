@@ -6,6 +6,7 @@ Pruebas de la pantalla de inicio y de la API de casos/consultas (T3.2).
 import json
 import os
 import unittest
+from html.parser import HTMLParser
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -34,7 +35,38 @@ def _post_json(ruta, cuerpo):
         return exc.code, json.load(exc)
 
 
+class RecursosPagina(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.recursos = set()
+        self.retratos = []
+
+    def handle_starttag(self, tag, attrs):
+        atributos = dict(attrs)
+        if tag not in ("link", "img", "script"):
+            return
+        ruta = atributos.get("href" if tag == "link" else "src")
+        if ruta:
+            self.recursos.add(ruta)
+        if tag == "img" and atributos.get("class") == "retrato":
+            self.retratos.append(ruta)
+
+
 class PantallaInicioTest(unittest.TestCase):
+    def test_cartas_y_recursos_del_archivo(self):
+        pagina = RecursosPagina()
+        with urlopen(_base() + "/", timeout=5) as respuesta:
+            pagina.feed(respuesta.read().decode("utf-8"))
+        self.assertEqual(len(set(pagina.retratos)), 3)
+        self.assertIn("/static/js/inicio.js", pagina.recursos)
+        for ruta in pagina.recursos:
+            with self.subTest(ruta=ruta):
+                self.assertTrue(ruta.startswith("/static/"))
+                with urlopen(_base() + ruta, timeout=5) as recurso:
+                    self.assertTrue(recurso.read())
+                    if ruta in pagina.retratos:
+                        self.assertEqual(recurso.headers.get_content_type(), "image/webp")
+
     def test_icono_de_pestana_existe(self):
         with urlopen(_base() + "/", timeout=5) as respuesta:
             html = respuesta.read().decode("utf-8")

@@ -1,0 +1,7 @@
+{% macro retrato(id) %}
+  {% if id in ('caso_fiebre','caso_digestivo','caso_respiratorio') %}
+    <img class="retrato" alt="" src="{{ url_for('static', filename='img/' ~ id ~ '.webp') }}">
+  {% else %}
+    <span class="retrato reservado" aria-hidden="true">✚</span>
+  {% endif %}
+{% endmacro %}

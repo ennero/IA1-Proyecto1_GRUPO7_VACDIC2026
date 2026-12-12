@@ -1,0 +1,185 @@
+/* Estilos de Logic Detective — módulo de consulta (I3). Autocontenido. */
+
+:root {
+  --fuente-titulo: Georgia, "Times New Roman", serif;
+  --fuente-cuerpo: "Source Sans", sans-serif;
+  --tinta: #192d2b;
+  --tinta-suave: #505b54;
+  --superficie: #fffbef;
+  --borde: #cfc6af;
+  --primario: #135751;
+  --primario-oscuro: #102f2e;
+  --aviso-fondo: #fff6e5;
+  --aviso-borde: #cb9852;
+  --error-fondo: #fdecec;
+  --error-borde: #e5a3a3;
+  --facil: #176040;
+  --medio: #884716;
+  --dificil: #993724;
+  --sombra: 0 3px 5px #30241212;
+  --relieve: inset 0 0 0 3px #fff9;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente-cuerpo);
+  color: var(--tinta);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+.contenedor {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+/* La consulta aprovecha el ancho, con un margen cómodo a los lados */
+.contenedor-ancho {
+  max-width: none;
+  padding-inline: 2.6rem;
+}
+/* El inicio se mantiene centrado y ordenado en un ancho medio */
+.contenedor-medio {
+  max-width: 1180px;
+}
+
+/* --- Mis consultas --- */
+.lista-consultas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .5rem;
+}
+.lista-consultas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: .7rem 1rem;
+  box-shadow: var(--sombra), var(--relieve);
+  transition: transform .15s ease;
+}
+.lista-consultas li:hover { transform: translateX(3px); }
+.lista-consultas a { text-decoration: none; color: var(--primario); font-weight: 600; }
+.lista-consultas a:hover { text-decoration: underline; }
+.etiqueta-estado {
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .15rem .6rem;
+  border-radius: 999px;
+}
+.etiqueta-estado.iniciada   { background: #fbf0dc; color: var(--medio); }
+.etiqueta-estado.completada { background: #e7f4ec; color: var(--facil); }
+.vacio { color: var(--tinta-suave); }
+
+/* --- Panel genérico (página de consulta) --- */
+.volver { margin: 1.2rem 0 0; }
+.volver a { text-decoration: none; color: var(--primario); font-weight: 600; }
+.panel {
+  margin-top: .6rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 1.3rem 1.4rem;
+  box-shadow: var(--sombra), var(--relieve);
+}
+
+/* --- Varios --- */
+a { color: var(--primario); }
+.error {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  background: var(--error-fondo);
+  border: 1px solid var(--error-borde);
+  border-radius: 10px;
+  color: #8a2b2b;
+}
+footer {
+  margin-top: 1rem;
+  padding-block: 1.2rem 2.4rem;
+  color: var(--tinta-suave);
+  font-size: .85rem;
+}
+.estado-ok    { color: var(--facil);  font-weight: 700; }
+.estado-error { color: var(--dificil); font-weight: 700; }
+:focus-visible {
+  outline: 3px solid #bd591b;
+  outline-offset: 2px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.lista-casos .caso:nth-child(2) { animation-delay: .07s; }
+.lista-casos .caso:nth-child(3) { animation-delay: .14s; }
+
+@font-face {
+  font-family: "Source Sans";
+  src: url("../fuentes/source-sans-3-latin-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans";
+  src: url("../fuentes/source-sans-3-latin-700-normal.woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Oswald;
+  src: url("../fuentes/oswald-latin-700-normal.woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+body {
+  background: #f1ecdd url("../img/papel.svg");
+  padding-bottom: 2rem;
+  overflow-wrap: anywhere;
+}
+.saltar { position: absolute; top: -6rem; background: white; padding: .6rem; z-index: 5; }
+.saltar:focus { top: 0; }
+.barra-superior, .barra-nav, .marca, .enlace-nav { display: flex; align-items: center; }
+.barra-superior {
+  color: #fff7e2;
+  background: #112f30 url("../img/papel.svg");
+  justify-content: space-between;
+  padding: 0 max(4%, (100% - 1116px)/2);
+  border-bottom: 3px double #cca869;
+}
+.barra-superior a { color: inherit; text-decoration: none; }
+.marca { gap: .55rem; font: bold 26px Georgia, serif; letter-spacing: -1px; }
+.marca em, .marca-logo { color: #f1bf69; }
+.marca-logo { width: 38px; display: block; }
+.barra-nav { gap: 2rem; }
+.enlace-nav { gap: .5rem; min-height: 76px; border-block: 3px solid transparent; font-weight: 600; }
+.enlace-nav svg { width: 18px; }
+.enlace-nav:hover, .enlace-nav[aria-current] { color: #f5c779; border-bottom-color: currentColor; }
+.lista-consultas { max-width: 850px; }
+.lista-consultas a { flex: 1; font-size: 1.1rem; }
+.retrato { width: 58px; height: 64px; object-fit: cover; object-position: center 34%; border-radius: 3px; }
+.reservado { display: grid; place-items: center; background: #214947; color: #f4c679; font-size: 2em; }
+@media (max-width: 740px) {
+  .contenedor { padding-inline: 5%; }
+  .barra-superior { flex-direction: column; padding-top: .7rem; }
+  .barra-nav { gap: 1.1rem; font-size: .93rem; }
+  .enlace-nav { min-height: 46px; }
+  .enlace-nav svg { display: none; }
+  .lista-consultas li { gap: .5rem; padding: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

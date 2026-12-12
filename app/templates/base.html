@@ -5,28 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Logic Detective: Diagnóstico y Farmacia{% endblock %}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Sora:wght@400..700&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+  {% for hoja in ['base', 'archivo', 'consulta', 'informe'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ hoja ~ '.css') }}">
+  {% endfor %}
 </head>
 <body>
-  <div class="fondo-decorativo" aria-hidden="true"></div>
-
+  <a class="saltar" href="#principal">Saltar al contenido</a>
   <header class="barra-superior">
-    <a class="marca" href="/">
+    <a class="marca" href="/" aria-label="Logic Detective · Inicio">
       <span class="marca-logo-caja" aria-hidden="true">
         <svg class="marca-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.3" stroke-linecap="round">
+          <path d="M10.5 8v5M8 10.5h5"/>
           <circle cx="10.5" cy="10.5" r="6.5"/>
           <line x1="15.5" y1="15.5" x2="21" y2="21"/>
         </svg>
       </span>
-      <span class="marca-nombre">Logic Detective</span>
+      <span class="marca-nombre">Logic <em>Detective</em></span>
     </a>
-    <nav class="barra-nav">
-      <a class="enlace-nav" href="/mis-consultas">
+    <nav class="barra-nav" aria-label="Principal">
+      <a class="enlace-nav" href="/"{% if request.path == '/' %} aria-current="page"{% endif %}>Casos</a>
+      <a class="enlace-nav" href="/mis-consultas"{% if request.path == '/mis-consultas' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="5" cy="7" r="1"/>
@@ -39,7 +38,7 @@
         Mis consultas
       </a>
       {% if administracion_disponible %}
-      <a class="enlace-nav enlace-admin" href="/admin">
+      <a class="enlace-nav enlace-admin" href="/admin"{% if request.path == '/admin' %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"/>
@@ -51,7 +50,7 @@
     </nav>
   </header>
 
-  <main class="contenedor {% block clase_main %}{% endblock %}">
+  <main id="principal" class="contenedor {% block clase_main %}{% endblock %}">
     {% block contenido %}
       <p>{{ contenido }}</p>
     {% endblock %}

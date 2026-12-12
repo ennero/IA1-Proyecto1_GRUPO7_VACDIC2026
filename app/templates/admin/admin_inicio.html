@@ -2,8 +2,8 @@
 {% block titulo %}Panel de administración · Logic Detective{% endblock %}
 {% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% include "_admin_barra.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% include "admin/_admin_barra.html" %}
 
   <header class="panel-cabecera">
     <div>
@@ -71,6 +71,6 @@
     </section>
   </div>
 
-  <script src="{{ url_for('static', filename='admin.js') }}"></script>
-  <script src="{{ url_for('static', filename='admin_panel.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_panel.js') }}"></script>
 {% endblock %}

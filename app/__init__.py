@@ -4,6 +4,8 @@ acceso a Prolog (PySwip), reutilizable por el módulo de consulta  y el
 módulo administrativo.
 """
 
+import mimetypes
+
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -25,6 +27,9 @@ def _crear_repositorio(database_url):
 
 
 def create_app(config_override=None):
+    # La imagen Python slim no incluye el catálogo MIME del sistema.
+    mimetypes.add_type("image/webp", ".webp")
+    mimetypes.add_type("font/woff2", ".woff2")
     app = Flask(__name__)
     # Detrás del router de Heroku: toma el esquema y la IP reales.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)

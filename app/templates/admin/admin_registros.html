@@ -2,8 +2,8 @@
 {% block titulo %}{{ titulo_registro }} · Administración{% endblock %}
 {% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% include "_admin_barra.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% include "admin/_admin_barra.html" %}
   <header class="cabecera-consulta">
     <h2>{{ titulo_registro }}</h2>
     <p class="motivo-consulta">{{ descripcion_registro }} Elige el caso al crear un registro; también puedes gestionarlo desde cada caso.</p>
@@ -13,7 +13,7 @@
   <section class="panel admin-seccion" id="listado"></section>
   <section class="panel admin-seccion" id="editor"></section>
 
-  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
   <script>const OP = {{ opciones | tojson }}; const REGISTRO_INICIAL = {{ tipo_registro | tojson }};</script>
-  <script src="{{ url_for('static', filename='admin_registros.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_registros.js') }}"></script>
 {% endblock %}

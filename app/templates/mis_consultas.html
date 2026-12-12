@@ -1,3 +1,4 @@
+{% from "_retrato.html" import retrato %}
 {% extends "base.html" %}
 {% block titulo %}Mis consultas · Logic Detective{% endblock %}
 {% block contenido %}
@@ -12,9 +13,10 @@
   <ul class="lista-consultas">
     {% for c in consultas %}
     <li>
+      {{ retrato(c.caso_id) }}
       <a href="/consulta/{{ c.consulta_id }}">{{ nombres.get(c.caso_id, c.caso_id) }}</a>
       <span class="etiqueta-estado {{ 'completada' if c.estado == 'completada' else 'iniciada' }}">
-        {{ 'Completada' if c.estado == 'completada' else 'Iniciada' }}
+        {{ 'Completada' if c.estado == 'completada' else 'En curso' }}
       </span>
     </li>
     {% endfor %}

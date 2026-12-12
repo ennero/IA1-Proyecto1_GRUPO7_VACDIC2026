@@ -2,8 +2,8 @@
 {% block titulo %}Base de conocimiento · Logic Detective{% endblock %}
 {% block clase_main %}admin-ancho{% endblock %}
 {% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-  {% include "_admin_barra.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% include "admin/_admin_barra.html" %}
 
   <header class="panel-cabecera">
     <div>
@@ -32,6 +32,6 @@
     <p class="cuerpo-vacio">Cargando…</p>
   </section>
 
-  <script src="{{ url_for('static', filename='admin.js') }}"></script>
-  <script src="{{ url_for('static', filename='admin_base.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_base.js') }}"></script>
 {% endblock %}

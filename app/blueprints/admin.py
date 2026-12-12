@@ -153,7 +153,7 @@ def exigir_autenticacion():
         if _es_api():
             return error(_motivo_deshabilitado(), 503)
         return render_template(
-            "admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente="/admin"
+            "admin/admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente="/admin"
         ), 503
 
     usuario = _usuario_actual()
@@ -180,18 +180,18 @@ def login():
     siguiente = _siguiente(request.values.get("next"))
     if not _habilitado():
         return render_template(
-            "admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente=siguiente
+            "admin/admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente=siguiente
         ), 503
     if session.get("admin") is True:
         return redirect(siguiente)
     if request.method == "GET":
-        return render_template("admin_login.html", siguiente=siguiente)
+        return render_template("admin/admin_login.html", siguiente=siguiente)
 
     ip = request.remote_addr or "?"
     espera = _limitador().segundos_de_espera(ip)
     if espera:
         respuesta = render_template(
-            "admin_login.html", siguiente=siguiente,
+            "admin/admin_login.html", siguiente=siguiente,
             mensaje=f"Demasiados intentos fallidos. Vuelve a intentarlo en {espera} s.",
         )
         return respuesta, 429, {"Retry-After": str(espera)}
@@ -209,7 +209,7 @@ def login():
     _limitador().fallo(ip)
     current_app.logger.warning("Inicio de sesión administrativo fallido desde %s", ip)
     return render_template(
-        "admin_login.html", siguiente=siguiente, usuario=usuario,
+        "admin/admin_login.html", siguiente=siguiente, usuario=usuario,
         mensaje="Usuario o contraseña incorrectos.",
     ), 401
 
@@ -258,12 +258,12 @@ def _opciones():
 
 @bp.get("/admin")
 def pagina_admin():
-    return render_template("admin_inicio.html", seccion_activa="panel")
+    return render_template("admin/admin_inicio.html", seccion_activa="panel")
 
 
 @bp.get("/admin/casos")
 def pagina_casos():
-    return render_template("admin_casos.html", opciones=_opciones(), seccion_activa="casos")
+    return render_template("admin/admin_casos.html", opciones=_opciones(), seccion_activa="casos")
 
 
 _REGISTROS = {
@@ -277,7 +277,7 @@ _REGISTROS = {
 def _pagina_registro(tipo):
     titulo, descripcion = _REGISTROS[tipo]
     return render_template(
-        "admin_registros.html", opciones=_opciones(), seccion_activa=tipo,
+        "admin/admin_registros.html", opciones=_opciones(), seccion_activa=tipo,
         tipo_registro=tipo, titulo_registro=titulo, descripcion_registro=descripcion,
     )
 
@@ -290,17 +290,17 @@ for _tipo in _REGISTROS:
 
 @bp.get("/admin/enfermedades")
 def pagina_enfermedades():
-    return render_template("admin_enfermedades.html", seccion_activa="enfermedades")
+    return render_template("admin/admin_enfermedades.html", seccion_activa="enfermedades")
 
 
 @bp.get("/admin/medicamentos")
 def pagina_medicamentos():
-    return render_template("admin_medicamentos.html", seccion_activa="medicamentos")
+    return render_template("admin/admin_medicamentos.html", seccion_activa="medicamentos")
 
 
 @bp.get("/admin/base-conocimiento")
 def pagina_base():
-    return render_template("admin_base.html", seccion_activa="base")
+    return render_template("admin/admin_base.html", seccion_activa="base")
 
 
 # --- API: panel de control -------------------------------------------------------
