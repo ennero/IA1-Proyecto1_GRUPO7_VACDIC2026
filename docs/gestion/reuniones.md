@@ -20,7 +20,7 @@ Este documento registra las reuniones de seguimiento del equipo y sirve como evi
 | [08-12-26](#08-12-26) | 19:00–19:30 | Cierre de la planificación y los cimientos (M1) | 4 de 4 |
 | [09-12-26](#09-12-26) | 21:00–21:30 | Base de conocimiento (M2) | 4 de 4 |
 | [10-12-26](#10-12-26) | 21:30–22:00 | Motor de inferencia (M3) | 4 de 4 |
-| 11-12-26 | Pendiente | | |
+| [11-12-26](#11-12-26) | Por confirmar | Integración, administración y despliegue (M4) | 4 de 4 |
 | 12-12-26 | Pendiente | | |
 
 ---
@@ -159,3 +159,49 @@ Reunión de cierre del motor de inferencia. Se revisaron las reglas de diagnóst
 ### Captura de la reunión
 
 ![Reunión del 10-12-26](reuniones/reunion_10-12.png)
+
+---
+
+## 11-12-26
+
+**Horario:** por confirmar · **Asistencia:** los 4 integrantes · **Milestone:** M4 - Integración, administración y despliegue
+
+### Descripción
+
+Reunión de cierre de la integración, la administración y el despliegue. Se revisaron el módulo administrativo (T1.6, #6), el informe final del caso (T3.6, #18), la documentación y corrección de las reglas de la base de conocimiento (T2.8 y T2.9, #44 y #45), las pruebas de la API y el despliegue en Heroku (T4.6 y T4.7, #26 y #27) y la documentación de la arquitectura y la API (T3.7, #19). El equipo planificó la documentación y la entrega final (M5).
+
+### Participación por integrante
+
+#### I1 · David Barrios, Product Owner
+
+- **Avance:** integró el módulo administrativo con inicio de sesión y edición de casos, medicamentos y enfermedades (T1.6, #6; PR #77).
+- **Plan:** capturas del kanban al cierre de M4 y M5 (T1.7), manual de usuario (T1.8), documentación técnica (T1.9), informe de participación (T1.10), presentación (T1.11) y seguimiento de la entrega (T1.12).
+- **Bloqueos:** por confirmar.
+
+#### I2 · Álvaro, Ingeniero de conocimiento
+
+- **Avance:** cerró la documentación de la base de conocimiento y la corrección de reglas según las pruebas (T2.8 y T2.9, #44 y #45; PR #67 y #72).
+- **Plan:** apoyo en la documentación y en las revisiones de los pull requests.
+- **Bloqueos:** por confirmar.
+
+#### I3 · @Yuliniclee, Desarrolladora de aplicación
+
+- **Avance:** terminó el informe final del caso con página imprimible (T3.6, #18; PR #73).
+- **Plan:** cierre de la documentación de arquitectura y API (T3.7, #19) y manual de usuario del módulo de consulta (T3.8, #20).
+- **Bloqueos:** por confirmar.
+
+#### I4 · Enner, DevOps y QA
+
+- **Avance:** completó las pruebas de la API y el despliegue en Heroku (T4.6 y T4.7, #26 y #27; PR #74, #75 y #79) y simplificó el recorrido de la consulta (PR #76).
+- **Plan:** documentación de la arquitectura y la API (PR #78) y prueba de humo final sobre la URL pública (TC.6, #32).
+- **Bloqueos:** por confirmar.
+
+### Acuerdos
+
+- Cerrar M4 (integración, administración y despliegue) en la fecha prevista.
+- Capturar el kanban al cierre del día.
+- Continuar con M5 (documentación y entrega), que vence el 12/12, con la sesión de transferencia de conocimiento a las 16:00 y la entrega de las secciones de documentación a I1 antes de las 12:00.
+
+### Captura de la reunión
+
+![Reunión del 11-12-26](reuniones/reunion_11-12.png)

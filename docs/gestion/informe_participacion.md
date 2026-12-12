@@ -124,7 +124,8 @@ Como desarrolladora de aplicación, construyó la interfaz web y la API en Flask
 | [#16](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/16) | Módulo de consulta: análisis e inferencia | Cerrado |
 | [#17](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/17) | Bitácora de consulta y persistencia en PostgreSQL | Cerrado |
 | [#18](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/18) | Informe final del caso con página imprimible | Cerrado |
-| #19, #20 | Documentación de arquitectura y API; sección de consulta del manual | En curso |
+| [#19](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/19) | Documentación técnica: arquitectura y API | Cerrado |
+| #20 | Sección de consulta del manual de usuario | En curso |
 | #35 | Exportar informe en PDF e historial (opcional) | Abierto |
 
 #### Descripción de los issues
@@ -135,6 +136,7 @@ Como desarrolladora de aplicación, construyó la interfaz web y la API en Flask
 - **#16 · Módulo de consulta: análisis.** Consume los predicados inferidos para mostrar probabilidades, criterios mínimos, exclusiones, contradicciones, pistas, tratamiento seguro y explicación lógica. Permite emitir el diagnóstico final y compararlo con el del sistema. Incluyó el refinamiento visual de la interfaz y la página «Mis consultas».
 - **#17 · Bitácora y persistencia.** Cada acción del usuario (interrogar, examinar, pedir pruebas, analizar, diagnosticar) queda registrada con su hora y detalle y puede consultarse en la interfaz. Se agregó la persistencia en PostgreSQL para que las consultas y la bitácora sobrevivan al reinicio del contenedor.
 - **#18 · Informe final del caso.** Es una página imprimible, con estilo de receta médica, que reúne el diagnóstico del usuario y el del sistema, las probabilidades, el tratamiento recomendado, los medicamentos descartados y la explicación lógica con las reglas activadas. Incluye el botón para imprimir o guardar en PDF.
+- **#19 · Documentación de arquitectura y API.** Se documentó la arquitectura del sistema con un diagrama, la descripción de sus componentes (base de conocimiento en Prolog, aplicación Flask, persistencia y pruebas), la regla central de que Prolog razona y Python solo presenta, y los endpoints de la interfaz pública y del panel administrativo. El documento está en [`docs/tecnica/arquitectura.md`](../tecnica/arquitectura.md).
 
 Construyó la interfaz y la API del módulo de consulta y su integración con Prolog.
 
@@ -153,7 +155,9 @@ Como responsable de DevOps y calidad, preparó el entorno de contenedores, la in
 | [#29](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/29) | Manual de usuario: resolución de problemas comunes | Cerrado |
 | [#36](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/36) | Selección aleatoria del caso (opcional) | Cerrado |
 | [#47](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/47) | Asignación automática de los PR a su autor | Cerrado |
-| #26, #27, #32 | Pruebas de la API, despliegue y prueba de humo final | En curso |
+| [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26) | Pruebas automatizadas de la API | Cerrado |
+| [#27](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/27) | Despliegue Docker en Heroku y CD | Cerrado |
+| #32 | Prueba de humo final sobre la URL pública | En curso |
 
 #### Descripción de los issues
 
@@ -162,6 +166,8 @@ Como responsable de DevOps y calidad, preparó el entorno de contenedores, la in
 - **#23 · Protección de ramas.** Configuración de las reglas de protección de la rama principal para exigir pull request, aprobación de otro integrante y CI exitoso antes de integrar.
 - **#24 · Caso 3, problema respiratorio.** Se modeló un caso con 4 diagnósticos candidatos, 12 evidencias, 5 antecedentes y 6 declaraciones. Incluye un paciente con una alergia y una medicación actual que limitan los medicamentos posibles, además de una prueba, la cronología y contradicciones. Se documentó su matriz de QA.
 - **#25 · Pruebas de la base de conocimiento.** Se integraron 21 pruebas de inferencia sobre los tres casos y las 16 inferencias, junto con las pruebas del contrato y del caso respiratorio. Se ejecutan en el CI.
+- **#26 · Pruebas automatizadas de la API.** Se completó la cobertura de las pruebas de los endpoints de consulta y de administración, incluida la seguridad del acceso administrativo. Se ejecutan en el CI junto con las pruebas de Prolog, y se agregó una comprobación de la persistencia de las ediciones administrativas.
+- **#27 · Despliegue en Heroku y CD.** Se preparó el despliegue del contenedor Docker en Heroku (stack de contenedores) con Heroku Postgres. El flujo de CI empaqueta la imagen probada, la publica al integrar en `main` y verifica que la aplicación y la base de datos respondan en producción. La URL pública está en el README.
 - **#28 · Documentación técnica de operación.** Se redactó la guía de instalación, operación y QA: ejecución local, pruebas, CI/CD, despliegue y la prueba de humo de entrega. También se reorganizó el README y la documentación.
 - **#29 · Resolución de problemas comunes.** Se agregó la guía de solución de problemas del manual de usuario.
 - **#36 · Caso aleatorio (opcional).** Se agregó el botón «Caso aleatorio» junto al catálogo. Usa la misma API que las tarjetas y retoma la consulta existente si el caso ya se había abierto.
