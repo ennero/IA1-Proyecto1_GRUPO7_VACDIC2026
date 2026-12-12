@@ -348,7 +348,14 @@ function renderVeredicto(v) {
   const titulo = v.acierto ? "✓ Tu diagnóstico coincide con el del sistema" : "✕ Tu diagnóstico difiere del sistema";
   return "<div class='veredicto " + clase + "'><p class='veredicto-titulo'>" + titulo + "</p>" +
     "<p>Tu diagnóstico: <strong>" + esc(v.diagnostico_usuario.texto) + "</strong></p>" +
-    "<p>Diagnóstico del sistema: <strong>" + sis + "</strong></p></div>";
+    "<p>Diagnóstico del sistema: <strong>" + sis + "</strong></p>" +
+    renderComplicaciones(v) + "</div>";
+}
+
+function renderComplicaciones(v) {
+  if (!v.complicaciones || !v.complicaciones.length) return "";
+  return "<p>Posibles complicaciones de " + esc(v.diagnostico_sistema.texto) + ": <strong>" +
+    v.complicaciones.map(c => esc(c.texto)).join(", ") + "</strong></p>";
 }
 
 function fallo(accion, json) {

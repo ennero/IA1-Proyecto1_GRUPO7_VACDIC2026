@@ -166,8 +166,8 @@ API JSON (todas devuelven `{ok, data}`):
 | GET    | `/api/consultas/<id>/pista`                 | Siguiente pista sugerida.                              |
 | GET    | `/api/consultas/<id>/tratamiento`           | Tratamiento recomendado y medicamentos descartados.    |
 | GET    | `/api/consultas/<id>/explicacion`           | Reglas activadas que justifican las conclusiones.      |
-| POST   | `/api/consultas/<id>/diagnostico`           | Registra el diagnóstico propuesto por el usuario.      |
-| GET    | `/api/consultas/<id>/informe`               | Informe final del caso (datos JSON).                   |
+| POST   | `/api/consultas/<id>/diagnostico`           | Registra el diagnóstico del usuario y devuelve el veredicto con las complicaciones posibles.      |
+| GET    | `/api/consultas/<id>/informe`               | Informe final del caso (datos JSON), con complicaciones tras diagnosticar.                   |
 | GET    | `/api/consultas/<id>/bitacora`              | Bitácora de acciones de la consulta.                   |
 
 ### 4.4 Panel administrativo (blueprint `admin`)

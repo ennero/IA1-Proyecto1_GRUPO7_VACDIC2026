@@ -148,6 +148,21 @@ class AnalisisTest(unittest.TestCase):
                 self.assertEqual(informe["diagnostico_sistema"]["id"], diagnostico)
                 self.assertEqual(informe["probabilidades"][0]["id"], diagnostico)
                 self.assertTrue(informe["explicacion"])
+                if informe["diagnostico_usuario"] is None:
+                    self.assertEqual(informe["complicaciones"], [])
+
+    def test_complicaciones_tras_emitir_diagnostico(self):
+        esperadas = {"absceso_hepatico_amebiano", "colitis_fulminante"}
+        _, cuerpo = _post(
+            f"/api/consultas/{self.dig}/diagnostico", {"enfermedad": "amebiasis"}
+        )
+        veredicto = cuerpo["data"]["complicaciones"]
+        self.assertEqual({c["id"] for c in veredicto}, esperadas)
+        # Con texto legible, no solo el identificador.
+        self.assertTrue(all(c["texto"] != c["id"] for c in veredicto))
+
+        _, cuerpo = _get(f"/api/consultas/{self.dig}/informe")
+        self.assertEqual({c["id"] for c in cuerpo["data"]["complicaciones"]}, esperadas)
 
     def test_emitir_diagnostico_no_candidato_falla(self):
         status, cuerpo = _post(

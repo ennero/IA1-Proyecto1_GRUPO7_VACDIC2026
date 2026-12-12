@@ -91,6 +91,13 @@
             <strong>{{ informe.diagnostico_sistema.texto if informe.diagnostico_sistema else 'sin determinar' }}</strong></p>
         </div>
 
+        {% if informe.complicaciones %}
+        <h3>Posibles complicaciones de {{ informe.diagnostico_sistema.texto }}</h3>
+        <ul class="chips">
+          {% for c in informe.complicaciones %}<li>{{ c.texto }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
         <h3>Tratamiento recomendado</h3>
         {% if informe.tratamiento.requiere_referencia %}
         <p class="alerta-referir">⚠ El caso presenta señales de alarma: el paciente debe ser referido a un médico.</p>
