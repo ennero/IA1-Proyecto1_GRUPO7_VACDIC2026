@@ -18,7 +18,7 @@
 | Completar un caso y guardar el informe | [Manual de usuario](usuario/manual/README.md) |
 | Resolver un problema durante un caso | [Solución de problemas](usuario/solucion-de-problemas.md) |
 | Ejecutar pruebas o desplegar en Heroku | [Operación y QA](tecnica/operacion-y-qa.md) |
-| Registrar el ensayo de entrega | [Prueba de humo de M5](tecnica/entrega-m5.md) |
+| Registrar la prueba de humo de entrega | [Prueba de humo de M5](tecnica/entrega-m5.md) |
 | Comprender la arquitectura | [Arquitectura y API](tecnica/arquitectura.md), [flujo del sistema](tecnica/diagramas/flujo_sistema.png) y [base de conocimiento](conocimiento/base_conocimiento.md) |
 | Revisar el contrato de la API y de Prolog | [Convenciones](tecnica/convenciones.md) y [átomos de la base de conocimiento](conocimiento/atomos_base_conocimiento.md) |
 | Trabajar en un issue | [Reparto, dependencias y calendario](gestion/reparto.md) |
