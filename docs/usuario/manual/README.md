@@ -2,6 +2,8 @@
 
 Logic Detective permite practicar con casos ficticios. Elige un caso, reúne evidencia y compara tu diagnóstico con el razonamiento del sistema.
 
+**Aviso académico.** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales. Todos los casos y pacientes son ficticios.
+
 ## 1. Abrir un caso
 
 En el inicio, revisa el motivo y la dificultad de cada caso. Selecciona **Abrir expediente** o usa **Caso aleatorio** para dejar que el sistema elija. Si el caso ya se había abierto, **Continuar consulta** vuelve al expediente existente. Si ya emitiste tu diagnóstico, selecciona **Revisar caso**.
@@ -47,6 +49,10 @@ Selecciona **Abrir informe final**. El informe reúne los datos del paciente fic
 Abre **Mis consultas** desde la barra superior. Cada postal muestra el motivo de consulta, la dificultad y el estado del expediente. Pulsa cualquier parte de la postal para volver al tablero. El estado **Completada** indica que ya registraste un diagnóstico. Puedes volver a **Concluir** para abrir el informe o la bitácora.
 
 ![Mis consultas con un caso marcado como completado](capturas/06-mis-consultas.webp)
+
+En el teléfono el recorrido funciona igual: el tablero se apila en una sola columna de notas clavadas y, dentro de un caso, **↑ Volver a las acciones** vuelve a mostrar las etapas y sus botones. Usa **Mis consultas** de la barra superior para cambiar de expediente.
+
+![Tablero de hallazgos visto en el teléfono](capturas/07-movil.webp)
 
 Si un botón falla o una prueba no aparece, consulta la [guía de solución de problemas](../solucion-de-problemas.md).
 
