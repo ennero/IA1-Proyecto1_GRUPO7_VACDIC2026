@@ -192,6 +192,7 @@ API de administración (`{ok, data}`):
 | Método | Ruta                                          | Qué hace                                        |
 |--------|-----------------------------------------------|-------------------------------------------------|
 | GET    | `/api/admin/resumen`                          | Resumen (conteos) de la base de conocimiento.   |
+| GET    | `/api/admin/portadas?titulo=…&caso_id=…` | Sugiere una portada libre. Al editar, se excluye el caso actual del recuento de portadas ocupadas. |
 | GET    | `/api/admin/ids-conocidos`                    | Identificadores ya usados (evita duplicados).   |
 | GET    | `/api/admin/enfermedades`                     | Lista de enfermedades.                          |
 | POST   | `/api/admin/enfermedades`                     | Crea una enfermedad.                            |

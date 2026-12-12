@@ -3,12 +3,12 @@ const DEFS = [
   { nombre: "nombre", etiqueta: "Nombre comercial y presentación" },
   { nombre: "principio_activo", etiqueta: "Principio activo", ayuda: "paracetamol" },
   { nombre: "familia", etiqueta: "Familia", ayuda: "analgesico_antipiretico" },
-  { nombre: "indicaciones", etiqueta: "Indicaciones (ids de enfermedad)", csv: true, ayuda: "dengue, influenza" },
+  { nombre: "indicaciones", etiqueta: "Indicaciones (ID de enfermedad)", csv: true, ayuda: "dengue, influenza" },
   { nombre: "contraindicaciones", etiqueta: "Contraindicaciones", csv: true, ayuda: "embarazo, asma" },
   { nombre: "interacciones", etiqueta: "Interacciones (sustancias)", csv: true, ayuda: "warfarina" },
   { nombre: "edad_minima", etiqueta: "Edad mínima (años)", tipo: "number", min: 0, opcional: true },
   { nombre: "dosis_referencia", etiqueta: "Dosis de referencia", tipo: "area", opcional: true },
-  { nombre: "mg_por_kg", etiqueta: "Dosis mg por kg", tipo: "number", paso: "0.1", opcional: true },
+  { nombre: "mg_por_kg", etiqueta: "Dosis (mg por kg)", tipo: "number", paso: "0.1", opcional: true },
   { nombre: "maximo_mg", etiqueta: "Máximo diario (mg)", tipo: "number", paso: "1", opcional: true },
 ];
 let medicamentos = [];
@@ -45,7 +45,7 @@ function dibujar() {
     mg_por_kg: m.dosis_mg_kg ? m.dosis_mg_kg.mg_por_kg : "", maximo_mg: m.dosis_mg_kg ? m.dosis_mg_kg.maximo_mg : "",
   } : {};
   const defs = DEFS.map((d) => ({ ...d, soloLectura: m && d.nombre === "med_id" }));
-  const f = el("form", { clase: "admin-formulario" }, defs.map((d) => campo(d, valores[d.nombre])),
+  const f = el("form", { clase: "admin-formulario ficha-medicamento" }, defs.map((d) => campo(d, valores[d.nombre])),
     el("div", { clase: "admin-botones" },
       el("button", { clase: "boton-admin boton-primario", type: "submit" }, m ? "Guardar cambios" : "Crear medicamento"),
       m && el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: eliminar }, "Eliminar")));

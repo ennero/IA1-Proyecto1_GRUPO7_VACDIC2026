@@ -230,12 +230,12 @@ const render = {
   },
   "candidatas": d => lista(d, c => "<li>" + esc(c.texto) + "</li>"),
   "declaraciones": d => lista(d, x =>
-    "<li>" + esc(x.texto) + " " + badge("v-" + x.valor, VALOR[x.valor] || x.valor) + "</li>"),
+    "<li class='fila-dato'><span>" + esc(x.texto) + "</span>" + badge("v-" + x.valor, VALOR[x.valor] || x.valor) + "</li>"),
   "antecedentes": d => lista(d, a =>
-    "<li>" + esc(a.texto) + " <span class='tipo tipo-" + esc(a.tipo) + "'>" +
+    "<li class='fila-dato'><span>" + esc(a.texto) + "</span><span class='tipo tipo-" + esc(a.tipo) + "'>" +
     esc(TIPO_ANT[a.tipo] || a.tipo) + "</span></li>"),
   "examen": d => lista(d, e =>
-    "<li>" + esc(e.texto) + " " + badge("e-" + e.estado, ESTADO[e.estado] || e.estado) + "</li>"),
+    "<li class='fila-dato'><span>" + esc(e.texto) + "</span>" + badge("e-" + e.estado, ESTADO[e.estado] || e.estado) + "</li>"),
   "pruebas": d => d.length
     ? "<ul class='lista-hallazgo'>" + d.map(p =>
         "<li><span>" + esc(p.texto) + "</span>" +
@@ -243,7 +243,7 @@ const render = {
         "<div class='resultado' id='res-" + esc(p.id) + "'></div></li>").join("") + "</ul>"
     : "<p class='vacio'>No hay pruebas disponibles.</p>",
   "linea-temporal": d => lista(d, t =>
-    "<li><span class='dia'>Día " + (t.dia ?? "?") + "</span> " + esc(t.texto) + "</li>"),
+    "<li class='fila-dia'><span class='dia'>Día " + (t.dia ?? "?") + "</span><span>" + esc(t.texto) + "</span></li>"),
 
   "probabilidades": d => lista(d, p =>
     "<li class='prob n-" + esc(p.nivel) + (p.es_mas_probable ? " top" : "") + "'>" +

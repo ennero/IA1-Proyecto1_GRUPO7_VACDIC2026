@@ -45,7 +45,7 @@ h1, h2, h3, h4 {
 }
 /* La consulta aprovecha el ancho, con un margen cómodo a los lados */
 .contenedor-ancho {
-  max-width: none;
+  max-width: 1680px;
   padding-inline: 2.6rem;
 }
 /* El inicio se mantiene centrado y ordenado en un ancho medio */
@@ -68,7 +68,7 @@ h1, h2, h3, h4 {
   gap: 1rem;
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: .7rem 1rem;
   box-shadow: var(--sombra), var(--relieve);
   transition: transform .15s ease;
@@ -80,7 +80,7 @@ h1, h2, h3, h4 {
   font-size: .75rem;
   font-weight: 700;
   padding: .15rem .6rem;
-  border-radius: 999px;
+  border-radius: 2px;
 }
 .etiqueta-estado.iniciada   { background: #fbf0dc; color: var(--medio); }
 .etiqueta-estado.completada { background: #e7f4ec; color: var(--facil); }
@@ -93,7 +93,7 @@ h1, h2, h3, h4 {
   margin-top: .6rem;
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 1.3rem 1.4rem;
   box-shadow: var(--sombra), var(--relieve);
 }
@@ -105,7 +105,7 @@ a { color: var(--primario); }
   padding: .75rem 1rem;
   background: var(--error-fondo);
   border: 1px solid var(--error-borde);
-  border-radius: 10px;
+  border-radius: 4px;
   color: #8a2b2b;
 }
 footer {
@@ -165,8 +165,9 @@ body {
 .marca em, .marca-logo { color: #f1bf69; }
 .marca-logo { width: 52px; height: 52px; display: block; }
 .barra-nav { gap: 2rem; }
-.enlace-nav { gap: .5rem; min-height: 76px; border-block: 3px solid transparent; font-weight: 600; }
-.enlace-nav svg { width: 18px; }
+.enlace-nav { flex-direction: column; justify-content: center; gap: .26rem; min-width: 72px;
+  min-height: 86px; border-block: 3px solid transparent; font: 600 .85rem/1.2 var(--fuente-cuerpo); }
+.barra-nav .icono { width: 28px; height: 28px; stroke-width: 1.55; }
 .enlace-nav:hover, .enlace-nav[aria-current] { color: #f5c779; border-bottom-color: currentColor; }
 .lista-consultas { max-width: 850px; }
 .lista-consultas a { flex: 1; font-size: 1.1rem; }
@@ -175,9 +176,10 @@ body {
 @media (max-width: 740px) {
   .contenedor { padding-inline: 5%; }
   .barra-superior { flex-direction: column; padding-top: .7rem; }
-  .barra-nav { gap: 1.1rem; font-size: .93rem; }
-  .enlace-nav { min-height: 46px; }
-  .enlace-nav svg { display: none; }
+  .enlace-nav { min-height: 68px; font-size: .78rem; min-width: 0; }
+  .barra-nav .icono { width: 23px; height: 23px; }
+  .barra-nav { gap: 1.1rem; width: min(100%, 340px); justify-content: space-evenly; }
+
   .lista-consultas li { gap: .5rem; padding: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -196,3 +198,29 @@ body {
 .sello { width: 48px; }
 html { scrollbar-gutter: stable; }
 body:has(dialog[open]) { overflow: hidden; }
+
+/* El escritorio queda en los márgenes. Atenuar el centro mantiene el contraste. */
+@media screen {
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url("../img/escritorio.webp") center / 100% 100% no-repeat;
+    opacity: .25;
+  }
+  body:has(.archivo)::before {
+    opacity: .88;
+    mask-image: linear-gradient(to right, black, #0004 max(5%, (100vw - 1116px)/2),
+      #0004 min(95%, (100vw + 1116px)/2), black);
+  }
+  body:has(.contenedor-ancho)::before, body:has(.admin-ancho)::before {
+    mask-image: linear-gradient(to right, #0009, #0005 23%, #0005 77%, #0009);
+  }
+  body:has(.admin-ancho) .barra-superior { padding-inline: max(2rem, (100% - 1566px)/2); }
+}
+@media screen and (max-width: 1360px) {
+  body:has(.archivo)::before { opacity: .48; }
+}
+@media screen and (max-width: 740px) {
+  body::before { background-size: auto 100%; background-position: 10% 50%; }
+  body:has(.archivo)::before { opacity: .36; }
+  body:has(.admin-ancho) .barra-superior { padding-inline: 4%; }
+}

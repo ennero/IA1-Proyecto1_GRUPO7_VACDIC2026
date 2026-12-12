@@ -278,3 +278,9 @@ function entradaDeChips(cfg) {
   pintar();
   return nodo;
 }
+
+const menuAdmin = document.querySelector(".abrir-menu");
+menuAdmin?.addEventListener("click", () => {
+  const abierto = menuAdmin.getAttribute("aria-expanded") === "true";
+  menuAdmin.setAttribute("aria-expanded", String(!abierto));
+});

@@ -20,7 +20,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from .portadas import ORIGINALES, PORTADAS, archivo
+from .portadas import ORIGINALES, PORTADAS, archivo, sugerir
 
 # Predicados cuyos hechos edita el módulo administrativo, con su aridad.
 PREDICADOS_EDITABLES = (
@@ -353,7 +353,17 @@ class Admin:
 
     def _aplicar(self, datos):
         """Reemplaza en Prolog los hechos editables por los de una instantánea."""
-        self._portadas = dict(datos.get("_portadas", {}))
+        # Las instantáneas anteriores podían repetir la ilustración predeterminada.
+        self._portadas = {}
+        pendientes = []
+        for caso_id, titulo, *_ in datos.get("caso", []):
+            clave = datos.get("_portadas", {}).get(caso_id)
+            if clave in PORTADAS and clave not in self._portadas.values():
+                self._portadas[caso_id] = clave
+            elif caso_id not in ORIGINALES:
+                pendientes.append((caso_id, titulo))
+        for caso_id, titulo in pendientes:
+            self._portadas[caso_id] = sugerir(titulo, set(self._portadas.values()))
         for predicado, aridad in PREDICADOS_EDITABLES:
             filas = datos.get(predicado)
             if filas is None:
@@ -766,12 +776,24 @@ class Admin:
     def archivo_portada(self, caso_id):
         return archivo(self.portada(caso_id))
 
+    def sugerir_portada(self, titulo, caso_id=None):
+        with self._lock:
+            usadas = {v for k, v in self._portadas.items() if k != caso_id}
+            return {"id": sugerir(titulo, usadas), "usadas": sorted(usadas)}
+
     def _guardar_portada(self, caso_id, datos):
-        if "portada" in datos:
-            opciones = list(PORTADAS)
-            if caso_id in ORIGINALES:
-                opciones.append(caso_id)
-            self._portadas[caso_id] = _opcion(datos["portada"], "portada", opciones)
+        if "portada" not in datos and (caso_id in self._portadas or caso_id in ORIGINALES):
+            return
+        propuesta = self.sugerir_portada(datos["titulo"], caso_id)
+        clave = datos.get("portada", "auto")
+        if clave == "auto":
+            clave = propuesta["id"]
+        opciones = list(PORTADAS)
+        if caso_id in ORIGINALES:
+            opciones.append(caso_id)
+        if clave in propuesta["usadas"]:
+            raise ErrorAdmin("Otro caso ya utiliza esa portada. Elige otra ilustración.", 409)
+        self._portadas[caso_id] = _opcion(clave, "portada", opciones)
 
     def _datos_caso(self, datos, caso_id):
         titulo = _texto(datos.get("titulo"), "titulo", maximo=120)

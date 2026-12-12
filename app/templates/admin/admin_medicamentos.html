@@ -1,12 +1,9 @@
-{% extends "base.html" %}
+{% extends "admin/_layout.html" %}
 {% block titulo %}Medicamentos · Administración{% endblock %}
-{% block clase_main %}admin-ancho{% endblock %}
-{% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-  {% include "admin/_admin_barra.html" %}
+{% block trabajo %}
   <header class="cabecera-consulta">
     <h2>Catálogo de medicamentos</h2>
-    <p class="motivo-consulta">Principio activo, indicaciones, contraindicaciones, interacciones y dosis de referencia. Prolog usa estos datos para recomendar o descartar medicamentos.</p>
+    <p class="motivo-consulta">Selecciona un medicamento para revisar sus indicaciones, restricciones y dosis de referencia.</p>
   </header>
   <div id="aviso" class="aviso-admin" hidden></div>
 

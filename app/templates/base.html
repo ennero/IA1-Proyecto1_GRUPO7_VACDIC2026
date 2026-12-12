@@ -9,6 +9,7 @@
   {% for hoja in ['base', 'archivo', 'consulta', 'informe'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ hoja ~ '.css') }}">
   {% endfor %}
+  {% block estilos %}{% endblock %}
 </head>
 <body>
   <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -20,7 +21,7 @@
     <nav class="barra-nav" aria-label="Principal">
       {% for ruta, nombre, dibujo in [('/', 'Casos', 'casos'), ('/mis-consultas', 'Mis consultas', 'bitacora'), ('/admin', 'Administración', 'diagnostico')] %}
         {% if ruta != '/admin' or administracion_disponible %}
-        <a class="enlace-nav" href="{{ ruta }}"{% if request.path == ruta %} aria-current="page"{% endif %}>
+        <a class="enlace-nav" href="{{ ruta }}"{% if request.path == ruta or (ruta == '/admin' and request.path.startswith('/admin/')) or (ruta == '/mis-consultas' and request.path.startswith('/consulta/')) %} aria-current="page"{% endif %}>
           {{ icono(dibujo) }}{{ nombre }}
         </a>
         {% endif %}

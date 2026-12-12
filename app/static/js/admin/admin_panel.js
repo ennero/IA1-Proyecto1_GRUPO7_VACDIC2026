@@ -2,6 +2,7 @@
    con textContent (el helper el() de admin.js), nunca como HTML. */
 
 const NOMBRES_ACCION = {
+  abrir_diagnostico: "Abrir diagnóstico", bitacora: "Ver bitácora",
   paciente: "Ver paciente", candidatas: "Ver candidatas", interrogar: "Interrogar",
   antecedentes: "Ver antecedentes", examen: "Examinar", pruebas: "Ver pruebas",
   solicitar_prueba: "Solicitar prueba", linea_temporal: "Línea temporal",
@@ -15,8 +16,8 @@ const ETIQUETA_MINIMO = {
 };
 const ESTADO_CONSULTA = {
   completada: ["Completadas", "var(--facil)"],
-  iniciadas: ["Iniciadas", "var(--primario)"],
-  sin_iniciar: ["Sin iniciar", "#aab4c8"],
+  iniciadas: ["Iniciadas", "#b66a2c"],
+  sin_iniciar: ["Sin iniciar", "#ada58f"],
 };
 
 const FORMATO_FECHA = { dateStyle: "short", timeStyle: "short" };
@@ -60,7 +61,7 @@ function dona(partes, total, centro) {
   svg.setAttribute("aria-label", partes.map((p) => `${p.etiqueta}: ${p.valor}`).join(", "));
   svg.setAttribute("class", "dona");
   const pista = document.createElementNS(NS, "circle");
-  for (const [k, v] of Object.entries({ cx: 70, cy: 70, r: radio, fill: "none", stroke: "#e6eaf3", "stroke-width": 16 })) pista.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ cx: 70, cy: 70, r: radio, fill: "none", stroke: "#e4ddce", "stroke-width": 16 })) pista.setAttribute(k, v);
   svg.append(pista);
   let acumulado = 0;
   for (const parte of partes) {
@@ -100,10 +101,10 @@ function dibujarKpis(d) {
     kpi(numero(t.casos), "Casos clínicos", `${t.evidencias} evidencias en total`),
     kpi(numero(t.medicamentos), "Medicamentos", `${d.familias.length} familias`),
     kpi(numero(t.enfermedades), "Enfermedades", `${t.alarmas} síntomas de alarma`),
-    kpi(numero(t.reglas), "Reglas de inferencia", "Motor en Prolog"),
+    kpi(numero(t.reglas), "Reglas", "Motor en Prolog"),
     kpi(numero(t.consultas), "Consultas", `${d.consultas.completadas} completadas`),
-    kpi(numero(t.acciones), "Acciones registradas", "En la bitácora"),
-    kpi(`${cumplimiento} %`, "Cumplimiento de mínimos", "Promedio de los casos", colorPorcentaje(cumplimiento)));
+    kpi(numero(t.acciones), "Acciones", "En la bitácora"),
+    kpi(`${cumplimiento} %`, "Cumplimiento", "Media por caso", colorPorcentaje(cumplimiento)));
 }
 
 function dibujarCasos(casos) {
@@ -113,7 +114,7 @@ function dibujarCasos(casos) {
       el("header", {},
         el("a", { href: "/admin/casos", clase: "caso-titulo" }, c.titulo),
         el("span", { clase: "etiqueta-estado " + (c.faltantes.length ? "iniciada" : "completada") },
-          c.faltantes.length ? "Incompleto" : "Cumple los mínimos"),
+          c.faltantes.length ? "Incompleto" : "Completo"),
         el("span", { clase: "caso-pct", style: `color:${colorPorcentaje(c.cumplimiento)}` }, `${c.cumplimiento} %`)),
       el("div", { clase: "caso-minimos" },
         Object.keys(ETIQUETA_MINIMO).map((k) => {

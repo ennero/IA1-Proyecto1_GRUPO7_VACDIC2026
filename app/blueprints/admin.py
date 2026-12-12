@@ -266,7 +266,7 @@ def pagina_admin():
 def pagina_casos():
     opciones = _opciones()
     opciones["portadas"] = [
-        {"id": clave, "titulo": titulo, "claves": claves, "src": url_for("static", filename=archivo(clave))}
+        {"id": clave, "titulo": titulo, "generica": not claves, "src": url_for("static", filename=archivo(clave))}
         for clave, (titulo, claves) in PORTADAS.items()
     ]
     opciones["originales"] = {
@@ -349,6 +349,12 @@ def api_eliminar_enfermedad(enfermedad_id):
 @bp.get("/api/admin/ids-conocidos")
 def api_ids_conocidos():
     return ok(_admin().ids_conocidos())
+
+
+@bp.get("/api/admin/portadas")
+def api_sugerir_portada():
+    titulo = request.args.get("titulo", "")[:120]
+    return ok(_admin().sugerir_portada(titulo, request.args.get("caso_id")))
 
 
 @bp.get("/api/admin/casos")

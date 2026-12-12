@@ -1,14 +1,11 @@
-{% extends "base.html" %}
+{% extends "admin/_layout.html" %}
 {% block titulo %}Base de conocimiento · Logic Detective{% endblock %}
-{% block clase_main %}admin-ancho{% endblock %}
-{% block contenido %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-  {% include "admin/_admin_barra.html" %}
+{% block trabajo %}
 
   <header class="panel-cabecera">
     <div>
       <h2>Base de conocimiento</h2>
-      <p class="motivo-consulta">Lo que Prolog tiene cargado ahora mismo, exportado con <code>listar_base/2</code> y completado con los hechos de cada elemento. Refleja las altas, ediciones y bajas del administrador.</p>
+      <p class="motivo-consulta">Explora los datos y las reglas que utiliza Prolog en las consultas.</p>
     </div>
     <div class="panel-acciones">
       <span class="actualizado" id="actualizado" aria-live="polite"></span>

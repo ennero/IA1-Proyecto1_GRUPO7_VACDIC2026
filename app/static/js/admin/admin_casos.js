@@ -49,6 +49,7 @@ const base = () => `/api/admin/casos/${casoActual.caso_id}`;
 
 async function cargarLista() {
   const casos = await api("/api/admin/casos");
+  document.getElementById("form-nuevo").dispatchEvent(new Event("actualizar-portadas"));
   document.getElementById("lista-casos").replaceChildren(...casos.map((c) =>
     el("li", {}, el("button", {
       clase: "boton-admin" + (casoActual && casoActual.caso_id === c.caso_id ? " activo" : ""),
