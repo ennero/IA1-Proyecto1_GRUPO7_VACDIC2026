@@ -6,6 +6,7 @@ on:
 
 permissions:
   issues: write
+  pull-requests: read
 
 jobs:
   asignar:
@@ -21,8 +22,8 @@ jobs:
           PR_AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
           # Usa solo metadatos del evento. El flujo no carga código del PR.
-          endpoint="repos/$GITHUB_REPOSITORY/issues/$PR_NUMERO"
-          asignados=$(gh api "$endpoint" --jq '.assignees | length')
+          asignados=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMERO" --jq '.assignees | length')
           if [[ "$asignados" == 0 ]]; then
-            gh api --method POST "$endpoint/assignees" --raw-field "assignees[]=$PR_AUTOR" --silent
+            jq -n --arg autor "$PR_AUTOR" '{assignees: [$autor]}' |
+              gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMERO/assignees" --input - --silent
           fi
