@@ -12,7 +12,11 @@ En el inicio, revisa el motivo y la dificultad de cada caso. Selecciona **Abrir 
 
 En **Investigar**, empieza por **Datos del paciente**. Luego puedes revisar las **Candidatas**, interrogar al paciente o a un familiar, consultar **Antecedentes**, abrir el **Examen** y comparar la **Línea temporal**.
 
-En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. La marca ✓ indica qué acciones has consultado. El contador muestra cuántas cartas hay en el tablero. El tablero reúne los hallazgos de la vista actual. La bitácora conserva el registro de tus acciones cuando vuelves a abrir el caso.
+En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. La marca ✓ indica qué acciones has consultado. El contador muestra cuántas cartas hay en el tablero.
+
+Selecciona **Ver detalle** para consultar una carta sin moverla. Al volver al caso, el tablero recupera el orden en que descubriste las pistas, las pruebas solicitadas y tu diagnóstico. Si el administrador actualiza los datos, las cartas reflejan la información actual. El tablero es compartido por caso en esta instalación.
+
+![Tablero recuperado al volver al expediente](capturas/09-tablero.webp)
 
 ![Ventana de pruebas con un resultado solicitado y el tablero detrás](capturas/02-investigar.webp)
 
@@ -47,3 +51,9 @@ Si un botón falla o una prueba no aparece, consulta la [guía de solución de p
 Si el módulo está habilitado, abre **Administración** e inicia sesión. En **Panel** puedes revisar los totales y en **Base de conocimiento** buscar registros. Las pestañas de edición permiten modificar los datos de la simulación. Cierra la sesión cuando termines.
 
 ![Panel de administración](capturas/08-admin.webp)
+
+### Elegir una portada
+
+En **Casos clínicos**, escribe el título del caso nuevo. Por ejemplo, «Dolor de oído» sugiere un retrato relacionado. Con **Elegir portada** puedes seleccionar una de las 20 ilustraciones. Si cambias el título, tu elección manual se conserva. Para volver a la sugerencia automática pulsa **Sugerir por título**. Confirma con **Crear caso** o **Guardar datos del caso**.
+
+![Galería de portadas](capturas/10-portadas.webp)

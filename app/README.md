@@ -10,6 +10,8 @@ Aplicación que sirve la interfaz y la API de Logic Detective. Python no decide 
 | `config.py` | Configuración por variables de entorno. |
 | `prolog_service.py` | Servicio único de conexión a Prolog. Serializa las llamadas porque PySwip no es seguro con varios hilos. |
 | `casos.py`, `investigacion.py`, `analisis.py` | Lectura de los casos, investigación progresiva y análisis (probabilidades, criterios, exclusiones, contradicciones, pista, tratamiento y explicación). |
+| `tablero.py` | Reconstruye las cartas desde la bitácora por consulta sin registrar visitas adicionales. |
+| `portadas.py` | Catálogo visual local. La portada elegida se guarda en la instantánea administrativa. |
 | `consultas.py`, `persistencia.py` | Consultas, bitácora y persistencia en PostgreSQL. |
 | `admin.py` | Lógica del módulo administrativo: edición de hechos, validaciones y recarga en Prolog. |
 | `responses.py` | Respuestas JSON comunes. |

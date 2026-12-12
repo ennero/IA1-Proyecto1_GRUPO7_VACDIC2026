@@ -20,6 +20,8 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+from .portadas import ORIGINALES, PORTADAS, archivo
+
 # Predicados cuyos hechos edita el módulo administrativo, con su aridad.
 PREDICADOS_EDITABLES = (
     ("caso", 4), ("paciente", 6), ("alergia", 2), ("enfermedad_cronica", 2),
@@ -300,6 +302,7 @@ class Admin:
     def __init__(self, prolog, almacen, consultas):
         self._prolog = prolog
         self._almacen = almacen
+        self._portadas = {}
         self._consultas = consultas
         self._lock = threading.RLock()
 
@@ -350,6 +353,7 @@ class Admin:
 
     def _aplicar(self, datos):
         """Reemplaza en Prolog los hechos editables por los de una instantánea."""
+        self._portadas = dict(datos.get("_portadas", {}))
         for predicado, aridad in PREDICADOS_EDITABLES:
             filas = datos.get(predicado)
             if filas is None:
@@ -360,10 +364,12 @@ class Admin:
                 self._ejecutar(f"maplist(assertz, [{hechos}])")
 
     def _instantanea(self):
-        return {
+        datos = {
             predicado: self._filas(predicado, aridad)
             for predicado, aridad in PREDICADOS_EDITABLES
         }
+        datos["_portadas"] = self._portadas.copy()
+        return datos
 
     @contextmanager
     def _transaccion(self):
@@ -744,6 +750,7 @@ class Admin:
             "motivo": motivo,
             "dificultad": dificultad,
             "dias_evolucion": dias[0][1] if dias else None,
+            "portada": self.portada(caso_id),
             "paciente": self.obtener_paciente(caso_id, validar=False),
             "candidatas": self.listar_candidatas(caso_id, validar=False),
             "evidencias": self.listar_evidencias(caso_id, validar=False),
@@ -751,6 +758,20 @@ class Admin:
             "declaraciones": self.listar_declaraciones(caso_id, validar=False),
             "faltantes": self._faltantes(caso_id),
         }
+
+    def portada(self, caso_id):
+        with self._lock:
+            return self._portadas.get(caso_id, caso_id if caso_id in ORIGINALES else "20")
+
+    def archivo_portada(self, caso_id):
+        return archivo(self.portada(caso_id))
+
+    def _guardar_portada(self, caso_id, datos):
+        if "portada" in datos:
+            opciones = list(PORTADAS)
+            if caso_id in ORIGINALES:
+                opciones.append(caso_id)
+            self._portadas[caso_id] = _opcion(datos["portada"], "portada", opciones)
 
     def _datos_caso(self, datos, caso_id):
         titulo = _texto(datos.get("titulo"), "titulo", maximo=120)
@@ -775,6 +796,7 @@ class Admin:
                 raise ErrorAdmin(f"El caso '{caso_id}' ya existe.", 409)
             if len(self._filas("caso", 4)) >= MAX_CASOS:
                 raise ErrorAdmin(f"Se alcanzó el máximo de {MAX_CASOS} casos.", 409)
+            self._guardar_portada(caso_id, datos)
             self._escribir_caso(caso_id, titulo, motivo, dificultad, dias)
         return self.obtener_caso(caso_id)
 
@@ -782,6 +804,7 @@ class Admin:
         self._exigir_caso(caso_id)
         titulo, motivo, dificultad, dias = self._datos_caso(datos, caso_id)
         with self._transaccion():
+            self._guardar_portada(caso_id, datos)
             self._escribir_caso(caso_id, titulo, motivo, dificultad, dias)
         return self.obtener_caso(caso_id)
 
@@ -792,6 +815,7 @@ class Admin:
                 "El caso tiene una consulta registrada y no se puede eliminar.", 409
             )
         with self._transaccion():
+            self._portadas.pop(caso_id, None)
             for predicado, aridad in PREDICADOS_EDITABLES:
                 if predicado in _PREDICADOS_DE_CASO:
                     self._borrar(predicado, aridad, caso_id)

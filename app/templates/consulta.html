@@ -1,3 +1,4 @@
+{% from "_iconos.html" import icono %}
 {% extends "base.html" %}
 {% block titulo %}Consulta · Logic Detective{% endblock %}
 {% block clase_main %}contenedor-ancho{% endblock %}
@@ -18,7 +19,7 @@
 
   <dialog class="modal-marco" id="modal-resultado" aria-labelledby="titulo-resultado">
     <button type="button" class="modal-cerrar" id="modal-cerrar"
-            aria-label="Cerrar y volver al tablero" autofocus>&times;</button>
+            aria-label="Cerrar y volver al tablero" autofocus>{{ icono('cerrar') }}</button>
     <div class="modal-cuerpo" id="modal-cuerpo"></div>
   </dialog>
 
@@ -31,30 +32,30 @@
       </div>
       <p id="estado-accion" class="estado-accion" role="status"></p>
       <div class="grupo grupo-investigar" id="etapa-investigar">
-        <button type="button" data-accion="paciente">Datos del paciente</button>
-        <button type="button" data-accion="candidatas">Candidatas</button>
-        <button type="button" data-accion="interrogar-paciente">Interrogar al paciente</button>
-        <button type="button" data-accion="interrogar-familiar">Interrogar a un familiar</button>
-        <button type="button" data-accion="antecedentes">Antecedentes</button>
-        <button type="button" data-accion="examen">Examen (síntomas y signos)</button>
-        <button type="button" data-accion="pruebas">Pruebas</button>
-        <button type="button" data-accion="linea-temporal">Línea temporal</button>
+        <button type="button" data-accion="paciente">{{ icono("paciente") }}Datos del paciente</button>
+        <button type="button" data-accion="candidatas">{{ icono("candidatas") }}Candidatas</button>
+        <button type="button" data-accion="interrogar-paciente">{{ icono("interrogar-paciente") }}Interrogar al paciente</button>
+        <button type="button" data-accion="interrogar-familiar">{{ icono("interrogar-familiar") }}Interrogar a un familiar</button>
+        <button type="button" data-accion="antecedentes">{{ icono("antecedentes") }}Antecedentes</button>
+        <button type="button" data-accion="examen">{{ icono("examen") }}Examen (síntomas y signos)</button>
+        <button type="button" data-accion="pruebas">{{ icono("pruebas") }}Pruebas</button>
+        <button type="button" data-accion="linea-temporal">{{ icono("linea-temporal") }}Línea temporal</button>
       </div>
 
       <div class="grupo grupo-analizar" id="etapa-analizar" hidden>
-        <button type="button" data-accion="probabilidades">Probabilidades</button>
-        <button type="button" data-accion="criterios">Criterios mínimos</button>
-        <button type="button" data-accion="exclusiones">Exclusiones</button>
-        <button type="button" data-accion="contradicciones">Contradicciones</button>
-        <button type="button" data-accion="pista">Pista del sistema</button>
-        <button type="button" data-accion="tratamiento">Tratamiento</button>
-        <button type="button" data-accion="explicacion">Explicación lógica</button>
+        <button type="button" data-accion="probabilidades">{{ icono("probabilidades") }}Probabilidades</button>
+        <button type="button" data-accion="criterios">{{ icono("criterios") }}Criterios mínimos</button>
+        <button type="button" data-accion="exclusiones">{{ icono("exclusiones") }}Exclusiones</button>
+        <button type="button" data-accion="contradicciones">{{ icono("contradicciones") }}Contradicciones</button>
+        <button type="button" data-accion="pista">{{ icono("pista") }}Pista del sistema</button>
+        <button type="button" data-accion="tratamiento">{{ icono("tratamiento") }}Tratamiento</button>
+        <button type="button" data-accion="explicacion">{{ icono("explicacion") }}Explicación lógica</button>
       </div>
 
       <div class="grupo grupo-concluir" id="etapa-concluir" hidden>
-        <button type="button" data-accion="diagnostico">Emitir diagnóstico</button>
-        <a class="boton-enlace" id="enlace-informe" href="{{ url_for('consulta.pagina_informe', consulta_id=consulta.consulta_id) }}"{% if consulta.estado != 'completada' %} hidden{% endif %}>Abrir informe final</a>
-        <button type="button" data-accion="bitacora">Bitácora</button>
+        <button type="button" data-accion="diagnostico">{{ icono("diagnostico") }}Emitir diagnóstico</button>
+        <a class="boton-enlace" id="enlace-informe" href="{{ url_for('consulta.pagina_informe', consulta_id=consulta.consulta_id) }}"{% if consulta.estado != 'completada' %} hidden{% endif %}>{{ icono('informe') }}Abrir informe final</a>
+        <button type="button" data-accion="bitacora">{{ icono("bitacora") }}Bitácora</button>
       </div>
     </aside>
 
@@ -66,12 +67,13 @@
           {% if consulta.estado == 'completada' %}
           El diagnóstico ya está registrado. En Concluir puedes abrir el informe o la bitácora.
           {% else %}
-          Empieza por los datos del paciente. Los hallazgos aparecerán aquí al cerrar cada resultado.
+          Empieza por los datos del paciente. Cada pista que abras quedará guardada en este tablero.
           {% endif %}
         </p>
       </div>
     </section>
   </div>
 
+  <script id="tablero-inicial" type="application/json">{{ tablero | tojson }}</script>
   <script src="{{ url_for('static', filename='js/consulta.js') }}" defer></script>
 {% endblock %}

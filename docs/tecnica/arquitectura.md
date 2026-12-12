@@ -155,6 +155,7 @@ API JSON (todas devuelven `{ok, data}`):
 | POST   | `/api/consultas/<id>/interrogar`            | Registra una pregunta del interrogatorio.              |
 | GET    | `/api/consultas/<id>/antecedentes`          | Antecedentes del paciente.                             |
 | GET    | `/api/consultas/<id>/examen`                | Resultados del examen físico.                          |
+| GET    | `/api/consultas/<id>/cartas/<accion>` | Abre y registra la carta de `diagnostico` o `bitacora`. |
 | GET    | `/api/consultas/<id>/pruebas`               | Pruebas disponibles / solicitadas.                     |
 | POST   | `/api/consultas/<id>/pruebas`               | Solicita una prueba.                                   |
 | GET    | `/api/consultas/<id>/linea-temporal`        | Línea temporal de síntomas.                            |

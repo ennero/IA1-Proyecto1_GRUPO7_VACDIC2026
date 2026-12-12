@@ -80,10 +80,11 @@ function formularioNuevo() {
   const f = el("form", { clase: "admin-formulario", style: "grid-template-columns:1fr" },
     el("h3", {}, "Nuevo caso"), defs.map((d) => campo(d, d.nombre === "dificultad" ? "basico" : "")),
     el("div", { clase: "admin-botones" }, el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Crear caso")));
+  selectorPortada(f, null);
   f.addEventListener("submit", (ev) => {
     ev.preventDefault();
     intentar(async () => {
-      const creado = await api("/api/admin/casos", "POST", leerFormulario(f, defs));
+      const creado = await api("/api/admin/casos", "POST", { ...leerFormulario(f, defs), portada: f.elements.portada.value });
       f.reset();
       await abrir(creado.caso_id);
       aviso("Caso creado. Completa paciente, candidatas, evidencias, antecedentes y declaraciones.");
@@ -98,10 +99,11 @@ function bloqueDatos() {
     el("div", { clase: "admin-botones" },
       el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Guardar datos del caso"),
       el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: eliminarCaso }, "Eliminar caso")));
+  selectorPortada(f, casoActual);
   f.addEventListener("submit", (ev) => {
     ev.preventDefault();
     intentar(async () => {
-      await api(base(), "PUT", leerFormulario(f, DEF_CASO));
+      await api(base(), "PUT", { ...leerFormulario(f, DEF_CASO), portada: f.elements.portada.value });
       await refrescar("Datos del caso guardados.");
     });
   });

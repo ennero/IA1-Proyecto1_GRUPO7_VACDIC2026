@@ -1,7 +1,8 @@
+{% from "_iconos.html" import icono %}
 <nav class="admin-pestanas" aria-label="Secciones de administración">
   <ul>
     {% for clave, ruta, texto in [("panel", "/admin", "Panel"), ("casos", "/admin/casos", "Casos clínicos"), ("sintomas", "/admin/sintomas", "Síntomas"), ("pruebas", "/admin/pruebas", "Pruebas"), ("antecedentes", "/admin/antecedentes", "Antecedentes"), ("declaraciones", "/admin/declaraciones", "Declaraciones"), ("enfermedades", "/admin/enfermedades", "Enfermedades"), ("medicamentos", "/admin/medicamentos", "Medicamentos"), ("base", "/admin/base-conocimiento", "Base de conocimiento")] %}
-    <li><a href="{{ ruta }}"{% if seccion_activa == clave %} class="activa" aria-current="page"{% endif %}>{{ texto }}</a></li>
+    <li><a href="{{ ruta }}"{% if seccion_activa == clave %} class="activa" aria-current="page"{% endif %}>{{ icono({'panel':'probabilidades','casos':'casos','sintomas':'examen','pruebas':'pruebas','antecedentes':'antecedentes','declaraciones':'interrogar-paciente','enfermedades':'candidatas','medicamentos':'tratamiento','base':'bitacora'}[clave]) }}{{ texto }}</a></li>
     {% endfor %}
   </ul>
   <form method="post" action="/admin/logout"><button class="boton-admin" type="submit">Cerrar sesión</button></form>

@@ -11,6 +11,7 @@ exclusiones, contradicciones, pista, tratamiento, explicación), emitir el diagn
 #  aquí solo se leen los resultados razonados y se renderiza la interfaz.
 
 from flask import Blueprint, abort, current_app, render_template, request
+from ..tablero import reconstruir
 
 from .. import analisis, investigacion
 from ..casos import ids_de_casos, listar_casos
@@ -98,6 +99,7 @@ def modulo_consulta(consulta_id):
                 break
     return render_template(
         "consulta.html",
+        tablero=reconstruir(prolog, consulta, _consultas().bitacora(consulta_id)) if prolog.ready else {},
         consulta=consulta,
         titulo=titulo,
         motivo=motivo,
@@ -371,3 +373,19 @@ def api_bitacora(consulta_id):
     if _consultas().obtener(consulta_id) is None:
         return error("La consulta no existe.", 404)
     return ok(_consultas().bitacora(consulta_id))
+
+
+@bp.get("/api/consultas/<int:consulta_id>/cartas/<accion>")
+def api_carta_final(consulta_id, accion):
+    """Distingue abrir la selección de diagnóstico de emitir el veredicto."""
+    caso_id, fallo = _consulta_lista(consulta_id)
+    if fallo:
+        return fallo
+    if accion == "diagnostico":
+        candidatas = investigacion.candidatas(_prolog(), caso_id)
+        _registrar(consulta_id, "abrir_diagnostico")
+        return ok(candidatas)
+    if accion == "bitacora":
+        _registrar(consulta_id, "bitacora")
+        return ok(_consultas().bitacora(consulta_id))
+    return error("Carta desconocida.", 404)

@@ -105,10 +105,6 @@
 }
 .receta-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 .receta-marca { display: flex; gap: .8rem; align-items: center; }
-.receta-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--rx); color: #fff; }
-.receta-logo svg { width: 24px; height: 24px; fill: currentColor; }
-.receta-logo.pequeno { width: 34px; height: 34px; border-radius: 9px; }
-.receta-logo.pequeno svg { width: 19px; height: 19px; }
 .receta-clinica { margin: 0; font-family: var(--fuente-titulo); font-size: 1.5rem; font-weight: 700; color: var(--rx); line-height: 1.1; }
 .receta-sub { margin: .1rem 0 0; font-size: .82rem; color: #64727d; }
 .receta-meta { text-align: right; font-size: .84rem; color: #3f4b54; }

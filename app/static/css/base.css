@@ -163,7 +163,7 @@ body {
 .barra-superior a { color: inherit; text-decoration: none; }
 .marca { gap: .55rem; font: bold 26px Georgia, serif; letter-spacing: -1px; }
 .marca em, .marca-logo { color: #f1bf69; }
-.marca-logo { width: 38px; display: block; }
+.marca-logo { width: 52px; height: 52px; display: block; }
 .barra-nav { gap: 2rem; }
 .enlace-nav { gap: .5rem; min-height: 76px; border-block: 3px solid transparent; font-weight: 600; }
 .enlace-nav svg { width: 18px; }
@@ -183,3 +183,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+.icono {
+  width: 1.25rem; height: 1.25rem; flex: none; vertical-align: middle;
+  stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.marca small { display: block; font: 700 10px Oswald, sans-serif; text-transform: uppercase; letter-spacing: .22em; color: #f2d49d; }
+.marca-logo { transition: transform .28s; }
+.marca:hover .marca-logo { transform: rotate(-7deg) scale(1.06); }
+.enlace-nav .icono, .iniciar .icono { transition: transform .22s; }
+.enlace-nav:hover .icono { transform: translateY(-2px); }
+.iniciar:hover .icono { transform: rotate(15deg); }
+.sello { width: 48px; }
+html { scrollbar-gutter: stable; }
+body:has(dialog[open]) { overflow: hidden; }

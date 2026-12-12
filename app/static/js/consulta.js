@@ -6,7 +6,7 @@ const estadoConsulta = document.getElementById("estado-consulta");
 // Ventana (modal) donde se despliega el resultado al pulsar una acción.
 const modalMarco = document.getElementById("modal-resultado");
 const modalCuerpo = document.getElementById("modal-cuerpo");
-let nodoActual = null;
+
 
 // Color de acento de la ventana según el área del botón pulsado.
 const COLORES_AREA = {
@@ -25,14 +25,6 @@ function colorDeAccion(accion) {
   return "#135751";
 }
 document.getElementById("modal-cerrar").addEventListener("click", () => modalMarco.close());
-modalMarco.addEventListener("close", () => {
-  if (nodoActual) {
-    nodoActual.firstElementChild.removeAttribute("id");
-    colocarEnTablero(nodoActual, true);
-  }
-  nodoActual = null;
-});
-
 const etapas = document.querySelectorAll("[data-etapa]");
 etapas.forEach(boton => boton.addEventListener("click", () => {
   etapas.forEach(etapa => {
@@ -57,6 +49,8 @@ const TIPO_ANT = {
   medicamento: "Medicamento", habito: "Hábito"
 };
 const ACCIONES = {
+  abrir_diagnostico: "Abrió la selección de diagnóstico",
+  bitacora: "Consultó la bitácora",
   paciente: "Revisó los datos del paciente",
   candidatas: "Revisó las enfermedades candidatas",
   interrogar: "Interrogó",
@@ -113,54 +107,94 @@ function postJson(cuerpo) {
   };
 }
 
-function tarjeta(accion) {
-  let art = document.getElementById("hallazgo-" + accion);
-  if (!art) {
-    art = document.createElement("article");
-    art.className = "hallazgo";
-    art.id = "hallazgo-" + accion;
-    art.dataset.accion = accion;
-  }
-  return art;
-}
+const inicial = JSON.parse(document.getElementById("tablero-inicial").textContent);
+let pruebasDisponibles = [];
+const resultados = new Map(Object.entries(inicial.resultados || {}));
+let veredicto = inicial.veredicto;
 
-// Coloca la tarjeta en el tablero. Si ya tenía un lugar, lo conserva (no salta).
-function colocarEnTablero(art, brillo) {
-  const pista = hallazgos.querySelector(".pista-inicial");
-  if (pista) pista.remove();
-  if (art._ancla && art._ancla.parentNode === hallazgos) {
-    hallazgos.insertBefore(art, art._ancla);
-  } else {
-    hallazgos.appendChild(art);
-  }
-  art._ancla = null;
-  const boton = document.querySelector('.acciones [data-accion="' + art.dataset.accion + '"]');
-  if (boton) boton.classList.toggle("vista", !art.querySelector(".error"));
-  document.getElementById("total-cartas").textContent = hallazgos.childElementCount;
-  if (brillo) {
-    art.style.setProperty("--brillo-color", colorDeAccion(art.dataset.accion));
-    art.classList.remove("recien");
-    void art.offsetWidth;
-    art.classList.add("recien");
-    art.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
-    setTimeout(() => art.classList.remove("recien"), 1200);
+function resumen(accion, datos) {
+  switch (accion) {
+    case "paciente":
+      return datos.paciente ? datos.paciente.nombre + " · " + datos.paciente.edad + " años" : "Sin datos del paciente";
+    case "pruebas":
+      return resultados.size + " de " + datos.length + " pruebas solicitadas";
+    case "diagnostico":
+      return veredicto ? "Tu elección · " + veredicto.diagnostico_usuario.texto : "Pendiente de elección";
+    case "pista": return datos.pista || "Sin pistas disponibles";
+    case "tratamiento":
+      return datos.requiere_referencia ? "Se requiere referencia médica" : "Medicamentos recomendados · " + datos.recomendados.length;
+    case "bitacora": return "Acciones registradas · " + (datos.total ?? datos.length);
+    case "contradicciones": return "Contradicciones detectadas · " + datos.length;
+    case "exclusiones": return "Candidatas descartadas · " + datos.length;
+    case "criterios": return "Cumplen los criterios · " + datos.filter(c => c.cumple).length;
+    case "probabilidades": return datos.map(p => p.texto + " (" + p.puntaje + ")").join(" · ");
+    case "examen": return datos.filter(e => e.estado === "presente").map(e => e.texto).join(" · ") || "Sin hallazgos presentes";
+    default: return datos.map(x => x.texto || x.conclusion).join(" · ") || "Sin registros";
   }
 }
 
-function abrirModal(art) {
-  art._ancla = art.parentNode === hallazgos ? art.nextSibling : null;
-  modalCuerpo.replaceChildren(art);
-  nodoActual = art;
-  modalMarco.showModal();
+// El botón nunca sale del tablero. Solo su resumen se actualiza al consultar detalles.
+function colocar(accion, datos, nueva = false) {
+  const origen = document.querySelector('.acciones [data-accion="' + accion + '"]');
+  if (!origen) return;
+  let carta = document.getElementById("hallazgo-" + accion);
+  if (!carta) {
+    hallazgos.querySelector(".pista-inicial")?.remove();
+    carta = document.createElement("button");
+    carta.type = "button";
+    carta.className = nueva ? "carta nueva" : "carta";
+    carta.id = "hallazgo-" + accion;
+    carta.style.setProperty("--acento", colorDeAccion(accion));
+    carta.setAttribute("aria-haspopup", "dialog");
+    carta.innerHTML = '<span class="folio">Pista ' + String(hallazgos.childElementCount + 1).padStart(2, "0") +
+      '</span><strong></strong><span class="extracto"></span><span class="leer">Ver detalle →</span>';
+    carta.prepend(origen.querySelector("svg").cloneNode(true));
+    carta.querySelector("strong").textContent = TITULOS[accion];
+    carta.addEventListener("click", () => consultar(accion));
+    hallazgos.append(carta);
+    origen.classList.add("vista");
+    origen.setAttribute("aria-description", "En el tablero");
+    document.getElementById("total-cartas").textContent = hallazgos.childElementCount;
+  }
+  carta.querySelector(".extracto").textContent = resumen(accion, datos);
 }
 
 function pintar(accion, cuerpoHtml) {
-  const art = tarjeta(accion);
-  art.innerHTML = "<h3 id='titulo-resultado'>" + esc(TITULOS[accion] || accion) + "</h3>" + cuerpoHtml;
+  modalCuerpo.innerHTML = "<article class='hallazgo'><h3 id='titulo-resultado'>" +
+    esc(TITULOS[accion]) + "</h3>" + cuerpoHtml + "</article>";
   modalMarco.style.setProperty("--marco-acento", colorDeAccion(accion));
-  abrirModal(art);
+  modalCuerpo.scrollTop = 0;
+  modalMarco.showModal();
 }
 
+function mostrarVeredicto() {
+  const destino = document.getElementById("veredicto");
+  if (!destino || !veredicto) return;
+  destino.innerHTML = renderVeredicto(veredicto);
+  const enlace = document.getElementById("enlace-informe");
+  enlace.hidden = false;
+  const abrir = enlace.cloneNode(true);
+  abrir.removeAttribute("id");
+  destino.append(abrir);
+  return abrir;
+}
+
+function presentar(accion, datos) {
+  const tipo = accion.startsWith("interrogar-") ? "declaraciones" : accion;
+  pintar(accion, render[tipo](datos));
+  if (accion === "diagnostico") mostrarVeredicto();
+  if (accion === "pruebas") {
+    pruebasDisponibles = datos;
+    for (const boton of modalCuerpo.querySelectorAll(".solicitar")) {
+      const id = boton.dataset.prueba;
+      if (resultados.has(id)) {
+        boton.disabled = true;
+        document.getElementById("res-" + id).innerHTML = "<p class='texto-resultado'>" + esc(resultados.get(id)) + "</p>";
+      }
+    }
+  }
+  colocar(accion, datos, true);
+}
 function lista(items, pinta) {
   if (!items.length) return "<p class='vacio'>Sin información para mostrar.</p>";
   return "<ul class='lista-hallazgo'>" + items.map(pinta).join("") + "</ul>";
@@ -307,6 +341,7 @@ function fallo(accion, json) {
 }
 
 const rutas = {
+  diagnostico: "/cartas/diagnostico", bitacora: "/cartas/bitacora",
   "paciente": "", "candidatas": "/candidatas", "antecedentes": "/antecedentes",
   "examen": "/examen", "pruebas": "/pruebas", "linea-temporal": "/linea-temporal",
   "probabilidades": "/probabilidades", "criterios": "/criterios",
@@ -314,57 +349,52 @@ const rutas = {
   "pista": "/pista", "tratamiento": "/tratamiento", "explicacion": "/explicacion"
 };
 
-async function ejecutar(accion) {
-  try {
-    if (accion === "interrogar-paciente" || accion === "interrogar-familiar") {
-      const emisor = accion === "interrogar-paciente" ? "paciente" : "familiar";
-      const json = await pedir(base + "/interrogar", postJson({ emisor }));
-      return json.ok ? pintar(accion, render.declaraciones(json.data)) : fallo(accion, json);
-    }
-    if (accion === "diagnostico") {
-      const json = await pedir(base + "/candidatas");
-      return json.ok ? pintar(accion, render.diagnostico(json.data)) : fallo(accion, json);
-    }
-    if (accion === "bitacora") {
-      const json = await pedir(base + "/bitacora");
-      return json.ok ? pintar(accion, render.bitacora(json.data)) : fallo(accion, json);
-    }
-    const json = await pedir(base + rutas[accion]);
-    return json.ok ? pintar(accion, render[accion](json.data)) : fallo(accion, json);
-  } catch (e) {
-    fallo(accion, { error: "No se pudo contactar al servidor." });
-  }
-}
+modalMarco.addEventListener("close", () => modalCuerpo.replaceChildren());
 
 const estadoAccion = document.getElementById("estado-accion");
 let cargandoAccion = false;
-document.querySelectorAll(".acciones [data-accion]").forEach(boton =>
-  boton.addEventListener("click", async () => {
-    if (cargandoAccion || guardandoDiagnostico) return;
-    cargandoAccion = true;
-    estadoAccion.textContent = "Cargando resultado…";
-    try {
-      await ejecutar(boton.dataset.accion);
-    } finally {
-      cargandoAccion = false;
-      estadoAccion.textContent = "";
-    }
-  }));
-
 let guardandoDiagnostico = false;
+
+async function consultar(accion) {
+  if (cargandoAccion || guardandoDiagnostico || modalMarco.open) return;
+  cargandoAccion = true;
+  const espera = setTimeout(() => estadoAccion.textContent = "Cargando resultado…", 300);
+  try {
+    const json = accion.startsWith("interrogar-")
+      ? await pedir(base + "/interrogar", postJson({ emisor: accion.split("-")[1] }))
+      : await pedir(base + rutas[accion]);
+    if (json.ok) presentar(accion, json.data);
+    else fallo(accion, json);
+  } catch (error) {
+    console.error(error);
+    fallo(accion, { error: "No se pudo cargar la carta. Vuelve a intentarlo." });
+  } finally {
+    clearTimeout(espera);
+    estadoAccion.textContent = "";
+    cargandoAccion = false;
+  }
+}
+
+for (const boton of document.querySelectorAll(".acciones [data-accion]")) {
+  boton.addEventListener("click", () => consultar(boton.dataset.accion));
+}
+for (const [accion, datos] of inicial.cartas || []) colocar(accion, datos);
 
 // Delegación para botones generados dinámicamente (en la ventana o en el tablero).
 document.addEventListener("click", async e => {
   const solicitar = e.target.closest(".solicitar");
   if (solicitar) {
     solicitar.disabled = true;
-    const destino = document.getElementById("res-" + solicitar.dataset.prueba);
+    const destino = solicitar.nextElementSibling;
     try {
       const json = await pedir(base + "/pruebas", postJson({ prueba_id: solicitar.dataset.prueba }));
       destino.innerHTML = json.ok
         ? "<p class='texto-resultado'>" + esc(json.data.resultado) + "</p>"
         : "<p class='error'>" + esc(json.error) + "</p>";
-      if (!json.ok) solicitar.disabled = false;
+      if (json.ok) {
+        resultados.set(solicitar.dataset.prueba, json.data.resultado);
+        colocar("pruebas", pruebasDisponibles);
+      } else solicitar.disabled = false;
     } catch (err) {
       destino.innerHTML = "<p class='error'>No se pudo solicitar la prueba.</p>";
       solicitar.disabled = false;
@@ -379,14 +409,10 @@ document.addEventListener("click", async e => {
     try {
       const json = await pedir(base + "/diagnostico", postJson({ enfermedad: elegir.dataset.enf }));
       if (json.ok) {
-        destino.innerHTML = renderVeredicto(json.data);
+        veredicto = json.data;
         estadoConsulta.textContent = "diagnóstico emitido";
-        const enlace = document.getElementById("enlace-informe");
-        enlace.hidden = false;
-        const abrirInforme = enlace.cloneNode(true);
-        abrirInforme.removeAttribute("id");
-        destino.appendChild(abrirInforme);
-        abrirInforme.focus();
+        colocar("diagnostico");
+        mostrarVeredicto()?.focus();
       } else {
         destino.innerHTML = "<p class='error'>" + esc(json.error) + "</p>";
       }

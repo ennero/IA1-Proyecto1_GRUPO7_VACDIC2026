@@ -18,6 +18,7 @@ from flask import (
     url_for,
 )
 
+from ..portadas import ORIGINALES, PORTADAS, archivo
 from ..admin import (
     DIFICULTADES, EMBARAZOS, EMISORES, ESTADOS_EVIDENCIA, SEXOS, TIPOS_ANTECEDENTE,
     TIPOS_EVIDENCIA, VALORES_DECLARACION, ErrorAdmin,
@@ -263,7 +264,15 @@ def pagina_admin():
 
 @bp.get("/admin/casos")
 def pagina_casos():
-    return render_template("admin/admin_casos.html", opciones=_opciones(), seccion_activa="casos")
+    opciones = _opciones()
+    opciones["portadas"] = [
+        {"id": clave, "titulo": titulo, "claves": claves, "src": url_for("static", filename=archivo(clave))}
+        for clave, (titulo, claves) in PORTADAS.items()
+    ]
+    opciones["originales"] = {
+        clave: url_for("static", filename=archivo(clave)) for clave in ORIGINALES
+    }
+    return render_template("admin/admin_casos.html", opciones=opciones, seccion_activa="casos")
 
 
 _REGISTROS = {

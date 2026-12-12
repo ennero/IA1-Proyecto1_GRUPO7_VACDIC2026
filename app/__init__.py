@@ -52,6 +52,7 @@ def create_app(config_override=None):
         app.extensions["consultas"],
     )
     admin.restaurar()
+    app.jinja_env.globals["archivo_portada"] = admin.archivo_portada
     app.extensions["admin"] = admin
 
     from .blueprints.admin import bp as admin_bp
