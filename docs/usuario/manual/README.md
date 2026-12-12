@@ -18,7 +18,7 @@ En **Examen**, cada fila muestra un síntoma o signo a la izquierda y su estado 
 
 En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. La marca ✓ indica qué acciones has consultado. El contador muestra cuántas cartas hay en el tablero.
 
-El tablero muestra hasta tres cartas por fila. Selecciona **Ver detalle** para consultar una carta sin moverla. Al volver al caso, el tablero recupera el orden en que descubriste las pistas, las pruebas solicitadas y tu diagnóstico. Si el administrador actualiza los datos, las cartas reflejan la información actual. El tablero es compartido por caso en esta instalación.
+El tablero muestra hasta tres notas por fila. Las amarillas corresponden a **Investigar**, las anaranjadas a **Analizar** y las verdes a **Concluir**. Selecciona **Ver detalle** para consultar una carta sin moverla. Al volver al caso, el tablero recupera el orden en que descubriste las pistas, las pruebas solicitadas y tu diagnóstico. Si el administrador actualiza los datos, las cartas reflejan la información actual. El tablero es compartido por caso en esta instalación.
 
 ![Tablero recuperado al volver al expediente](capturas/09-tablero.webp)
 

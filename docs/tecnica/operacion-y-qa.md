@@ -1,5 +1,7 @@
 # Operación y QA
 
+Consulta los [resultados del 12 de diciembre y las pruebas del tablero](qa-tablero.md) para repetir los recorridos en Chromium y la verificación pública.
+
 ## Desarrollo y CI
 
 Sigue la [instalación del README](../../README.md#instalación-y-ejecución).
