@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Punto de carga único de la base de conocimiento (T2.1) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, secciones 4.2 y 4.4.
+%  Contrato: docs/tecnica/convenciones.md, secciones 4.2 y 4.4.
 % =============================================================================
 
 % Declaraciones compartidas para todos los hechos de la base de conocimiento.

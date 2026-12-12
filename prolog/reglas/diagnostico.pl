@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Reglas de inferencia diagnóstica y línea temporal (T2.6) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4.
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4.
 %  Predicados públicos consumidos por Python (sin términos compuestos):
 %    1. compatible_por_sintomas(CasoId, Enfermedad)
 %    2. compatible_por_antecedentes(CasoId, Enfermedad)

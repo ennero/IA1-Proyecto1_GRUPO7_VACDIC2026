@@ -3,9 +3,9 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Conocimiento médico general (T2.3) — Responsable: I2 (Ingeniero de conocimiento)
 %
-%  Contrato: docs/convenciones.md, sección 4.4 "Conocimiento médico general".
-%  Fuentes clínicas: docs/fuentes_enfermedades.md
-%  Diccionario de átomos: docs/atomos_base_conocimiento.md
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4 "Conocimiento médico general".
+%  Fuentes clínicas: docs/conocimiento/fuentes_enfermedades.md
+%  Diccionario de átomos: docs/conocimiento/atomos_base_conocimiento.md
 %
 %  AVISO: información de referencia con fines exclusivamente académicos.
 %  No sustituye el criterio de un profesional de la salud.

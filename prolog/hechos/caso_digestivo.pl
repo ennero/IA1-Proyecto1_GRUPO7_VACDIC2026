@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Caso clínico 2: Malestar digestivo (T2.5) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4 "Hechos de cada caso".
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4 "Hechos de cada caso".
 %  Escenario clínico: paciente femenina de 29 años cursando embarazo, con
 %  cuadro digestivo subagudo de 10 días tras consumo de agua sin hervir y
 %  vegetales crudos en venta callejera, examen coproparasitológico positivo

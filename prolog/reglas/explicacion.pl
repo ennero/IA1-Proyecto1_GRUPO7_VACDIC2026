@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Explicación lógica, pistas dinámicas y listado de base (T2.7) — Resp.: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4.
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4.
 %  Predicados públicos consumidos por Python (sin términos compuestos):
 %   16. explicacion(CasoId, Conclusion, ListaReglaIds)
 %    —  pista(CasoId, TextoPista)

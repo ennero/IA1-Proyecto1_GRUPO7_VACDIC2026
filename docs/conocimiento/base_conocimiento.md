@@ -171,26 +171,26 @@ Cada uno de los tres casos clínicos activa **16 reglas distintas** del catálog
 
 | ID | Descripción en `regla/2` | Caso 1 (`caso_fiebre`) | Caso 2 (`caso_digestivo`) | Caso 3 (`caso_respiratorio`) |
 | :---: | :--- | :---: | :---: | :---: |
-| `r01` | Compatibilidad clínica por presencia de síntomas cardinales | ✅ (`influenza`) | ✅ (`amebiasis`) | ✅ (`rinitis_alergica`) |
-| `r02` | Respaldo diagnóstico por acumulación de evidencias relacionadas | ✅ (9 evidencias) | ✅ (7 evidencias) | ✅ (7 evidencias) |
-| `r03` | Compatibilidad epidemiológica por antecedentes y factores de riesgo | ✅ (2 factores) | ✅ (3 factores) | ✅ (5 factores) |
-| `r04` | Compatibilidad cronológica con ventana de evolución típica | ✅ (día 3 ∈ `[2,7]`) | ✅ (día 10 ∈ `[7,28]`) | ✅ (día 3 ∈ `[1,21]`) |
-| `r05` | Cumplimiento del umbral de criterios mínimos de diagnóstico | ✅ (6/6 ≥ 3) | ✅ (5/5 ≥ 3) | ✅ (6/6 ≥ 3) |
-| `r06` | Descarte de candidata rival por criterio de exclusión | ✅ (`covid19`, `faringitis_bacteriana`) | ✅ (`gastroenteritis_viral`, `intoxicacion_alimentaria`) | ✅ (`sinusitis`, `bronquitis`) |
-| `r07` | Permanencia como candidata no descartable (`\+`) | ✅ (`influenza`, `dengue`) | ✅ (`amebiasis`, `gastritis`) | ✅ (`rinitis_alergica`, `resfriado_comun`) |
-| `r08` | Identificación de complicaciones o enfermedades asociadas | ✅ (`neumonia_secundaria`, `exacerbacion_asmatica`) | ✅ (`absceso_hepatico_amebiano`, `colitis_fulminante`) | ✅ (`sinusitis_secundaria`, `exacerbacion_asmatica`) |
-| `r09` | Clasificación del nivel de probabilidad según puntaje ponderado | ✅ (`alta`, 100 pts) | ✅ (`alta`, 100 pts) | ✅ (`alta`, 100 pts) |
-| `r10` | Selección recursiva del diagnóstico más probable | ✅ (**`influenza`**) | ✅ (**`amebiasis`**) | ✅ (**`rinitis_alergica`**) |
-| `r11` | Contradicción entre declaraciones sobre un mismo hecho | ✅ (`viaje_zona_endemica`) | ✅ (`consumo_agua_no_potable`) | ✅ (`exposicion_polen`) |
-| `r12` | Contradicción entre declaración verbal y evidencia clínica | ✅ (`fiebre`, `tos`) | ✅ (`sangre_en_heces`, `febricula`) | ✅ (`estornudos`) |
-| `r13` | Activación de referencia médica por signo de alarma o sin fármaco seguro | — | ✅ (**`sangre_en_heces`**) | — |
-| `r14` | Identificación de medicamentos indicados para el diagnóstico | ✅ (5 indicados) | ✅ (3 indicados) | ✅ (4 indicados) |
-| `r15` | Descarte farmacológico por alergia (principio activo o familia) | — | — | ✅ (`loratadina_10` por `loratadina`) |
-| `r16` | Descarte por contraindicación (diagnóstico, crónica o `no_descartable`) | ✅ (AINE/AAS por **`dengue` no descartado**) | — | — |
-| `r17` | Descarte farmacológico por edad inferior a la mínima segura | ✅ (`naproxeno_250`, `acido_acetilsalicilico_500`: 15 < 16) | — | — |
-| `r18` | Descarte farmacológico por embarazo en curso | — | ✅ (`metronidazol_500`, `tinidazol_500`) | — |
-| `r19` | Descarte farmacológico por interacción con tratamiento actual | — | — | ✅ (`pseudoefedrina_60` con `salbutamol`) |
-| `r20` | Recomendación de tratamiento seguro y alternativa con otro principio activo | ✅ (`paracetamol_500`, `oseltamivir_75`) | ✅ (`paromomicina_250`) | ✅ (`cetirizina_10`, `fluticasona_nasal`) |
+| `r01` | Compatibilidad clínica por presencia de síntomas cardinales | (`influenza`) | (`amebiasis`) | (`rinitis_alergica`) |
+| `r02` | Respaldo diagnóstico por acumulación de evidencias relacionadas | (9 evidencias) | (7 evidencias) | (7 evidencias) |
+| `r03` | Compatibilidad epidemiológica por antecedentes y factores de riesgo | (2 factores) | (3 factores) | (5 factores) |
+| `r04` | Compatibilidad cronológica con ventana de evolución típica | (día 3 ∈ `[2,7]`) | (día 10 ∈ `[7,28]`) | (día 3 ∈ `[1,21]`) |
+| `r05` | Cumplimiento del umbral de criterios mínimos de diagnóstico | (6/6 ≥ 3) | (5/5 ≥ 3) | (6/6 ≥ 3) |
+| `r06` | Descarte de candidata rival por criterio de exclusión | (`covid19`, `faringitis_bacteriana`) | (`gastroenteritis_viral`, `intoxicacion_alimentaria`) | (`sinusitis`, `bronquitis`) |
+| `r07` | Permanencia como candidata no descartable (`\+`) | (`influenza`, `dengue`) | (`amebiasis`, `gastritis`) | (`rinitis_alergica`, `resfriado_comun`) |
+| `r08` | Identificación de complicaciones o enfermedades asociadas | (`neumonia_secundaria`, `exacerbacion_asmatica`) | (`absceso_hepatico_amebiano`, `colitis_fulminante`) | (`sinusitis_secundaria`, `exacerbacion_asmatica`) |
+| `r09` | Clasificación del nivel de probabilidad según puntaje ponderado | (`alta`, 100 pts) | (`alta`, 100 pts) | (`alta`, 100 pts) |
+| `r10` | Selección recursiva del diagnóstico más probable | (**`influenza`**) | (**`amebiasis`**) | (**`rinitis_alergica`**) |
+| `r11` | Contradicción entre declaraciones sobre un mismo hecho | (`viaje_zona_endemica`) | (`consumo_agua_no_potable`) | (`exposicion_polen`) |
+| `r12` | Contradicción entre declaración verbal y evidencia clínica | (`fiebre`, `tos`) | (`sangre_en_heces`, `febricula`) | (`estornudos`) |
+| `r13` | Activación de referencia médica por signo de alarma o sin fármaco seguro | — | (**`sangre_en_heces`**) | — |
+| `r14` | Identificación de medicamentos indicados para el diagnóstico | (5 indicados) | (3 indicados) | (4 indicados) |
+| `r15` | Descarte farmacológico por alergia (principio activo o familia) | — | — | (`loratadina_10` por `loratadina`) |
+| `r16` | Descarte por contraindicación (diagnóstico, crónica o `no_descartable`) | (AINE/AAS por **`dengue` no descartado**) | — | — |
+| `r17` | Descarte farmacológico por edad inferior a la mínima segura | (`naproxeno_250`, `acido_acetilsalicilico_500`: 15 < 16) | — | — |
+| `r18` | Descarte farmacológico por embarazo en curso | — | (`metronidazol_500`, `tinidazol_500`) | — |
+| `r19` | Descarte farmacológico por interacción con tratamiento actual | — | — | (`pseudoefedrina_60` con `salbutamol`) |
+| `r20` | Recomendación de tratamiento seguro y alternativa con otro principio activo | (`paracetamol_500`, `oseltamivir_75`) | (`paromomicina_250`) | (`cetirizina_10`, `fluticasona_nasal`) |
 | **Total** | **Reglas únicas activadas por caso (mínimo exigido: 10)** | **16 reglas** | **16 reglas** | **16 reglas** |
 
 > En conjunto, los 3 casos clínicos ejercitan **las 20 reglas (`100 %` del catálogo)** y demuestran **los 5 motivos de descarte farmacológico** (`alergia`, `contraindicacion`, `edad`, `embarazo` e `interaccion`).
@@ -216,8 +216,8 @@ swipl -q -g "consult('prolog/main.pl'), forall(caso(C,_,_,_), (findall(D1-D2, co
 
 ## 7. Fuentes médicas consultadas
 
-* **Detalle clínico por enfermedad (síntomas, criterios, exclusiones, evolución, complicaciones y alarmas):** [`docs/fuentes_enfermedades.md`](fuentes_enfermedades.md) (I2).
-* **Fichas técnicas y guías terapéuticas del catálogo de 26 medicamentos:** [`docs/fuentes_medicamentos.md`](fuentes_medicamentos.md) (I1).
+* **Detalle clínico por enfermedad (síntomas, criterios, exclusiones, evolución, complicaciones y alarmas):** [`docs/conocimiento/fuentes_enfermedades.md`](fuentes_enfermedades.md) (I2).
+* **Fichas técnicas y guías terapéuticas del catálogo de 26 medicamentos:** [`docs/conocimiento/fuentes_medicamentos.md`](fuentes_medicamentos.md) (I1).
 
 ### Resumen bibliográfico de las 12 enfermedades (consultadas el 08/12/2026)
 
@@ -257,4 +257,4 @@ La base de conocimiento y el motor de inferencia se validaron frente a las tres 
 * **Firmas del contrato (`tests/prolog/contrato.pl`):** `18/18` predicados públicos disponibles en `user:`.
 * **Integridad estructural de hechos (`tests/prolog/caso_respiratorio_test.pl`):** `6/6` pruebas aprobadas.
 * **Suite integral de las 16 inferencias en los 3 casos (`tests/prolog/inferencia_test.pl`):** `21/21` pruebas aprobadas.
-* **Ajuste aplicado en `T2.9` (`#45`):** a partir de la observación registrada por QA en `docs/operacion-y-qa.md`, se refinó `criterio_minimo/3` de `gastroenteritis_viral` en `prolog/hechos/enfermedades.pl` a `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos]` (mínimo `3`), evitando que cuadros sin diarrea acuosa ni vómitos cumplan preliminarmente el criterio mínimo antes de su descarte, quedando `cumple_criterios_minimos(caso_digestivo, Enf)` alineado de forma exacta con `[amebiasis, gastritis]`. Asimismo, se reforzó la deduplicación en `prolog/reglas/tratamiento.pl` ante inserciones dinámicas desde el módulo administrativo.
+* **Ajuste aplicado en `T2.9` (`#45`):** a partir de la observación registrada por QA en `docs/tecnica/operacion-y-qa.md`, se refinó `criterio_minimo/3` de `gastroenteritis_viral` en `prolog/hechos/enfermedades.pl` a `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos]` (mínimo `3`), evitando que cuadros sin diarrea acuosa ni vómitos cumplan preliminarmente el criterio mínimo antes de su descarte, quedando `cumple_criterios_minimos(caso_digestivo, Enf)` alineado de forma exacta con `[amebiasis, gastritis]`. Asimismo, se reforzó la deduplicación en `prolog/reglas/tratamiento.pl` ante inserciones dinámicas desde el módulo administrativo.

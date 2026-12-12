@@ -2,7 +2,7 @@
 
 ## Desarrollo y CI
 
-Sigue la [instalación del README](../README.md#instalación-y-ejecución).
+Sigue la [instalación del README](../../README.md#instalación-y-ejecución).
 Docker Compose levanta el servicio `app`. En el workflow **CI**, el trabajo
 **entorno** valida Compose, la imagen base y los archivos de integración. El
 trabajo **pruebas** construye la aplicación y ejecuta las pruebas dentro del
