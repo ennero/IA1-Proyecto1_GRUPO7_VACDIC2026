@@ -150,6 +150,17 @@
       const f = el("form", { clase: "admin-formulario" }, DEF_PACIENTE.map((d) => campo(d, valores[d.nombre])),
         el("div", { clase: "admin-botones" },
           el("button", { clase: "boton-admin boton-primario", type: "submit" }, p.nombre ? "Guardar paciente" : "Registrar paciente")));
+      // Sexo masculino: el embarazo no aplica, queda fijo y bloqueado.
+      const selSexo = f.elements.sexo, selEmbarazo = f.elements.embarazo;
+      const ajustarEmbarazo = () => {
+        const masculino = selSexo.value === "m";
+        if (masculino) selEmbarazo.value = "no_aplica";
+        else if (selEmbarazo.value === "no_aplica") selEmbarazo.value = "no";
+        selEmbarazo.disabled = masculino;
+        selEmbarazo.title = masculino ? "No aplica: el paciente es de sexo masculino." : "";
+      };
+      selSexo.addEventListener("change", ajustarEmbarazo);
+      if (selSexo.value === "m") ajustarEmbarazo();   // paciente ya guardado como masculino
       f.addEventListener("submit", (ev) => {
         ev.preventDefault();
         intentar(async () => {
@@ -194,16 +205,23 @@
           return campoConSugerencias(def, valor, conocidos[sec.clave], true);
         }
         if (sec.clave === "declaraciones" && d.nombre === "sobre") {
-          const propios = [
-            ...casoActual.evidencias.map((e) => ({ id: e.evidencia_id, nombre: e.texto || "" })),
-            ...casoActual.antecedentes.map((a) => ({ id: a.antecedente_id, nombre: a.texto || "" })),
-          ];
-          return campoConSugerencias(def, valor, propios, false);
+          return campoSelectAgrupado(def, valor, [
+            { titulo: "Evidencias del caso", items: casoActual.evidencias.map((e) => ({ id: e.evidencia_id, nombre: e.texto || "" })) },
+            { titulo: "Antecedentes del caso", items: casoActual.antecedentes.map((a) => ({ id: a.antecedente_id, nombre: a.texto || "" })) },
+          ]);
         }
         return campo(def, valor);
       };
       const dibujarForm = () => {
-        const f = el("form", { clase: "admin-formulario" },
+        const conExistentes = !editando && (sec.clave === "evidencias" || sec.clave === "antecedentes");
+        const existentes = conExistentes ? selectorExistentes({
+          titulo: sec.clave === "evidencias" ? "Elegir una evidencia existente" : "Elegir un antecedente existente",
+          etiqueta: "Elegir de las ya existentes…",
+          lista: conocidos[sec.clave],
+          usados: () => new Set(lista.map((i) => i[sec.id])),
+          alElegir: (x) => rellenarDesdeExistente(f, sec.id, x),
+        }) : null;
+        const f = el("form", { clase: "admin-formulario" }, existentes,
           sec.defs.map((d) => crearCampo(d, editando ? editando[d.nombre] : (d.tipo === "select" ? undefined : ""))),
           el("div", { clase: "admin-botones" },
             el("button", { clase: "boton-admin boton-primario", type: "submit" }, editando ? "Guardar cambios" : "Agregar"),

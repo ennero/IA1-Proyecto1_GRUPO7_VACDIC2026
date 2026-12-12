@@ -7,10 +7,16 @@ let actual = null;            // enfermedad abierta (null = nueva)
 
 const ID_VALIDO = /^[a-z][a-z0-9_]{0,59}$/;
 
-function parseExclusion(crudo) {
-  const m = crudo.toLowerCase().match(/^([a-z][a-z0-9_]*)[\s:]+(presente|ausente)$/);
-  if (!m) throw new Error("Escribe la evidencia y su estado, por ejemplo: prueba_ns1_negativa presente");
-  return { evidencia: m[1], estado: m[2] };
+/* La evidencia se escribe y el estado se elige con el selector Presente / Ausente.
+   Por compatibilidad también se acepta "evidencia presente" escrito a mano. */
+function parseExclusion(crudo, estadoElegido) {
+  const texto = crudo.toLowerCase().trim();
+  const completo = texto.match(/^([a-z][a-z0-9_]*)[\s:]+(presente|ausente)$/);
+  if (completo) return { evidencia: completo[1], estado: completo[2] };
+  if (!/^[a-z][a-z0-9_]*$/.test(texto)) {
+    throw new Error("Escribe solo el identificador de la evidencia, por ejemplo: prueba_ns1_negativa");
+  }
+  return { evidencia: texto, estado: estadoElegido || "presente" };
 }
 
 function dibujarLista() {
@@ -51,8 +57,9 @@ function dibujar() {
     evolucion: { dia_min: 1, dia_max: 7 }, exclusiones: [], complicaciones: [], medicamentos: [],
     advertencias: [],
   };
-  const sugEv = conocidos.evidencias, sugAnt = conocidos.antecedentes;
+  const sugEv = conocidos.evidencias, sugAnt = conocidos.antecedentes, sugComp = conocidos.complicaciones || [];
   const sugMed = medicamentos.map((m) => ({ id: m.med_id, nombre: m.nombre }));
+  const nombreMed = Object.fromEntries(sugMed.map((m) => [m.id, m.nombre]));
 
   const campoId = campo({ nombre: "enfermedad", etiqueta: "Identificador", ayuda: "dengue", soloLectura: !nueva }, datos.enfermedad);
   const campoNombre = campo({ nombre: "nombre", etiqueta: "Nombre" }, datos.nombre);
@@ -68,14 +75,27 @@ function dibujar() {
   const factores = entradaDeChips({ nombre: "factores", etiqueta: "Factores de riesgo (antecedentes)", valores: datos.factores_riesgo,
     sugerencias: sugAnt, ayuda: "viaje_zona_endemica" });
   const exclusiones = entradaDeChips({ nombre: "exclusiones", etiqueta: "Se descarta si…", valores: datos.exclusiones,
-    ayuda: "prueba_ns1_negativa presente", parse: parseExclusion,
+    sugerencias: sugEv, ayuda: "prueba_ns1_negativa", parse: parseExclusion,
+    selector: { etiqueta: "Estado de la evidencia", defecto: "presente",
+      opciones: [["presente", "Presente"], ["ausente", "Ausente"]] },
     clave: (x) => `${x.evidencia}:${x.estado}`, mostrar: (x) => `${x.evidencia} (${x.estado})`,
-    nota: "Evidencia y estado que descartan la enfermedad: presente o ausente." });
+    nota: "Escribe la evidencia, elige si debe estar presente o ausente y pulsa Agregar." });
   const complicaciones = entradaDeChips({ nombre: "complicaciones", etiqueta: "Complicaciones posibles", valores: datos.complicaciones,
-    ayuda: "Dengue grave con signos de alarma", parse: (t) => ({ texto: t }),
-    clave: (x) => x.texto.toLowerCase(), mostrar: (x) => x.texto });
+    ayuda: "…o escribe una complicación nueva, p. ej. Dengue grave con signos de alarma",
+    parse: (t) => {
+      // Si coincide con una existente se reutiliza su id; si no, el servidor crea una nueva.
+      const hallada = sugComp.find((c) => c.nombre.toLowerCase() === t.toLowerCase());
+      return hallada ? { id: hallada.id, texto: hallada.nombre } : { texto: t };
+    },
+    existentes: { etiqueta: "Elegir una complicación existente…", lista: sugComp,
+      aItem: (c) => ({ id: c.id, texto: c.nombre }) },
+    clave: (x) => x.texto.toLowerCase(), mostrar: (x) => x.texto,
+    nota: "Elige una existente de la lista o escribe una nueva y pulsa Agregar." });
   const meds = entradaDeChips({ nombre: "meds", etiqueta: "Medicamentos indicados", valores: datos.medicamentos,
-    sugerencias: sugMed, ayuda: "paracetamol_500",
+    sugerencias: sugMed, ayuda: "…o escribe el id de un medicamento, p. ej. paracetamol_500",
+    mostrar: (id) => (nombreMed[id] ? `${nombreMed[id]} (${id})` : id),
+    existentes: { etiqueta: "Elegir un medicamento existente…", aItem: (m) => m.id,
+      lista: sugMed.map((m) => ({ id: m.id, nombre: `${m.nombre} · ${m.id}` })) },
     nota: "Sin medicamentos, ante este diagnóstico el sistema refiere al médico." });
 
   const formulario = el("form", { clase: "admin-formulario", novalidate: true },

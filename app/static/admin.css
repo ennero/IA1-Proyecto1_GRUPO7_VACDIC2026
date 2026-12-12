@@ -24,7 +24,12 @@
 .boton-admin:hover { border-color: var(--primario); }
 .boton-primario { background: var(--primario); border-color: var(--primario); color: #fff; }
 .boton-peligro { color: var(--dificil); }
-.aviso-admin { position: sticky; top: .5rem; z-index: 5; padding: .6rem 1rem; border-radius: 10px; margin: .8rem 0; font-weight: 600; }
+/* Notificación flotante en la esquina inferior derecha, siempre visible. */
+.aviso-admin { position: fixed; bottom: 1.25rem; right: 1.25rem; top: auto; left: auto; margin: 0; width: max-content; max-width: min(380px, calc(100vw - 2rem)); z-index: 1000; padding: .8rem 1.1rem; border-radius: 12px; font-weight: 600; font-size: .95rem; cursor: pointer; box-shadow: 0 12px 32px rgba(20, 30, 60, .28); animation: aviso-entra .25s ease-out; }
+.aviso-admin[hidden] { display: none; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso-admin { animation: none; } }
+@media (max-width: 480px) { .aviso-admin { left: 1rem; right: 1rem; bottom: 1rem; width: auto; max-width: none; } }
 .aviso-ok { background: #e7f6ee; border: 1px solid #9bd3b4; color: #1e6a43; }
 .aviso-error { background: var(--error-fondo); border: 1px solid var(--error-borde); color: #8a2b2b; }
 .faltantes { color: var(--medio); font-size: .8rem; display: block; }
@@ -154,3 +159,13 @@ main.admin-ancho { max-width: 1280px; }
 .meta-lista { color: var(--tinta-suave); font-size: .76rem; display: block; }
 .chips-campo .chip-edit, .chips-campo .cuerpo-vacio { text-transform: none; letter-spacing: 0; font-size: .82rem; }
 .chips-campo .chip-edit { color: var(--primario-oscuro); font-weight: 600; }
+
+/* Selector de dos opciones excluyentes junto a un campo (p. ej. Presente / Ausente). */
+.selector-grupo { display: inline-flex; border: 1px solid var(--borde); border-radius: 9px; overflow: hidden; background: #fff; flex: none; }
+.selector-opcion { font: inherit; font-weight: 600; font-size: .85rem; padding: .4rem .8rem; border: 0; background: transparent; color: var(--tinta); cursor: pointer; }
+.selector-opcion + .selector-opcion { border-left: 1px solid var(--borde); }
+.selector-opcion:hover { background: #eef1f7; }
+.selector-opcion.activa { background: var(--primario); color: #fff; }
+.chips-existentes { flex: 1; font: inherit; padding: .45rem .55rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.campo-ancho { grid-column: 1 / -1; }
+.campo-ancho .chips-existentes { width: 100%; font-weight: 400; }

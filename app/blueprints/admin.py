@@ -266,6 +266,28 @@ def pagina_casos():
     return render_template("admin_casos.html", opciones=_opciones(), seccion_activa="casos")
 
 
+_REGISTROS = {
+    "sintomas": ("Síntomas y signos", "Síntomas y signos de todos los casos."),
+    "pruebas": ("Pruebas", "Pruebas diagnósticas y el resultado que verá el usuario al solicitarlas."),
+    "antecedentes": ("Antecedentes", "Antecedentes y factores de riesgo de los pacientes."),
+    "declaraciones": ("Declaraciones", "Lo que dicen el paciente o sus familiares; pueden contradecir la evidencia."),
+}
+
+
+def _pagina_registro(tipo):
+    titulo, descripcion = _REGISTROS[tipo]
+    return render_template(
+        "admin_registros.html", opciones=_opciones(), seccion_activa=tipo,
+        tipo_registro=tipo, titulo_registro=titulo, descripcion_registro=descripcion,
+    )
+
+
+for _tipo in _REGISTROS:
+    bp.add_url_rule(
+        f"/admin/{_tipo}", f"pagina_{_tipo}", lambda _t=_tipo: _pagina_registro(_t), methods=["GET"]
+    )
+
+
 @bp.get("/admin/enfermedades")
 def pagina_enfermedades():
     return render_template("admin_enfermedades.html", seccion_activa="enfermedades")
