@@ -20,3 +20,12 @@ El [workflow de CI](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/ac
 En Chromium se recorrió el caso de fiebre desde el inicio hasta el informe y la bitácora. Se verificó el foco al cerrar con **Esc** y el acceso al informe después de emitir el diagnóstico. Inicio, Mis consultas, el expediente y el informe se revisaron a 320, 390, 768, 1024 y 1440 píxeles. Se generó un PDF A4 desde Chromium.
 
 ![Etapa Concluir en un dispositivo de 390 píxeles](../manual/capturas/07-movil.webp)
+
+## Validación del despliegue
+
+Se verificó la autenticación de administración y la persistencia de una
+edición temporal en PostgreSQL al reiniciar el único dyno Basic. Las tres
+consultas existentes y sus bitácoras coincidieron antes y después del
+reinicio. El caso temporal se eliminó y el catálogo volvió a sus tres casos.
+La [ejecución de CD en main](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/48899631512)
+publicó la imagen Docker probada.

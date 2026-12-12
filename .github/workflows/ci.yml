@@ -97,7 +97,7 @@ jobs:
 
       - name: Verificar persistencia al recrear el servicio web
         run: |
-          docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-antes.json"
+          docker compose exec -T app python tests/qa/estado_persistido.py --preparar > "$RUNNER_TEMP/consulta-antes.json"
           docker compose up --force-recreate --no-deps --wait --wait-timeout 90 app
           docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-despues.json"
           diff --brief "$RUNNER_TEMP/consulta-antes.json" "$RUNNER_TEMP/consulta-despues.json"
