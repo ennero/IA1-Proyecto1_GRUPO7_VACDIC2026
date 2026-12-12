@@ -91,7 +91,7 @@ El montaje `./data` queda disponible para archivos locales de trabajo.
 Detén el entorno con `docker compose down` para conservar el volumen de la base.
 
 [Guía de CI, QA y despliegue en Heroku](docs/operacion-y-qa.md).
-La URL pública se añadirá después de verificar el despliegue.
+[Abrir Logic Detective en Heroku](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/).
 
 ## Estructura del repositorio
 
