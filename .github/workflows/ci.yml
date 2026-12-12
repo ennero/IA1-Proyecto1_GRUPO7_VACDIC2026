@@ -102,6 +102,9 @@ jobs:
           docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-despues.json"
           diff --brief "$RUNNER_TEMP/consulta-antes.json" "$RUNNER_TEMP/consulta-despues.json"
 
+      - name: Comprobar la interfaz y la API por HTTP
+        run: python3 tests/qa/humo_publico.py http://127.0.0.1:5000
+
       - name: Empaquetar la versión probada
         if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         run: |
@@ -143,7 +146,14 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq skopeo
       - name: Publicar y comprobar en Heroku
+        id: publicacion
         env:
           HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         run: bash deploy/heroku-release.sh image.tar
+
+      - name: Prueba de humo de la versión publicada
+        if: steps.publicacion.outputs.public_url != ''
+        env:
+          PUBLIC_URL: ${{ steps.publicacion.outputs.public_url }}
+        run: python3 tests/qa/humo_publico.py "$PUBLIC_URL"

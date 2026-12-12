@@ -157,7 +157,9 @@ function colocar(accion, datos, nueva = false) {
     carta.type = "button";
     carta.className = nueva ? "carta nueva" : "carta";
     carta.id = "hallazgo-" + accion;
-    carta.style.setProperty("--acento", colorDeAccion(accion));
+    const etapa = origen.closest(".grupo").id.replace("etapa-", "");
+    carta.dataset.fase = etapa;
+    carta.setAttribute("aria-description", document.querySelector('[data-etapa="' + etapa + '"]').textContent);
     carta.setAttribute("aria-haspopup", "dialog");
     carta.innerHTML = '<span class="folio">Pista ' + String(hallazgos.childElementCount + 1).padStart(2, "0") +
       '</span><strong></strong><span class="extracto"></span><span class="leer">Ver detalle →</span>';

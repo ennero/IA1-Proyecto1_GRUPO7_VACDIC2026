@@ -19,7 +19,9 @@ El [workflow de CI](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/ac
 
 En Chromium se recorrió el caso de fiebre desde el inicio hasta el informe y la bitácora. Se verificó el foco al cerrar con **Esc** y el acceso al informe después de emitir el diagnóstico. Inicio, Mis consultas, el expediente y el informe se revisaron a 320, 390, 768, 1024 y 1440 píxeles. Se generó un PDF A4 desde Chromium.
 
-![Etapa Concluir en un dispositivo de 390 píxeles](../usuario/manual/capturas/07-movil.webp)
+El [ensayo del tablero del 12 de diciembre](qa-tablero.md) amplió la cobertura a los tres expedientes y siete anchos.
+
+![Tablero de hallazgos en un dispositivo de 390 píxeles](../usuario/manual/capturas/07-movil.webp)
 
 ## Validación del despliegue
 

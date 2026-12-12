@@ -42,6 +42,12 @@ health() {
     | jq -e '.ok == true and (.data | type == "array")' >/dev/null
 }
 
+registrar_url() {
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    printf 'public_url=%s\n' "$public_url" >> "$GITHUB_OUTPUT"
+  fi
+}
+
 public_url=$(api 3 "$app_api" | jq -er '.web_url | select(startswith("https://")) | rtrimstr("/")')
 before=$(releases)
 previous_version=$(jq -er 'map(.version) | max // 0' <<< "$before")
@@ -73,6 +79,7 @@ requested_image_id=$(api 3.docker-releases --request PATCH --header 'Content-Typ
 # Heroku conserva la versión actual al publicar la misma imagen.
 if [[ "$requested_image_id" == "$deployed_image_id" ]]; then
   if health; then
+    registrar_url
     printf 'La imagen ya está activa en %s\n' "$public_url"
     exit 0
   fi
@@ -95,6 +102,7 @@ for ((attempt = 0; attempt < 24; attempt++)); do
       && api 3 "$app_api/dynos" | jq -e --arg id "$id" \
         'any(.[]; .type == "web" and .state == "up" and .release.id == $id)' >/dev/null \
       && health; then
+      registrar_url
       printf 'Heroku v%s disponible en %s\n' "$(jq -er '.version' <<< "$release")" "$public_url"
       exit 0
     fi

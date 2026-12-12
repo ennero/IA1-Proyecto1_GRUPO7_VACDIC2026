@@ -60,7 +60,14 @@
     </aside>
 
     <section class="tablero" aria-labelledby="titulo-tablero">
-      <h2 id="titulo-tablero">Tablero de hallazgos <span id="total-cartas">0</span></h2>
+      <header class="placa-tablero">
+        <h2 id="titulo-tablero">Tablero de hallazgos <span id="total-cartas">0</span></h2>
+        <div class="clave-pistas" aria-hidden="true">
+          <span data-fase="investigar">Investigar</span>
+          <span data-fase="analizar">Analizar</span>
+          <span data-fase="concluir">Concluir</span>
+        </div>
+      </header>
       <a class="volver-acciones" href="#acciones">↑ Volver a las acciones</a>
       <div class="hallazgos" id="hallazgos">
         <p class="pista-inicial">

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="216">
+  <filter id="corteza" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".23 .31" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues=".16 .36 .74 .9 1"/>
+      <feFuncG type="table" tableValues=".07 .16 .49 .69 .83"/>
+      <feFuncB type="table" tableValues=".03 .06 .28 .44 .63"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
+  </filter>
+  <rect width="216" height="216" fill="#b77e4c"/>
+  <rect width="216" height="216" filter="url(#corteza)" opacity=".62"/>
+</svg>
