@@ -114,19 +114,32 @@ let veredicto = inicial.veredicto;
 
 function resumen(accion, datos) {
   switch (accion) {
-    case "paciente":
-      return datos.paciente ? datos.paciente.nombre + " · " + datos.paciente.edad + " años" : "Sin datos del paciente";
+    case "paciente": {
+      const p = datos.paciente;
+      if (!p) return "Sin datos del paciente";
+      return [p.nombre, p.edad + " años", p.peso_kg + " kg", SEXO[p.sexo],
+        datos.dias_evolucion != null && datos.dias_evolucion + " días de evolución",
+        datos.alergias.length && "Alergias · " + datos.alergias.join(", ")].filter(Boolean).join(" · ");
+    }
     case "pruebas":
-      return resultados.size + " de " + datos.length + " pruebas solicitadas";
+      return [resultados.size + " de " + datos.length + " solicitadas",
+        ...datos.filter(p => resultados.has(p.id)).map(p => p.texto)].join(" · ");
     case "diagnostico":
-      return veredicto ? "Tu elección · " + veredicto.diagnostico_usuario.texto : "Pendiente de elección";
+      return veredicto ? "Tu elección · " + veredicto.diagnostico_usuario.texto +
+        (veredicto.acierto ? " · Coincide con el sistema" : " · Difiere del sistema") : "Pendiente de elección";
     case "pista": return datos.pista || "Sin pistas disponibles";
     case "tratamiento":
-      return datos.requiere_referencia ? "Se requiere referencia médica" : "Medicamentos recomendados · " + datos.recomendados.length;
+      return datos.requiere_referencia ? "Se requiere referencia médica" :
+        datos.recomendados.map(m => m.nombre).join(" · ") || "Sin medicamentos recomendados";
     case "bitacora": return "Acciones registradas · " + (datos.total ?? datos.length);
-    case "contradicciones": return "Contradicciones detectadas · " + datos.length;
-    case "exclusiones": return "Candidatas descartadas · " + datos.length;
-    case "criterios": return "Cumplen los criterios · " + datos.filter(c => c.cumple).length;
+    case "contradicciones":
+      return datos.length ? datos.length + " detectadas · " + datos[0].a + " ↔ " + datos[0].b : "Sin contradicciones";
+    case "exclusiones": return datos.map(x => x.enfermedad + " por " + x.evidencia).join(" · ") || "Sin descartes";
+    case "criterios": {
+      const cumplen = datos.filter(c => c.cumple);
+      return ["Cumplen " + cumplen.length + " de " + datos.length, ...cumplen.map(c => c.texto)].join(" · ");
+    }
+    case "linea-temporal": return datos.map(t => "Día " + (t.dia ?? "?") + " · " + t.texto).join(" / ") || "Sin registros";
     case "probabilidades": return datos.map(p => p.texto + " (" + p.puntaje + ")").join(" · ");
     case "examen": return datos.filter(e => e.estado === "presente").map(e => e.texto).join(" · ") || "Sin hallazgos presentes";
     default: return datos.map(x => x.texto || x.conclusion).join(" · ") || "Sin registros";

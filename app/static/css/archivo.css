@@ -59,3 +59,40 @@
   .ilustracion .retrato { height: 212px; }
   .caso { min-height: 465px; }
 }
+
+/* Postales del archivo personal */
+.volver-archivo { font-weight: 700; text-underline-offset: .3em; }
+.lista-consultas {
+  display: grid; gap: 1.6rem; padding: 0; margin: 0; list-style: none;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.postal {
+  --timbre: #994321;
+  display: grid; grid-template-columns: 33% 1fr auto; grid-template-rows: auto auto 1fr auto;
+  gap: .75rem 1.2rem; min-height: 17rem; height: 100%; padding: 1rem 1.3rem 1rem 1rem;
+  background: #fffaec url("../img/papel.svg"); color: var(--tinta); text-decoration: none;
+  border: 1px solid #b8a883; box-shadow: 0 3px #ded2b4, 0 4px #aea17f, 0 9px 16px #43290d1c;
+  transition: transform .2s; animation: repartir .35s backwards;
+}
+.postal:hover { transform: translateY(-4px); }
+.resuelta { --timbre: var(--primario); }
+.foto-postal { grid-row: 1/-1; position: relative; }
+.foto-postal .retrato { position: absolute; width: 100%; height: 100%; border-radius: 0; }
+.foto-postal::after { content: ""; position: absolute; inset: 5px; border: 1px solid #ffeac79c; }
+.franqueo, .sello-postal { align-self: center; font: 700 .78rem Oswald,sans-serif; text-transform: uppercase; letter-spacing: .09em; }
+.franqueo span { display: block; color: var(--tinta-suave); font-size: .7rem; }
+.sello-postal { border: 3px double; padding: .28rem .52rem; transform: rotate(-5deg); color: var(--timbre); }
+.postal strong, .motivo-postal, .pie-postal { grid-column: 2/-1; }
+.postal strong { font: bold 1.6rem/1.12 Georgia,serif; letter-spacing: -.035em; }
+.motivo-postal { color: #46514a; line-height: 1.5rem; background: repeating-linear-gradient(transparent 0 23px,#daceb6 23px 24px); }
+.pie-postal { display: flex; justify-content: space-between; color: var(--timbre); font-weight: bold; }
+@media (max-width: 965px) {
+  .lista-consultas { grid-template-columns: 1fr; }
+}
+@media (max-width: 550px) {
+  .postal { grid-template-columns: 30% 1fr; gap: .7rem; padding: .85rem; }
+  .foto-postal { grid-row: 1/4; }
+  .sello-postal { justify-self: start; font-size: .7rem; }
+  .postal strong { font-size: 1.3rem; }
+  .motivo-postal,.pie-postal { grid-column: 1/-1; }
+}

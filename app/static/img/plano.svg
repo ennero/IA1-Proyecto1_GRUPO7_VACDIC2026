@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none" stroke="#866335">
+  <defs>
+    <pattern id="calles" width="102" height="74" patternUnits="userSpaceOnUse">
+      <path d="M3 3h37v21H3zM45 3h54v21H45zM3 29h63v16H3zM71 29h28v42H71zM3 50h22v21H3zM30 50h36v21H30z"/>
+      <path stroke-width=".5" d="M3 14h37M11 3v21M19 3v21M33 3v21M45 18h54M71 3v21M55 3v21M3 38h63M14 29v16M48 29v16M71 57h28M71 42h28M49 50v21"/>
+    </pattern>
+    <g id="alfiler" fill="#972c18" stroke="#972c18">
+      <circle r="7"/><circle r="20" fill="none" stroke-width="2"/>
+      <ellipse rx="26" ry="19" transform="rotate(-28)" fill="none"/>
+    </g>
+    <g id="hospital"><path fill="#26574e" stroke="none" d="M-6-18H6V-6H18V6H6V18H-6V6H-18V-6H-6Z"/></g>
+  </defs>
+  <g transform="rotate(-12 450 360)">
+    <path fill="url(#calles)" d="M0 0H900V180Q625 120 462 304T0 443Z"/>
+    <path fill="url(#calles)" d="M0 0H900V350H0Z" transform="translate(10 475) rotate(-17)"/>
+    <path stroke-width="15" stroke="#35746f" d="M0 453Q300 470 464 315T900 195"/>
+    <path stroke-width="4" d="M0 220H420L618 0M142 0V220L261 439M535 222L697 358 900 297M-10 606L900 330"/>
+    <path stroke-width="2" stroke-dasharray="8 5" d="M0 228H422L630 0M549 222L698 349 900 288M-10 614L900 338"/>
+  </g>
+  <g transform="translate(664 150)" stroke-width="2">
+    <circle r="52"/><circle r="46" stroke-dasharray="1 5"/>
+    <path d="M0-69L11-11 65 0 11 11 0 69-11 11-65 0-11-11Z"/>
+    <path fill="#886332" d="M0 0V-69L11-11ZM0 0H65L11 11ZM0 0V69L-11 11ZM0 0H-65L-11-11Z"/>
+  </g>
+  <path stroke="#9d3723" stroke-width="3" d="M157 403 428 149 699 362 393 585 283 276 699 362"/>
+  <use href="#alfiler" x="157" y="403"/><use href="#alfiler" x="428" y="149"/>
+  <use href="#alfiler" x="699" y="362"/><use href="#alfiler" x="393" y="585"/>
+  <use href="#alfiler" x="283" y="276"/><use href="#hospital" x="386" y="116"/>
+  <use href="#hospital" x="737" y="395"/>
+</svg>

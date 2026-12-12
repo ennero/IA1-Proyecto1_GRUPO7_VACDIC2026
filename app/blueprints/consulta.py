@@ -57,14 +57,12 @@ def inicio():
     prolog = _prolog()
     casos = listar_casos(prolog) if prolog.ready else []
     consultas = _consultas().listar()
-    nombres = {caso["caso_id"]: caso["nombre"] for caso in casos}
     # Estado por caso (una consulta por caso): caso_id -> estado.
     estados = {c["caso_id"]: c["estado"] for c in consultas}
     return render_template(
         "inicio.html",
         casos=casos,
         consultas=consultas,
-        nombres=nombres,
         estados=estados,
         prolog_ok=prolog.ready,
         prolog_error=prolog.error,
@@ -76,11 +74,11 @@ def mis_consultas():
     """Módulo aparte: estado de los casos iniciados o completados."""
     prolog = _prolog()
     casos = listar_casos(prolog) if prolog.ready else []
-    nombres = {caso["caso_id"]: caso["nombre"] for caso in casos}
+    expedientes = {caso["caso_id"]: caso for caso in casos}
     return render_template(
         "mis_consultas.html",
         consultas=_consultas().listar(),
-        nombres=nombres,
+        expedientes=expedientes,
     )
 
 

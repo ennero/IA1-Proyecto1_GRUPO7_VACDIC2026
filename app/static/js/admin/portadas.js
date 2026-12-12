@@ -46,7 +46,7 @@ function selectorPortada(form, caso) {
       opciones.append(el("h4", {}, generica ? "Escenas de investigación" : "Retratos y estudios"));
       for (const p of libres) {
         const boton = el("button", { type: "button", "data-id": p.id, "aria-pressed": String(actual.id === p.id) },
-          el("img", { alt: "", src: p.src }), p.titulo);
+          el("img", { alt: "", loading: "lazy", decoding: "async", src: p.src }), p.titulo);
         boton.onclick = () => {
           mostrar(p.id, true);
           dialogo.close();
@@ -72,8 +72,6 @@ function selectorPortada(form, caso) {
   automatico.onclick = sugerir;
   abrir.onclick = () => intentar(() => consultar(true));
   cerrar.onclick = () => dialogo.close();
-  form.addEventListener("reset", () => queueMicrotask(sugerir));
-  form.addEventListener("actualizar-portadas", () => intentar(() => consultar()));
   if (caso) mostrar(caso.portada, true);
   else sugerir();
 }

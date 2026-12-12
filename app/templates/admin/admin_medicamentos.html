@@ -1,23 +1,27 @@
 {% extends "admin/_layout.html" %}
 {% block titulo %}Medicamentos · Administración{% endblock %}
 {% block trabajo %}
-  <header class="cabecera-consulta">
-    <h2>Catálogo de medicamentos</h2>
-    <p class="motivo-consulta">Selecciona un medicamento para revisar sus indicaciones, restricciones y dosis de referencia.</p>
+  <header class="panel-cabecera">
+    <div>
+      <h2>Catálogo de medicamentos</h2>
+      <p class="motivo-consulta">Selecciona un medicamento para revisar sus indicaciones, restricciones y dosis de referencia.</p>
+    </div>
+    <button class="boton-admin boton-primario alta" type="button" aria-haspopup="dialog" id="nuevo" data-alta>Nuevo medicamento</button>
   </header>
   <div id="aviso" class="aviso-admin" hidden></div>
 
   <div class="admin-rejilla">
     <aside class="panel">
       <h3>Medicamentos</h3>
-      <button class="boton-admin boton-primario" type="button" id="nuevo">Nuevo medicamento</button>
-      <label class="filtro" for="filtro"><input id="filtro" type="search" placeholder="Buscar por nombre, principio o familia" autocomplete="off"></label>
+      <label class="filtro" for="filtro"><input id="filtro" type="search" placeholder="Buscar medicamento" aria-label="Buscar por nombre, principio o familia" autocomplete="off"></label>
       <p class="sub" id="conteo" aria-live="polite"></p>
       <ul class="admin-lista" id="lista"></ul>
     </aside>
     <section class="panel" id="editor"></section>
   </div>
 
-  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/admin/admin_medicamentos.js') }}"></script>
+  {% for archivo in ['admin', 'buscador', 'admin_medicamentos', 'admin_enfermedades', 'catalogos'] %}
+    <script src="{{ url_for('static', filename='js/admin/' ~ archivo ~ '.js') }}"></script>
+  {% endfor %}
+  <script>iniciarCatalogo("medicamentos");</script>
 {% endblock %}

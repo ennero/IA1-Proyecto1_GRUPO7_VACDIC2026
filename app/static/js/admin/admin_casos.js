@@ -1,133 +1,100 @@
-const OP = JSON.parse(document.getElementById("opciones").textContent);
-const DEF_CASO = [
-  { nombre: "titulo", etiqueta: "Título" },
-  { nombre: "motivo", etiqueta: "Motivo de consulta", tipo: "area" },
-  { nombre: "dificultad", etiqueta: "Dificultad", tipo: "select", opciones: OP.dificultades },
-  { nombre: "dias_evolucion", etiqueta: "Días de evolución", tipo: "number", min: 0, opcional: true },
-];
 const DEF_PACIENTE = [
   { nombre: "nombre", etiqueta: "Nombre" },
   { nombre: "edad", etiqueta: "Edad (años)", tipo: "number", min: 0 },
   { nombre: "peso_kg", etiqueta: "Peso (kg)", tipo: "number", paso: "0.1", min: 1 },
   { nombre: "sexo", etiqueta: "Sexo", tipo: "select", opciones: [["f", "Femenino"], ["m", "Masculino"]] },
   { nombre: "embarazo", etiqueta: "Embarazo", tipo: "select", opciones: OP.embarazos },
-  { nombre: "alergias", etiqueta: "Alergias (ids separados por coma)", csv: true, ayuda: "aine, penicilinas" },
-  { nombre: "enfermedades_cronicas", etiqueta: "Enfermedades crónicas", csv: true, ayuda: "asma, hipertension" },
-  { nombre: "tratamientos_actuales", etiqueta: "Tratamiento actual", csv: true, ayuda: "enalapril" },
-];
-const SECCIONES = [
-  { clave: "evidencias", titulo: "Evidencias (síntomas, signos y pruebas)", id: "evidencia_id", minimo: 10,
-    defs: [
-      { nombre: "evidencia_id", etiqueta: "Identificador", ayuda: "dolor_retroocular" },
-      { nombre: "tipo", etiqueta: "Tipo", tipo: "select", opciones: OP.tipos_evidencia },
-      { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: OP.estados },
-      { nombre: "dia", etiqueta: "Día de inicio", tipo: "number", min: 1, opcional: true },
-      { nombre: "texto", etiqueta: "Texto visible", opcional: true },
-      { nombre: "resultado", etiqueta: "Resultado (solo pruebas)", tipo: "area", opcional: true },
-    ] },
-  { clave: "antecedentes", titulo: "Antecedentes y factores de riesgo", id: "antecedente_id", minimo: 5,
-    defs: [
-      { nombre: "antecedente_id", etiqueta: "Identificador", ayuda: "viaje_zona_endemica" },
-      { nombre: "tipo", etiqueta: "Tipo", tipo: "select", opciones: OP.tipos_antecedente },
-      { nombre: "texto", etiqueta: "Texto visible", opcional: true },
-    ] },
-  { clave: "declaraciones", titulo: "Declaraciones", id: "declaracion_id", minimo: 5,
-    defs: [
-      { nombre: "declaracion_id", etiqueta: "Identificador", ayuda: "decl_niega_viaje" },
-      { nombre: "emisor", etiqueta: "Emisor", tipo: "select", opciones: OP.emisores },
-      { nombre: "sobre", etiqueta: "Sobre (evidencia o antecedente)" },
-      { nombre: "valor", etiqueta: "Valor", tipo: "select", opciones: OP.valores },
-      { nombre: "texto", etiqueta: "Lo que dice", tipo: "area", opcional: true },
-    ] },
+  { nombre: "alergias", etiqueta: "Alergias", csv: true, ayuda: "aine, penicilinas" },
+  { nombre: "enfermedades_cronicas", grupo: "condiciones", etiqueta: "Enfermedades crónicas", csv: true, ayuda: "asma, hipertension" },
+  { nombre: "tratamientos_actuales", grupo: "sustancias", etiqueta: "Tratamiento actual", csv: true, ayuda: "enalapril" },
 ];
 
-let casoActual = null;
-let enfermedades = [];
-let conocidos = { evidencias: [], antecedentes: [] };
+const editor = document.getElementById("editor");
+const filtro = document.getElementById("filtro");
+let casos = [], activo, revision = 0;
+function listar() {
+  const texto = normalizarBusqueda(filtro.value);
+  document.getElementById("lista-casos").replaceChildren(...casos
+    .filter(c => normalizarBusqueda(c.titulo + " " + c.caso_id).includes(texto))
+    .map(c => el("li", {}, el("button", {
+      clase: "boton-admin" + (activo === c.caso_id ? " activo" : ""), type: "button",
+      onclick: () => intentar(() => abrir(c.caso_id)),
+    }, c.titulo, el("span", { clase: c.faltantes.length ? "faltantes" : "completo", title: c.faltantes.join(", ") },
+      c.faltantes.length ? "Pendiente · " + c.faltantes.length + " requisitos" : "Cumple los mínimos")))));
+}
+filtro.oninput = listar;
+document.getElementById("nuevo").onclick = () => nuevoCaso(async c => {
+  filtro.value = "";
+  await cargar(c.caso_id);
+});
 
-const base = () => `/api/admin/casos/${casoActual.caso_id}`;
-
-async function cargarLista() {
-  const casos = await api("/api/admin/casos");
-  document.getElementById("form-nuevo").dispatchEvent(new Event("actualizar-portadas"));
-  document.getElementById("lista-casos").replaceChildren(...casos.map((c) =>
-    el("li", {}, el("button", {
-      clase: "boton-admin" + (casoActual && casoActual.caso_id === c.caso_id ? " activo" : ""),
-      type: "button", onclick: () => abrir(c.caso_id),
-    }, c.titulo,
-      el("span", { clase: c.faltantes.length ? "faltantes" : "completo" },
-        c.faltantes.length ? `Falta: ${c.faltantes.join("; ")}` : "Cumple los mínimos")))));
+async function cargar(id) {
+  casos = await api("/api/admin/casos");
+  await abrir(id || casos[0]?.caso_id);
 }
 
-async function abrir(casoId) {
-  await intentar(async () => {
-    conocidos = await api("/api/admin/ids-conocidos");
-    casoActual = await api(`/api/admin/casos/${casoId}`);
-    await cargarLista();
-    dibujar();
+async function abrir(id, solo = null) {
+  const turno = ++revision;
+  if (!id) {
+    listar();
+    editor.replaceChildren(el("p", { clase: "panel" }, "Crea un caso para empezar."));
+    return;
+  }
+  const base = rutaCaso(id);
+  const [caso, conocidos, enfermedades, lista] = await Promise.all([
+    api(base), api("/api/admin/ids-conocidos"), api("/api/admin/enfermedades"),
+    solo && api("/api/admin/casos"),
+  ]);
+  if (turno !== revision) return;
+  if (lista) casos = lista;
+  activo = id;
+  listar();
+  const actualizar = clave => abrir(id, clave);
+  const paneles = [
+    ["datos", "Datos del caso", caso.caso_id, () => datosCaso(caso, actualizar)],
+    ["paciente", "Paciente", caso.paciente?.nombre || "Pendiente", () => paciente(caso, conocidos, actualizar)],
+    ["candidatas", "Enfermedades candidatas", 4, () => candidatas(caso, enfermedades, actualizar)],
+    ["evidencias", "Síntomas, signos y pruebas", 10, () => registros(caso, "evidencias", actualizar)],
+    ["antecedentes", "Antecedentes", 5, () => registros(caso, "antecedentes", actualizar)],
+    ["declaraciones", "Declaraciones", 5, () => registros(caso, "declaraciones", actualizar)],
+  ];
+  if (!solo) editor.replaceChildren();
+  paneles.forEach(([clave, titulo, meta, dibujar], i) => {
+    const minimo = typeof meta === "number";
+    const estado = minimo ? caso[clave].length + " / " + meta + " mín." : meta;
+    const resumen = [el("b", {}, "0" + (i + 1)), el("span", {}, titulo),
+      el("small", { clase: minimo && caso[clave].length < meta ? "pendiente" : "" }, estado)];
+    const anterior = editor.children[i];
+    // Mantener los borradores de otras secciones al guardar una de ellas.
+    if (anterior && solo !== clave && ["datos", "paciente"].includes(clave)) return;
+    const panel = pliegue("expediente", resumen, dibujar(), anterior ? anterior.open : i === 0);
+    if (anterior) anterior.replaceWith(panel);
+    else editor.append(panel);
   });
 }
 
-async function refrescar(mensaje) {
-  conocidos = await api("/api/admin/ids-conocidos");
-  casoActual = await api(`/api/admin/casos/${casoActual.caso_id}`);
-  await cargarLista();
-  dibujar();
-  if (mensaje) aviso(mensaje);
-}
-
-function formularioNuevo() {
-  const defs = [{ nombre: "caso_id", etiqueta: "Identificador del caso", ayuda: "caso_nuevo" }, ...DEF_CASO];
-  const f = el("form", { clase: "admin-formulario", style: "grid-template-columns:1fr" },
-    el("h3", {}, "Nuevo caso"), defs.map((d) => campo(d, d.nombre === "dificultad" ? "basico" : "")),
-    el("div", { clase: "admin-botones" }, el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Crear caso")));
-  selectorPortada(f, null);
-  f.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    intentar(async () => {
-      const creado = await api("/api/admin/casos", "POST", { ...leerFormulario(f, defs), portada: f.elements.portada.value });
-      f.reset();
-      await abrir(creado.caso_id);
-      aviso("Caso creado. Completa paciente, candidatas, evidencias, antecedentes y declaraciones.");
-    });
-  });
-  const viejo = document.getElementById("form-nuevo");
-  viejo.replaceWith(Object.assign(f, { id: "form-nuevo" }));
-}
-
-function bloqueDatos() {
-  const f = el("form", { clase: "admin-formulario" }, DEF_CASO.map((d) => campo(d, casoActual[d.nombre])),
+function datosCaso(caso, actualizar) {
+  const f = el("form", { clase: "admin-formulario datos-caso" }, DEF_CASO.map(d => campo(d, caso[d.nombre])),
     el("div", { clase: "admin-botones" },
       el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Guardar datos del caso"),
-      el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: eliminarCaso }, "Eliminar caso")));
-  selectorPortada(f, casoActual);
-  f.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    intentar(async () => {
-      await api(base(), "PUT", { ...leerFormulario(f, DEF_CASO), portada: f.elements.portada.value });
-      await refrescar("Datos del caso guardados.");
-    });
+      el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: () => intentar(async () => {
+        if (!confirm("¿Eliminar «" + caso.titulo + "» con todos sus datos? No se puede deshacer.")) return;
+        await api(rutaCaso(caso.caso_id), "DELETE");
+        await cargar();
+        aviso("Caso eliminado.");
+      }) }, "Eliminar caso")));
+  selectorPortada(f, caso);
+  alGuardar(f, async () => {
+    await api(rutaCaso(caso.caso_id), "PUT", { ...leerFormulario(f, DEF_CASO), portada: f.elements.portada.value });
+    if (activo === caso.caso_id) await actualizar("datos");
+    aviso("Datos del caso guardados.");
   });
-  return el("section", { clase: "panel" }, el("h3", {}, `${casoActual.titulo} · ${casoActual.caso_id}`), f);
+  return f;
 }
 
-function eliminarCaso() {
-  if (!confirm(`¿Eliminar el caso ${casoActual.caso_id} con todos sus datos? No se puede deshacer.`)) return;
-  intentar(async () => {
-    await api(base(), "DELETE");
-    casoActual = null;
-    document.getElementById("editor").replaceChildren(el("p", { clase: "panel cuerpo-vacio" }, "Caso eliminado."));
-    await cargarLista();
-    aviso("Caso eliminado.");
-  });
-}
-
-function bloquePaciente() {
-  const p = casoActual.paciente || {};
-  const valores = { ...p, alergias: (p.alergias || []).join(", "),
-    enfermedades_cronicas: (p.enfermedades_cronicas || []).join(", "),
-    tratamientos_actuales: (p.tratamientos_actuales || []).join(", ") };
-  const f = el("form", { clase: "admin-formulario" }, DEF_PACIENTE.map((d) => campo(d, valores[d.nombre])),
+function paciente(caso, conocidos, actualizar) {
+  const p = caso.paciente || {};
+  const f = el("form", { clase: "admin-formulario" }, DEF_PACIENTE.map(d => campoClinico(d, p[d.nombre], conocidos)),
     el("div", { clase: "admin-botones" },
       el("button", { clase: "boton-admin boton-primario", type: "submit" }, p.nombre ? "Guardar paciente" : "Registrar paciente")));
   // Sexo masculino: el embarazo no aplica, queda fijo y bloqueado.
@@ -141,109 +108,59 @@ function bloquePaciente() {
   };
   selSexo.addEventListener("change", ajustarEmbarazo);
   if (selSexo.value === "m") ajustarEmbarazo();   // paciente ya guardado como masculino
-  f.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    intentar(async () => {
-      await api(`${base()}/paciente`, "PUT", leerFormulario(f, DEF_PACIENTE));
-      await refrescar("Paciente guardado.");
-    });
+  alGuardar(f, async () => {
+    await api(rutaCaso(caso.caso_id) + "/paciente", "PUT", leerFormulario(f, DEF_PACIENTE));
+    if (activo === caso.caso_id) await actualizar("paciente");
+    aviso("Paciente guardado.");
   });
-  return el("section", { clase: "panel admin-seccion" }, el("h3", {}, "Paciente"), f);
+  return f;
 }
 
-function bloqueCandidatas() {
-  const usadas = new Set(casoActual.candidatas.map((c) => c.enfermedad));
-  const libres = enfermedades.filter((e) => !usadas.has(e.enfermedad)).map((e) => [e.enfermedad, e.nombre]);
+function candidatas(caso, enfermedades, actualizar) {
+  const ruta = rutaCaso(caso.caso_id) + "/candidatas";
+  const usadas = new Set(caso.candidatas.map(c => c.enfermedad));
+  const opciones = enfermedades.filter(e => !usadas.has(e.enfermedad)).map(e => ({ id: e.enfermedad, nombre: e.nombre }));
+  const nueva = enlaceCatalogo("enfermedades");
   const f = el("form", { clase: "admin-formulario" },
-    campo({ nombre: "enfermedad", etiqueta: "Agregar enfermedad candidata", tipo: "select", opciones: libres }, ""),
-    el("div", { clase: "admin-botones" }, el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Agregar")));
-  f.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    intentar(async () => {
-      await api(`${base()}/candidatas`, "POST", { enfermedad: f.elements.enfermedad.value });
-      await refrescar("Candidata agregada.");
-    });
+    referencia("Agregar enfermedad candidata", () => opciones, null, null, elegir => [
+      { nombre: "＋ " + nueva.titulo, accion: () => nueva.abrir(item => { opciones.push(item); elegir(item); }) },
+    ], "enfermedad"),
+    el("button", { clase: "boton-admin boton-primario", type: "submit" }, "Agregar"));
+  alGuardar(f, async () => {
+    const enfermedad = f.elements.enfermedad.valor();
+    if (!enfermedad) throw new Error("Elige una enfermedad del catálogo.");
+    await api(ruta, "POST", { enfermedad });
+    await actualizar("candidatas");
+    aviso("Candidata agregada.");
   });
-  return el("section", { clase: "panel admin-seccion" },
-    el("h3", {}, `Enfermedades candidatas (${casoActual.candidatas.length}/4 mínimo)`),
-    el("table", { clase: "admin-tabla" }, el("tbody", {}, casoActual.candidatas.map((c) =>
+  return el("div", {}, f, el("div", { clase: "tabla-scroll" },
+    el("table", { clase: "admin-tabla" }, el("tbody", {}, caso.candidatas.map(c =>
       el("tr", {}, el("td", {}, c.nombre), el("td", {}, el("code", {}, c.enfermedad)),
         el("td", {}, el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: () => intentar(async () => {
-          await api(`${base()}/candidatas/${c.enfermedad}`, "DELETE");
-          await refrescar("Candidata eliminada.");
-        }) }, "Quitar")))))), f);
+          await api(ruta + "/" + c.enfermedad, "DELETE");
+          await actualizar("candidatas");
+          aviso("Candidata eliminada.");
+        }) }, "Quitar"))))))));
 }
 
-function bloqueSeccion(sec) {
-  const lista = casoActual[sec.clave];
-  let editando = null;
-  const contenedor = el("section", { clase: "panel admin-seccion" });
-  const crearCampo = (d, valor) => {
-    const def = { ...d, soloLectura: editando && d.nombre === sec.id };
-    if (d.nombre === sec.id && (sec.clave === "evidencias" || sec.clave === "antecedentes")) {
-      // Sugiere ids que ya existen y avisa si el id es nuevo (no influiría en el diagnóstico).
-      return campoConSugerencias(def, valor, conocidos[sec.clave], true);
-    }
-    if (sec.clave === "declaraciones" && d.nombre === "sobre") {
-      return campoSelectAgrupado(def, valor, [
-        { titulo: "Evidencias del caso", items: casoActual.evidencias.map((e) => ({ id: e.evidencia_id, nombre: e.texto || "" })) },
-        { titulo: "Antecedentes del caso", items: casoActual.antecedentes.map((a) => ({ id: a.antecedente_id, nombre: a.texto || "" })) },
-      ]);
-    }
-    return campo(def, valor);
-  };
-  const dibujarForm = () => {
-    const conExistentes = !editando && (sec.clave === "evidencias" || sec.clave === "antecedentes");
-    const existentes = conExistentes ? selectorExistentes({
-      titulo: sec.clave === "evidencias" ? "Elegir una evidencia existente" : "Elegir un antecedente existente",
-      etiqueta: "Elegir de las ya existentes…",
-      lista: conocidos[sec.clave],
-      usados: () => new Set(lista.map((i) => i[sec.id])),
-      alElegir: (x) => rellenarDesdeExistente(f, sec.id, x),
-    }) : null;
-    const f = el("form", { clase: "admin-formulario" }, existentes,
-      sec.defs.map((d) => crearCampo(d, editando ? editando[d.nombre] : (d.tipo === "select" ? undefined : ""))),
-      el("div", { clase: "admin-botones" },
-        el("button", { clase: "boton-admin boton-primario", type: "submit" }, editando ? "Guardar cambios" : "Agregar"),
-        editando && el("button", { clase: "boton-admin", type: "button", onclick: () => { editando = null; dibujarContenido(); } }, "Cancelar")));
-    f.addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      intentar(async () => {
-        const datos = leerFormulario(f, sec.defs);
-        if (editando) await api(`${base()}/${sec.clave}/${editando[sec.id]}`, "PUT", datos);
-        else await api(`${base()}/${sec.clave}`, "POST", datos);
-        await refrescar(editando ? "Cambios guardados." : "Elemento agregado.");
-      });
-    });
-    return f;
-  };
-  const dibujarContenido = () => {
-    const cols = sec.defs.filter((d) => d.nombre !== "resultado");
-    contenedor.replaceChildren(
-      el("h3", {}, `${sec.titulo} (${lista.length}/${sec.minimo} mínimo)`),
-      lista.length ? el("div", { clase: "tabla-scroll" }, el("table", { clase: "admin-tabla" },
-        el("thead", {}, el("tr", {}, cols.map((d) => el("th", {}, d.etiqueta)), el("th", {}, ""))),
-        el("tbody", {}, lista.map((item) => el("tr", {},
-          cols.map((d) => el("td", {}, item[d.nombre] ?? "")),
-          el("td", {},
-            el("button", { clase: "boton-admin", type: "button", onclick: () => { editando = item; dibujarContenido(); } }, "Editar"), " ",
-            el("button", { clase: "boton-admin boton-peligro", type: "button", onclick: () => intentar(async () => {
-              await api(`${base()}/${sec.clave}/${item[sec.id]}`, "DELETE");
-              await refrescar("Elemento eliminado.");
-            }) }, "Eliminar"))))))) : el("p", { clase: "cuerpo-vacio" }, "Todavía no hay elementos."),
-      dibujarForm());
-  };
-  dibujarContenido();
-  return contenedor;
+function registros(caso, clave, actualizar) {
+  const tipos = TIPOS_REGISTRO.filter(t => t.seccion === clave);
+  const filas = caso[clave];
+  const tipoFila = fila => tipos.find(t => !t.filtro || t.filtro(fila));
+  const editar = (tipo, fila) => intentar(() => fichaRegistro(tipo, [{ ...caso, filas }], caso.caso_id,
+    fila, () => actualizar(clave), true));
+  const eliminar = fila => intentar(async () => {
+    const id = fila[tipoFila(fila).id];
+    if (!confirm("¿Eliminar «" + id + "»?")) return;
+    await api(rutaCaso(caso.caso_id) + "/" + clave + "/" + id, "DELETE");
+    await actualizar(clave);
+    aviso("Registro eliminado.");
+  });
+  return el("div", {},
+    el("div", { clase: "altas" }, tipos.map(t => el("button", {
+      clase: "boton-admin boton-primario", type: "button", onclick: () => editar(t),
+    }, altaRegistro(t)))),
+    tablaRegistros(tipos[0].columnas, filas, fila => editar(tipoFila(fila), fila), eliminar));
 }
 
-function dibujar() {
-  document.getElementById("editor").replaceChildren(
-    bloqueDatos(), bloquePaciente(), bloqueCandidatas(), ...SECCIONES.map(bloqueSeccion));
-}
-
-intentar(async () => {
-  enfermedades = await api("/api/admin/enfermedades");
-  formularioNuevo();
-  await cargarLista();
-});
+intentar(() => cargar());

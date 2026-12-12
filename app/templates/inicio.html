@@ -25,7 +25,7 @@
     {% set est = estados.get(caso.caso_id) %}
     <li class="caso" data-dificultad="{{ caso.dificultad }}" data-caso="{{ caso.caso_id }}">
       <div class="ilustracion">
-        {{ retrato(caso.caso_id) }}
+        {{ retrato(caso.caso_id, loop.index > 3) }}
         <span class="numero">Caso {{ '%02d'|format(loop.index) }}</span>
       </div>
       <div class="caso-cuerpo">

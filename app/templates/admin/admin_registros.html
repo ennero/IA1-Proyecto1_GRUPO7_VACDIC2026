@@ -1,16 +1,25 @@
 {% extends "admin/_layout.html" %}
 {% block titulo %}{{ titulo_registro }} · Administración{% endblock %}
 {% block trabajo %}
-  <header class="cabecera-consulta">
-    <h2>{{ titulo_registro }}</h2>
-    <p class="motivo-consulta">{{ descripcion_registro }} Elige el expediente al crear un registro.</p>
+  <header class="panel-cabecera">
+    <div>
+      <h2>{{ titulo_registro }}</h2>
+      <p class="motivo-consulta">{{ descripcion_registro }} Elige el expediente al crear un registro.</p>
+    </div>
+    <button class="boton-admin boton-primario alta" type="button" aria-haspopup="dialog" id="nuevo" data-alta disabled>Nuevo registro</button>
   </header>
   <div id="aviso" class="aviso-admin" hidden></div>
 
-  <section class="panel admin-seccion" id="listado"></section>
-  <section class="panel admin-seccion" id="editor"></section>
-
-  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
-  <script>const OP = {{ opciones | tojson }}; const REGISTRO_INICIAL = {{ tipo_registro | tojson }};</script>
-  <script src="{{ url_for('static', filename='js/admin/admin_registros.js') }}"></script>
+  <section class="panel admin-seccion" id="listado">
+    <div class="panel-cabecera">
+      <div id="filtro"></div>
+      <strong id="conteo" aria-live="polite"></strong>
+    </div>
+    <div id="filas"></div>
+  </section>
+  <script>const REGISTRO_INICIAL = {{ tipo_registro | tojson }};</script>
+  <script type="application/json" id="opciones">{{ opciones | tojson }}</script>
+  {% for archivo in ['admin', 'buscador', 'portadas', 'fichas', 'admin_registros'] %}
+    <script src="{{ url_for('static', filename='js/admin/' ~ archivo ~ '.js') }}"></script>
+  {% endfor %}
 {% endblock %}

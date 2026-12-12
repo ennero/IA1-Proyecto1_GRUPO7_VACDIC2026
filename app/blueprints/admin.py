@@ -262,8 +262,7 @@ def pagina_admin():
     return render_template("admin/admin_inicio.html", seccion_activa="panel")
 
 
-@bp.get("/admin/casos")
-def pagina_casos():
+def _opciones_casos():
     opciones = _opciones()
     opciones["portadas"] = [
         {"id": clave, "titulo": titulo, "generica": not claves, "src": url_for("static", filename=archivo(clave))}
@@ -272,7 +271,12 @@ def pagina_casos():
     opciones["originales"] = {
         clave: url_for("static", filename=archivo(clave)) for clave in ORIGINALES
     }
-    return render_template("admin/admin_casos.html", opciones=opciones, seccion_activa="casos")
+    return opciones
+
+
+@bp.get("/admin/casos")
+def pagina_casos():
+    return render_template("admin/admin_casos.html", opciones=_opciones_casos(), seccion_activa="casos")
 
 
 _REGISTROS = {
@@ -286,7 +290,7 @@ _REGISTROS = {
 def _pagina_registro(tipo):
     titulo, descripcion = _REGISTROS[tipo]
     return render_template(
-        "admin/admin_registros.html", opciones=_opciones(), seccion_activa=tipo,
+        "admin/admin_registros.html", opciones=_opciones_casos(), seccion_activa=tipo,
         tipo_registro=tipo, titulo_registro=titulo, descripcion_registro=descripcion,
     )
 
@@ -355,6 +359,11 @@ def api_ids_conocidos():
 def api_sugerir_portada():
     titulo = request.args.get("titulo", "")[:120]
     return ok(_admin().sugerir_portada(titulo, request.args.get("caso_id")))
+
+
+@bp.get("/api/admin/registros/<seccion>")
+def api_registros(seccion):
+    return ok(_admin().registros_por_caso(seccion))
 
 
 @bp.get("/api/admin/casos")

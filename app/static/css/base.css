@@ -53,37 +53,6 @@ h1, h2, h3, h4 {
   max-width: 1180px;
 }
 
-/* --- Mis consultas --- */
-.lista-consultas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: .5rem;
-}
-.lista-consultas li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 4px;
-  padding: .7rem 1rem;
-  box-shadow: var(--sombra), var(--relieve);
-  transition: transform .15s ease;
-}
-.lista-consultas li:hover { transform: translateX(3px); }
-.lista-consultas a { text-decoration: none; color: var(--primario); font-weight: 600; }
-.lista-consultas a:hover { text-decoration: underline; }
-.etiqueta-estado {
-  font-size: .75rem;
-  font-weight: 700;
-  padding: .15rem .6rem;
-  border-radius: 2px;
-}
-.etiqueta-estado.iniciada   { background: #fbf0dc; color: var(--medio); }
-.etiqueta-estado.completada { background: #e7f4ec; color: var(--facil); }
 .vacio { color: var(--tinta-suave); }
 
 /* --- Panel genérico (página de consulta) --- */
@@ -169,8 +138,6 @@ body {
   min-height: 86px; border-block: 3px solid transparent; font: 600 .85rem/1.2 var(--fuente-cuerpo); }
 .barra-nav .icono { width: 28px; height: 28px; stroke-width: 1.55; }
 .enlace-nav:hover, .enlace-nav[aria-current] { color: #f5c779; border-bottom-color: currentColor; }
-.lista-consultas { max-width: 850px; }
-.lista-consultas a { flex: 1; font-size: 1.1rem; }
 .retrato { width: 58px; height: 64px; object-fit: cover; object-position: center 34%; border-radius: 3px; }
 .reservado { display: grid; place-items: center; background: #214947; color: #f4c679; font-size: 2em; }
 @media (max-width: 740px) {
@@ -179,8 +146,6 @@ body {
   .enlace-nav { min-height: 68px; font-size: .78rem; min-width: 0; }
   .barra-nav .icono { width: 23px; height: 23px; }
   .barra-nav { gap: 1.1rem; width: min(100%, 340px); justify-content: space-evenly; }
-
-  .lista-consultas li { gap: .5rem; padding: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -223,4 +188,17 @@ body:has(dialog[open]) { overflow: hidden; }
   body::before { background-size: auto 100%; background-position: 10% 50%; }
   body:has(.archivo)::before { opacity: .36; }
   body:has(.admin-ancho) .barra-superior { padding-inline: 4%; }
+}
+
+@media screen {
+  body::after {
+    content: ""; position: fixed; inset: 5% 0 0; z-index: -1; pointer-events: none;
+    background: url("../img/plano.svg") center / min(90vw, 1260px) auto no-repeat;
+    mask-image: radial-gradient(ellipse, black 34%, transparent 72%);
+    opacity: .16;
+  }
+  body:has(.admin-ancho,.contenedor-ancho)::after { opacity: .1; }
+  @media (max-width: 740px) {
+    body::after { background-size: auto 80%; }
+  }
 }

@@ -1,27 +1,34 @@
 {% from "_retrato.html" import retrato %}
 {% extends "base.html" %}
 {% block titulo %}Mis consultas · Logic Detective{% endblock %}
+{% block clase_main %}contenedor-medio historial{% endblock %}
 {% block contenido %}
-  <p class="volver"><a href="/">← Volver al inicio</a></p>
-
-  <header class="cabecera-consulta">
-    <h2>Mis consultas</h2>
-    <p class="motivo-consulta">Estado de los casos que has iniciado o completado.</p>
+  <header class="portada">
+    <div>
+      <h1>Mis consultas</h1>
+      <p>{{ 'Retoma una investigación o revisa un caso resuelto.' if consultas else 'Todavía no has iniciado ninguna consulta.' }}</p>
+    </div>
+    <a href="/" class="volver-archivo">Ver todos los casos →</a>
   </header>
-
   {% if consultas %}
   <ul class="lista-consultas">
     {% for c in consultas %}
+    {% set caso = expedientes.get(c.caso_id, {}) %}
+    {% set completa = c.estado == 'completada' %}
     <li>
-      {{ retrato(c.caso_id) }}
-      <a href="/consulta/{{ c.consulta_id }}">{{ nombres.get(c.caso_id, c.caso_id) }}</a>
-      <span class="etiqueta-estado {{ 'completada' if c.estado == 'completada' else 'iniciada' }}">
-        {{ 'Completada' if c.estado == 'completada' else 'En curso' }}
-      </span>
+      <a class="postal {{ 'resuelta' if completa }}" href="/consulta/{{ c.consulta_id }}">
+        <span class="foto-postal">{{ retrato(c.caso_id, loop.index > 3) }}</span>
+        <span class="franqueo">
+          Consulta N.º {{ '%02d'|format(c.consulta_id) }}
+          <span>{{ caso.dificultad_texto }}</span>
+        </span>
+        <span class="sello-postal">{{ 'Completada' if completa else 'En curso' }}</span>
+        <strong>{{ caso.nombre or c.caso_id }}</strong>
+        <span class="motivo-postal">{{ caso.motivo }}</span>
+        <span class="pie-postal">{{ 'Revisar expediente' if completa else 'Continuar consulta' }} <span>→</span></span>
+      </a>
     </li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p class="vacio">Todavía no has iniciado ninguna consulta. Elige un caso en el inicio para empezar.</p>
   {% endif %}
 {% endblock %}

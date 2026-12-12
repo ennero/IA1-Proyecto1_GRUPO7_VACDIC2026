@@ -181,9 +181,7 @@
 .selector-opcion + .selector-opcion { border-left: 1px solid var(--borde); }
 .selector-opcion:hover { background: #eee9dd; }
 .selector-opcion.activa { background: var(--primario); color: #fff; }
-.chips-existentes { flex: 1; font: inherit; padding: .6rem; border: 1px solid var(--borde); border-radius: 3px; background: #fffdf6; }
 .campo-ancho { grid-column: 1 / -1; }
-.campo-ancho .chips-existentes { width: 100%; font-weight: 400; }
 .admin-rejilla > *, .campo, .campo select { min-width: 0; }
 @media (max-width: 560px) {
   .admin-rejilla { grid-template-columns: minmax(0,1fr); }
@@ -267,13 +265,12 @@
   margin: 0 0 .9rem; font-size: 1.32rem; letter-spacing: -.025em;
   padding-bottom: .7rem; border-bottom: 1px dashed #bcac8a;
 }
-.admin-rejilla aside > .boton-primario { width: 100%; }
 .admin-rejilla aside .filtro input { font-size: .93rem; }
 .admin-rejilla .boton-primario, .panel-acciones .boton-admin, .login-caja .boton-primario {
   background: var(--primario-oscuro); color: #fff7e2; border-color: var(--primario-oscuro);
 }
 .boton-primario:hover, .panel-acciones .boton-admin:hover { background: var(--primario); }
-.admin-formulario { gap: .95rem; }
+.admin-formulario { gap: .85rem; }
 .admin-formulario .campo { gap: .35rem; font-size: .95rem; }
 .admin-botones { margin-top: .4rem; padding-top: 1rem; border-top: 1px dashed #bcac8a; }
 .admin-formulario :is(input,textarea,select), .filtro input { border-radius: 2px; border-color: #bbad90; }
@@ -327,18 +324,125 @@
   .estado-interno .sistema > div { flex-wrap: wrap; }
 }
 
-/* En el editor, los campos de una misma fila mantienen su alineación. */
+/* El ancho disponible depende de la barra y del catálogo abierto. */
 .admin-rejilla #editor { container-type: inline-size; }
-.ficha-medicamento { grid-template-columns: repeat(3, minmax(0,1fr)); }
-.ficha-medicamento .campo:has(textarea) { grid-column: 1/-1; }
-.ficha-medicamento textarea { resize: vertical; }
-.ficha-medicamento .admin-botones { align-self: end; }
-@container (width > 660px) {
-  .ficha-medicamento .campo:has([name="nombre"], [name="maximo_mg"]) { grid-column: span 2; }
+.etiqueta-estado {
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .15rem .6rem;
+  border-radius: 2px;
 }
-@container (max-width: 660px) {
-  .ficha-medicamento { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.etiqueta-estado.iniciada   { background: #fbf0dc; color: var(--medio); }
+.etiqueta-estado.completada { background: #e7f4ec; color: var(--facil); }
+
+/* Expedientes y altas */
+.alta::before,.altas button::before { content: "＋"; margin-right: .45em; }
+.alta { padding: .62rem 1.1rem; }
+.altas { display: flex; gap: .6rem; flex-wrap: wrap; }
+#listado #filtro { width: min(100%, 28rem); }
+#listado .panel-cabecera,.altas { margin-bottom: 1rem; }
+.admin-tabla thead { background: #e8e2d1; }
+.admin-tabla th { position: sticky; top: 0; background: inherit; }
+.admin-tabla thead tr { background: inherit; }
+.admin-tabla td { vertical-align: middle; }
+.admin-tabla td:last-child,.admin-tabla th:last-child { text-align: right; }
+.admin-tabla tbody tr:hover { background: #f4ecd9; }
+.tabla-scroll { max-height: 60dvh; scrollbar-width: thin; }
+.admin-formulario .campo { grid-template-columns: minmax(0,1fr); }
+.admin-formulario .campo:has([name=texto]) { grid-column: 1/-1; }
+@container (width > 540px) {
+  #form-nuevo,.ficha-medicamento,.admin-formulario:has(> .campo > [name=enfermedad]) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .datos-caso { grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); }
 }
-@container (max-width: 435px) {
-  .ficha-medicamento { grid-template-columns: minmax(0,1fr); }
+@container (width > 640px) {
+  .datos-caso .portada-editor { grid-column: 1/3; }
+  .datos-caso .admin-botones { grid-column: 3; align-self: stretch; flex-direction: column; }
+  .datos-caso .admin-botones .boton-admin { padding: .4rem .3rem; }
+  .expediente .pliegue > summary { padding-block: .76rem; }
 }
+.campo :is(input,textarea,select) { max-width: 100%; min-width: 0; color: var(--tinta); }
+.campo:has(textarea) { grid-column: 1/-1; }
+.campo textarea { resize: vertical; min-height: 4.4rem; max-height: 38dvh; }
+.admin-formulario:has(> .pliegue) { grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.expediente { display: grid; gap: .65rem; }
+.pliegue {
+  min-width: 0; background: #fffaf0 url("../img/papel.svg");
+  border: 1px solid #b9ab8c; border-radius: 2px; box-shadow: 0 2px #d7c9a9;
+}
+.pliegue > summary {
+  display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem;
+  font: bold 1.1rem/1.2 Georgia,serif; cursor: pointer; list-style: none;
+}
+.pliegue summary::-webkit-details-marker { display: none; }
+.pliegue > summary::after {
+  content: ""; width: .45rem; height: .45rem; flex: none; border: solid currentColor;
+  border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -.2rem .3rem 0 auto;
+}
+.pliegue[open] > summary::after { transform: rotate(225deg); margin-top: .3rem; }
+.pliegue > summary:hover { background: #eee6d3; }
+.pliegue[open] > summary { background: var(--primario-oscuro) url("../img/papel.svg"); color: var(--superficie); }
+.pliegue summary b { font: bold .94rem Oswald, sans-serif; color: #985322; }
+.pliegue summary small { margin-left: auto; font: 600 .88rem var(--fuente-cuerpo); color: var(--primario); }
+.pliegue summary .pendiente { color: var(--medio); }
+.pliegue[open] summary :is(b,small) { color: #ffd692; }
+.expediente summary::after { margin-left: 0; }
+.pliegue > :not(summary) { padding: 1rem; margin: 0; }
+.pliegue .admin-botones { padding-top: .75rem; margin-top: 0; }
+.pliegue .portada-editor { border-bottom: 0; padding-bottom: 0; }
+.pliegue .portada-editor > img { width: 65px; height: 85px; }
+.pliegue .tabla-scroll { max-height: 40dvh; margin-top: .7rem; }
+.pliegue .admin-formulario { margin-top: 0; }
+.ficha-dialogo {
+  width: min(780px,96vw); max-width: calc(100% - 1.4rem); max-height: 90dvh;
+  padding: 0; background: #fffaf0 url("../img/papel.svg"); color: var(--tinta);
+  border: 1px solid #c5a86b; border-radius: 3px; box-shadow: 0 12px 38px #08131266;
+  container-type: inline-size; overscroll-behavior: contain;
+}
+.ficha-dialogo::backdrop { background: #0c2323a6; }
+.ficha-dialogo > header {
+  position: sticky; top: 0; z-index: 2; padding: .7rem 1.25rem;
+  background: var(--primario-oscuro) url("../img/papel.svg"); color: #fff5dd;
+  display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #cca869;
+}
+.ficha-dialogo h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+.ficha-dialogo > header button { font-size: 1.7rem; background: none; border: 0; color: inherit; cursor: pointer; width: 42px; height: 42px; }
+.ficha-dialogo > form { margin: 0; padding: 1.25rem; }
+.ficha-dialogo .aviso-admin { position: sticky; top: 4.4rem; width: 100%; max-width: 100%; box-shadow: none; z-index: 1; }
+.ficha-dialogo :is(input,textarea,select,summary) { scroll-margin-top: 5rem; }
+.buscador { position: relative; min-width: 0; flex: 1; }
+.buscador input { padding-right: 1.8rem; }
+.buscador::after {
+  position: absolute; right: .85rem; top: calc(50% - .3rem); content: "";
+  width: .4rem; height: .4rem; border: solid var(--primario); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+.buscador:has(input:disabled)::after { display: none; }
+.opciones {
+  position: fixed; inset: auto; margin: 0; padding: .22rem; overflow-y: auto; overscroll-behavior: contain;
+  background: #fffaf0; color: var(--tinta); border: 1px solid #9c8c68; box-shadow: 0 5px 12px #30271330;
+  font: 600 .94rem/1.28 var(--fuente-cuerpo); scrollbar-width: thin;
+}
+.opciones > * { display: block; padding: .55rem .7rem; }
+.opciones [role=option] { cursor: pointer; border-bottom: 1px solid #e7ddc5; }
+.opciones small { display: block; font-weight: 400; }
+.opciones .crear-opcion { color: var(--primario); background: #e6edde; }
+.opciones [role=option]:is(:hover,[aria-selected=true]) { color: white; background: var(--primario); }
+.chips-lista:empty,.pista:empty { display: none; }
+.chip-edit { max-width: 100%; }
+.chip-edit button { flex-shrink: 0; }
+.chips-entrada { flex-wrap: wrap; }
+.chips-entrada .buscador { flex-basis: 10rem; }
+@container (max-width: 540px) {
+  .pliegue > summary { gap: .5rem; padding: .8rem; font-size: 1rem; }
+  .expediente summary { display: grid; grid-template-columns: auto 1fr auto; }
+  .expediente summary small { grid-column: 2; margin: 0; }
+  .expediente summary::after { grid-column: 3; grid-row: 1/3; }
+  .pliegue > :not(summary),.ficha-dialogo > form { padding: .8rem; }
+  .chips-entrada:has(.selector-grupo) .buscador { flex-basis: 100%; }
+  .admin-formulario { grid-template-columns: minmax(0,1fr); }
+}
+
+#listado #conteo { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+#conteo button:disabled { opacity: .55; cursor: default; }

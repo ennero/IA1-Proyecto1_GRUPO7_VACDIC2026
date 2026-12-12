@@ -18,7 +18,7 @@ En **Examen**, cada fila muestra un síntoma o signo a la izquierda y su estado 
 
 En **Pruebas**, pulsa **Solicitar** junto a una prueba disponible. El resultado aparece en esa ventana. Usa el botón de cierre o la tecla **Esc** para dejar el hallazgo en el tablero y continuar. La marca ✓ indica qué acciones has consultado. El contador muestra cuántas cartas hay en el tablero.
 
-Selecciona **Ver detalle** para consultar una carta sin moverla. Al volver al caso, el tablero recupera el orden en que descubriste las pistas, las pruebas solicitadas y tu diagnóstico. Si el administrador actualiza los datos, las cartas reflejan la información actual. El tablero es compartido por caso en esta instalación.
+El tablero muestra hasta tres cartas por fila. Selecciona **Ver detalle** para consultar una carta sin moverla. Al volver al caso, el tablero recupera el orden en que descubriste las pistas, las pruebas solicitadas y tu diagnóstico. Si el administrador actualiza los datos, las cartas reflejan la información actual. El tablero es compartido por caso en esta instalación.
 
 ![Tablero recuperado al volver al expediente](capturas/09-tablero.webp)
 
@@ -44,7 +44,7 @@ Selecciona **Abrir informe final**. El informe reúne los datos del paciente fic
 
 ## 6. Retomar una consulta
 
-Abre **Mis consultas** desde la barra superior. Selecciona un caso para volver a él. El estado **Completada** indica que ya registraste un diagnóstico. Puedes volver a **Concluir** para abrir el informe o la bitácora.
+Abre **Mis consultas** desde la barra superior. Cada postal muestra el motivo de consulta, la dificultad y el estado del expediente. Pulsa cualquier parte de la postal para volver al tablero. El estado **Completada** indica que ya registraste un diagnóstico. Puedes volver a **Concluir** para abrir el informe o la bitácora.
 
 ![Mis consultas con un caso marcado como completado](capturas/06-mis-consultas.webp)
 
@@ -56,9 +56,19 @@ Abre **Administración** e inicia sesión. El menú de la izquierda agrupa las h
 
 ![Panel de administración](capturas/08-admin.webp)
 
+### Editar un expediente
+
+En **Casos clínicos**, elige un caso en la lista o búscalo por título. La primera sección se abre automáticamente. Pulsa un encabezado para abrir ese apartado y plegar el anterior. Puedes alternar entre secciones mientras escribes. Guarda los cambios de cada formulario antes de cambiar de caso o salir.
+
+![Seis apartados del caso y sus requisitos](capturas/13-expediente.webp)
+
+Para agregar síntomas, pruebas, antecedentes o declaraciones, pulsa el botón de alta en el encabezado de la sección. Si filtraste por caso, ese expediente ya estará seleccionado. **Editar** abre el registro en una ventana. Usa **Cancelar** para volver a la lista.
+
+Los campos con sugerencias permiten buscar por texto o identificador. Selecciona una opción con el ratón o con las flechas y **Enter**. Si el campo admite altas, puedes crear un registro desde el mismo menú. Cada alta que confirmes se guarda aunque después canceles el formulario principal.
+
 ### Elegir una portada
 
-En **Casos clínicos**, escribe el título del caso nuevo. Por ejemplo, «Dolor de oído» sugiere un retrato relacionado. La sugerencia admite tildes, plurales y algunos errores de escritura, como «Feibre». Si falta una coincidencia disponible se asigna una escena genérica libre. Con **Elegir portada** puedes escoger entre las ilustraciones disponibles de un catálogo de 50. Las portadas que usan otros casos quedan reservadas hasta que se cambien o se elimine el caso. Si cambias el título, tu elección manual se conserva. Para volver a la sugerencia automática pulsa **Sugerir por título**. Confirma con **Crear caso** o **Guardar datos del caso**.
+En **Casos clínicos**, pulsa **Nuevo caso** y escribe el título. Por ejemplo, «Dolor de oído» sugiere un retrato relacionado. La sugerencia admite tildes, plurales y algunos errores de escritura, como «Feibre». Si falta una coincidencia disponible se asigna una escena genérica libre. Con **Elegir portada** puedes escoger entre las ilustraciones disponibles de un catálogo de 50. Las portadas que usan otros casos quedan reservadas hasta que se cambien o se elimine el caso. Si cambias el título, tu elección manual se conserva. Para volver a la sugerencia automática pulsa **Sugerir por título**. Confirma con **Crear caso** o **Guardar datos del caso**.
 
 ![Galería de portadas](capturas/10-portadas.webp)
 

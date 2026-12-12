@@ -675,9 +675,6 @@ class Admin:
         for enfermedad, factor in self._filas("factor_riesgo", 2):
             anotar(usan_factor, factor, enfermedad)
 
-        ev_en_casos = {f[1] for f in self._filas("evidencia", 4)}
-        ant_en_casos = {f[1] for f in self._filas("antecedente", 3)}
-
         tipos_ev, tipos_ant = {}, {}
         for f in self._filas("evidencia", 4):
             tipos_ev.setdefault(f[1], f[2])
@@ -702,9 +699,22 @@ class Admin:
         for enfermedad, complicacion in self._filas("complicacion", 2):
             anotar(usan_complicacion, complicacion, enfermedad)
 
+        medicamentos = self._filas("medicamento", 4)
+        familias = {m[3] for m in medicamentos}
+        principios = {m[2] for m in medicamentos}
+
+        def valores(*predicados):
+            return {f[1] for predicado in predicados for f in self._filas(predicado, 2)}
+
         return {
-            "evidencias": armar(ev_en_casos | set(usan_evidencia), usan_evidencia, tipos_ev),
-            "antecedentes": armar(ant_en_casos | set(usan_factor), usan_factor, tipos_ant),
+            "familia": sorted(familias),
+            "principio_activo": sorted(principios),
+            "alergias": sorted(familias | principios | valores("alergia")),
+            "condiciones": sorted(valores("contraindicacion", "enfermedad_cronica") | set(nombres)),
+            "sustancias": sorted(principios | valores("interaccion", "tratamiento_actual")),
+            "declaraciones": armar({f[1] for f in self._filas("declaracion", 5)}, {}),
+            "evidencias": armar(set(tipos_ev) | set(usan_evidencia), usan_evidencia, tipos_ev),
+            "antecedentes": armar(set(tipos_ant) | set(usan_factor), usan_factor, tipos_ant),
             "complicaciones": armar(set(usan_complicacion), usan_complicacion),
         }
 
@@ -718,6 +728,25 @@ class Admin:
         _id(caso_id, "caso_id")
         if not self._caso_existe(caso_id):
             raise ErrorAdmin(f"El caso '{caso_id}' no existe.", 404)
+
+    def registros_por_caso(self, seccion):
+        """Lee cada predicado una vez para todo el listado, incluso con muchos casos."""
+        self._disponible()
+        lectores = {
+            "evidencias": self.listar_evidencias,
+            "antecedentes": self.listar_antecedentes,
+            "declaraciones": self.listar_declaraciones,
+        }
+        if seccion not in lectores:
+            raise ErrorAdmin("Sección desconocida.", 404)
+        filas = lectores[seccion](None, validar=False)
+        grupos = {}
+        for fila in filas:
+            grupos.setdefault(fila.pop("caso_id"), []).append(fila)
+        return [
+            {"caso_id": caso, "titulo": titulo, "filas": grupos.get(caso, [])}
+            for caso, titulo, _, _ in self._filas("caso", 4)
+        ]
 
     def listar_casos(self):
         self._disponible()
@@ -939,19 +968,21 @@ class Admin:
     def listar_evidencias(self, caso_id, validar=True):
         if validar:
             self._exigir_caso(caso_id)
+        fijos = (caso_id,) if caso_id is not None else ()
         textos = self._textos()
-        dias = {f[1]: f[2] for f in self._filas("inicio_evidencia", 3, (caso_id,))}
-        resultados = {f[1]: f[2] for f in self._filas("resultado_prueba", 3, (caso_id,))}
+        dias = {(f[0], f[1]): f[2] for f in self._filas("inicio_evidencia", 3, fijos)}
+        resultados = {(f[0], f[1]): f[2] for f in self._filas("resultado_prueba", 3, fijos)}
         return [
             {
+                **({"caso_id": f[0]} if not fijos else {}),
                 "evidencia_id": f[1],
                 "tipo": f[2],
                 "estado": f[3],
-                "dia": dias.get(f[1]),
-                "resultado": resultados.get(f[1]),
+                "dia": dias.get((f[0], f[1])),
+                "resultado": resultados.get((f[0], f[1])),
                 "texto": textos.get(f[1]),
             }
-            for f in self._filas("evidencia", 4, (caso_id,))
+            for f in self._filas("evidencia", 4, fijos)
         ]
 
     def _datos_evidencia(self, caso_id, datos):
@@ -1031,10 +1062,14 @@ class Admin:
     def listar_antecedentes(self, caso_id, validar=True):
         if validar:
             self._exigir_caso(caso_id)
+        fijos = (caso_id,) if caso_id is not None else ()
         textos = self._textos()
         return [
-            {"antecedente_id": f[1], "tipo": f[2], "texto": textos.get(f[1])}
-            for f in self._filas("antecedente", 3, (caso_id,))
+            {
+                **({"caso_id": f[0]} if not fijos else {}),
+                "antecedente_id": f[1], "tipo": f[2], "texto": textos.get(f[1]),
+            }
+            for f in self._filas("antecedente", 3, fijos)
         ]
 
     def _escribir_antecedente(self, caso_id, antecedente_id, tipo, texto):
@@ -1086,16 +1121,18 @@ class Admin:
     def listar_declaraciones(self, caso_id, validar=True):
         if validar:
             self._exigir_caso(caso_id)
+        fijos = (caso_id,) if caso_id is not None else ()
         textos = self._textos()
         return [
             {
+                **({"caso_id": f[0]} if not fijos else {}),
                 "declaracion_id": f[1],
                 "emisor": f[2],
                 "sobre": f[3],
                 "valor": f[4],
                 "texto": textos.get(f[1]),
             }
-            for f in self._filas("declaracion", 5, (caso_id,))
+            for f in self._filas("declaracion", 5, fijos)
         ]
 
     def _datos_declaracion(self, caso_id, datos):

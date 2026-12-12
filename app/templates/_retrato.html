@@ -1,3 +1,3 @@
-{% macro retrato(id) %}
-  <img class="retrato" alt="" src="{{ url_for('static', filename=archivo_portada(id)) }}">
+{% macro retrato(id, diferir=false) %}
+  <img class="retrato" {% if diferir %}decoding="async" loading="lazy"{% endif %} alt="" src="{{ url_for('static', filename=archivo_portada(id)) }}">
 {% endmacro %}

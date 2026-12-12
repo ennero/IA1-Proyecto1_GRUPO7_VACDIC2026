@@ -18,7 +18,7 @@ Aplicación que sirve la interfaz y la API de Logic Detective. Python no decide 
 | `blueprints/` | Rutas: `core.py` (salud), `consulta.py` (consulta e informe) y `admin.py` (administración). |
 | `templates/` | Plantillas Jinja2 de inicio, consulta, informe, «Mis consultas». Las vistas administrativas viven en `templates/admin/`. |
 | `static/css/` | Estilos compartidos en `base.css` y hojas de archivo, consulta, informe y administración. |
-| `static/js/` | Inicio, tablero de consulta y scripts de gestión en `admin/`. |
+| `static/js/` | Inicio, tablero y gestión en `admin/`. Los formularios clínicos comparten `fichas.js`, los catálogos comparten `catalogos.js` y las listas de sugerencias usan `buscador.js`. |
 | `static/img/`, `static/fuentes/` | Retratos ficticios, textura y fuentes locales con sus licencias. |
 
 ## Interfaz
@@ -47,6 +47,7 @@ Todas las respuestas son JSON. El contrato completo está en la sección 4.5 de 
 | `GET .../pista`, `.../tratamiento`, `.../explicacion` | Pista, tratamiento y explicación lógica. |
 | `POST .../diagnostico` | Emite el diagnóstico final. |
 | `GET .../informe`, `.../bitacora` | Informe del caso y registro de acciones. |
+| `/api/admin/registros/<seccion>` | Listado administrativo agrupado por caso de evidencias, antecedentes o declaraciones. Incluye expedientes vacíos. |
 | `/api/admin/*` | Altas, cambios y bajas de casos, medicamentos y enfermedades. Exige sesión. |
 
 ## Variables de entorno
