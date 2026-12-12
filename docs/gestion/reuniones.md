@@ -176,25 +176,25 @@ Reunión de cierre de la integración, la administración y el despliegue. Se re
 
 - **Avance:** integró el módulo administrativo con inicio de sesión y edición de casos, medicamentos y enfermedades (T1.6, #6; PR #77).
 - **Plan:** capturas del kanban al cierre de M4 y M5 (T1.7), manual de usuario (T1.8), documentación técnica (T1.9), informe de participación (T1.10), presentación (T1.11) y seguimiento de la entrega (T1.12).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I2 · Álvaro, Ingeniero de conocimiento
 
 - **Avance:** cerró la documentación de la base de conocimiento y la corrección de reglas según las pruebas (T2.8 y T2.9, #44 y #45; PR #67 y #72).
 - **Plan:** apoyo en la documentación y en las revisiones de los pull requests.
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I3 · @Yuliniclee, Desarrolladora de aplicación
 
 - **Avance:** terminó el informe final del caso con página imprimible (T3.6, #18; PR #73).
 - **Plan:** cierre de la documentación de arquitectura y API (T3.7, #19) y manual de usuario del módulo de consulta (T3.8, #20).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I4 · Enner, DevOps y QA
 
 - **Avance:** completó las pruebas de la API y el despliegue en Heroku (T4.6 y T4.7, #26 y #27; PR #74, #75 y #79) y simplificó el recorrido de la consulta (PR #76).
 - **Plan:** documentación de la arquitectura y la API (PR #78) y prueba de humo final sobre la URL pública (TC.6, #32).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 ### Acuerdos
 
@@ -220,8 +220,8 @@ Reunión de cierre del proyecto. Se revisaron los issues de M5: capturas del kan
 
 #### I1 · David Barrios, Product Owner
 
-- **Avance:** completó el manual de usuario con el módulo administrativo (#8), la documentación técnica (#9), el informe de participación (#10), la presentación (#11), las capturas del kanban (#7), el registro de reuniones (#30) y el seguimiento de la entrega (#12). Integró las mejoras de la administración (PR #86) y revisó los PR #85, #88 y #89.
-- **Plan:** sesión de transferencia de conocimiento y ensayo (#31), etiqueta `v1.0` y entrega en UEDI.
+- **Avance:** completó el manual de usuario con el módulo administrativo (#8), la documentación técnica (#9), el informe de participación (#10) y el registro de reuniones (#30). Integró las mejoras de la administración (PR #86) y revisó los PR #85, #88 y #89.
+- **Plan:** presentación del producto (#11), captura del kanban de M5 (#7), sesión de transferencia de conocimiento y ensayo (#31), seguimiento y etiqueta `v1.0` (#12) y entrega en UEDI.
 - **Bloqueos:** ninguno.
 
 #### I2 · Álvaro, Ingeniero de conocimiento
@@ -238,15 +238,15 @@ Reunión de cierre del proyecto. Se revisaron los issues de M5: capturas del kan
 
 #### I4 · Enner, DevOps y QA
 
-- **Avance:** rediseñó la consulta como archivo de investigación clínica con tablero de pistas (#87; PR #88 y #89), documentó la prueba de humo (PR #85) y completó la prueba de humo final sobre la URL pública (#32).
-- **Plan:** integración de `develop` en `main` (PR #90), comprobación del despliegue y entrega en UEDI.
+- **Avance:** rediseñó la consulta como archivo de investigación clínica con tablero de pistas (#87; PR #88 y #89) y documentó la prueba de humo (PR #85).
+- **Plan:** integración de `develop` en `main` (PR #90), comprobación del despliegue, prueba de humo final sobre la URL pública (#32) y entrega en UEDI.
 - **Bloqueos:** ninguno.
 
 ### Acuerdos
 
 - Cerrar M5 (documentación y entrega) el 12/12.
 - Integrar el PR #90 y comprobar la versión publicada antes de la entrega.
-- Los opcionales que no se completaron (#33, #34 y #35) quedan fuera de la entrega obligatoria.
+- Los opcionales que no se completaron (#33 y #34) quedan fuera de la entrega obligatoria.
 - Cada integrante entrega el proyecto de forma individual en UEDI.
 
 ### Captura de la reunión

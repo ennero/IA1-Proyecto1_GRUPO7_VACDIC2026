@@ -20,7 +20,7 @@ Responsable: I1 · Archivo: `prolog/hechos/medicamentos.pl` · 26 medicamentos �
 - `loratadina_10` por **alergia** (principio activo), con alternativa `cetirizina_10` o `fluticasona_nasal`;
 - `pseudoefedrina_60` por **interacción** con `salbutamol`, con alternativa `fluticasona_nasal`.
 
-**Acuerdos pendientes con I2:**
+**Acuerdos con I2, ya implementados en el motor:**
 - `main.pl` debe cargar `hechos/medicamentos.pl`.
 - La regla de alergia debe comparar `alergia/2` contra el principio activo **y** contra la familia.
 - `texto/2` debe incluir las condiciones, familias y tratamientos que se muestren en la interfaz.

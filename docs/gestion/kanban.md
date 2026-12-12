@@ -24,7 +24,7 @@ Este documento registra el avance del trabajo en GitHub Projects al cierre de ca
 | [M2 - Base de conocimiento](#m2---base-de-conocimiento) | 09-12-26 | Cerrado | 09-12-26 22:08 |
 | [M3 - Motor de inferencia](#m3---motor-de-inferencia) | 10-12-26 | Cerrado | 10-12-26 21:55 |
 | [M4 - Integración, administración y despliegue](#m4---integración-administración-y-despliegue) | 11-12-26 | Cerrado | 11-12-26 21:28 |
-| M5 - Documentación y entrega | 12-12-26 | En curso | Pendiente |
+| [M5 - Documentación y entrega](#m5---documentación-y-entrega) | 12-12-26 | Cerrado | 12-12-26 |
 
 ## Evolución general
 
@@ -200,3 +200,36 @@ Las tarjetas en **Hecho** pasaron de 41 a 52. En **En progreso** quedaron siete 
 ### Milestones restantes
 
 ![Milestones abiertos al cierre de M4](kanban/M4_11-12_milestones.png)
+
+---
+
+## M5 - Documentación y entrega
+
+**Fecha límite:** 12-12-26 · **Estado:** cerrado · **Avance:** 100 %
+
+### Descripción
+
+Cierre del proyecto: manual de usuario, documentación técnica, informe de participación, presentación del producto, sesión de transferencia de conocimiento, prueba de humo sobre la URL pública y entrega.
+
+### Issues completados
+
+| Issue | Tarea | Responsable |
+| :---: | :---- | :---------- |
+| #7 | T1.7 Capturas del kanban | David Barrios |
+| #8 | T1.8 Manual de usuario | David Barrios |
+| #9 | T1.9 Documentación técnica | David Barrios |
+| #10 | T1.10 Informe de participación | David Barrios |
+| #11 | T1.11 Presentación del producto | David Barrios |
+| #12 | T1.12 Seguimiento y versión v1.0 | David Barrios |
+| #20 | T3.8 Manual del módulo de consulta | @Yuliniclee |
+| #28 | T4.8 Documentación de instalación, CI/CD y pruebas | Enner |
+| #29 | T4.9 Resolución de problemas comunes | Enner |
+| #30 | TC.1 Reuniones diarias | David Barrios |
+| #31 | TC.5 Transferencia de conocimiento y ensayo | David Barrios |
+| #32 | TC.6 Prueba de humo final | Enner |
+| #35 | TO.3 Informe en PDF e historial (opcional) | @Yuliniclee |
+| #36 | TO.4 Selección aleatoria del caso (opcional) | Enner |
+
+### Estado del tablero
+
+![Tablero al cierre de M5](kanban/M5_12-12.png)

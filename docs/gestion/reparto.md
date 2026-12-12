@@ -61,10 +61,10 @@ Un milestone está cumplido cuando **todos sus issues están cerrados** en su fe
 
 | Integrante | Nombre | Rol | Responsabilidad principal |
 | :---: | :--- | :--- | :--- |
-| **I1** | _(completar)_ | **Product Owner (capitán)** | Visión del producto, backlog, milestones, tablero, coordinación, catálogo de medicamentos, módulo administrativo, manual de usuario, informe de participación y presentación |
-| **I2** | _(completar)_ | **Ingeniero(a) de conocimiento** | Fuentes médicas, casos clínicos 1 y 2, conocimiento de enfermedades y **todas** las reglas de inferencia en Prolog, documentación de la base de conocimiento |
-| **I3** | _(completar)_ | **Desarrollador(a) de aplicación** | API en Python, integración con PySwip, pantalla de inicio, módulo de consulta, bitácora, informe final del caso, diagrama de arquitectura |
-| **I4** | _(completar)_ | **DevOps y calidad (QA)** | Docker y Compose, GitHub Actions, protección de rama, caso clínico 3, pruebas automatizadas, despliegue en la nube, guía de instalación |
+| **I1** | David Barrios | **Product Owner (capitán)** | Visión del producto, backlog, milestones, tablero, coordinación, catálogo de medicamentos, módulo administrativo, manual de usuario, informe de participación y presentación |
+| **I2** | Álvaro Ceballos | **Ingeniero(a) de conocimiento** | Fuentes médicas, casos clínicos 1 y 2, conocimiento de enfermedades y **todas** las reglas de inferencia en Prolog, documentación de la base de conocimiento |
+| **I3** | Yulianne Nicole López Elias | **Desarrollador(a) de aplicación** | API en Python, integración con PySwip, pantalla de inicio, módulo de consulta, bitácora, informe final del caso, diagrama de arquitectura |
+| **I4** | Enner Mendizabal | **DevOps y calidad (QA)** | Docker y Compose, GitHub Actions, protección de rama, caso clínico 3, pruebas automatizadas, despliegue en la nube, guía de instalación |
 
 Según el enunciado: **todos programan, todos revisan PRs de sus compañeros y todos deben poder explicar cualquier parte del sistema durante la calificación.**
 
@@ -290,7 +290,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `/consulta/<consulta_id>/informe` | Informe final del caso | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
-**Persistencia.** Compose prepara PostgreSQL con un volumen local. En producción se usará Heroku Postgres. Queda pendiente que Flask use `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo. La integración se valida con las migraciones y una prueba de reinicio que confirme que Prolog vuelve a usar los hechos guardados.
+**Persistencia.** Compose prepara PostgreSQL con un volumen local. En producción se usará Heroku Postgres. Flask usa `DATABASE_URL` para guardar consultas, bitácoras y cambios del módulo administrativo. La integración se valida con una prueba de reinicio que confirme que Prolog vuelve a usar los hechos guardados.
 
 **Bitácora:** cada acción del usuario genera un registro con `fecha_hora`, `consulta_id`, `accion` (mismo nombre que el endpoint: `interrogar`, `solicitar_prueba`, `pista`…) y `detalle`.
 

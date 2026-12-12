@@ -6,13 +6,14 @@
 | --- | --- |
 | [`gestion/`](gestion/) | Planificación del equipo: [reparto](gestion/reparto.md), [informe de participación](gestion/informe_participacion.md), [kanban](gestion/kanban.md) con sus capturas y [reuniones](gestion/reuniones.md). |
 | [`conocimiento/`](conocimiento/) | Base de conocimiento: [documentación técnica](conocimiento/base_conocimiento.md), [átomos](conocimiento/atomos_base_conocimiento.md), fuentes médicas y [casos esperados](conocimiento/casos/). |
-| [`tecnica/`](tecnica/) | [Arquitectura y API](tecnica/arquitectura.md), [convenciones y contratos](tecnica/convenciones.md), [operación y QA](tecnica/operacion-y-qa.md), [prueba de humo](tecnica/entrega-m5.md) y [diagramas](tecnica/diagramas/). |
+| [`tecnica/`](tecnica/) | [Introducción y mapa](tecnica/introduccion.md), [arquitectura y API](tecnica/arquitectura.md), [convenciones y contratos](tecnica/convenciones.md), [operación y QA](tecnica/operacion-y-qa.md), [prueba de humo](tecnica/entrega-m5.md) y [diagramas](tecnica/diagramas/). |
 | [`usuario/`](usuario/) | [Manual de usuario](usuario/manual/README.md) con capturas y [solución de problemas](usuario/solucion-de-problemas.md). |
 
 ## Acceso rápido
 
 | Si necesitas… | Consulta |
 | --- | --- |
+| Conocer el contexto (sistemas expertos, MYCIN y roles) | [Introducción y mapa](tecnica/introduccion.md) |
 | Levantar la aplicación | [Instalación local](../README.md#instalación-y-ejecución) |
 | Completar un caso y guardar el informe | [Manual de usuario](usuario/manual/README.md) |
 | Resolver un problema durante un caso | [Solución de problemas](usuario/solucion-de-problemas.md) |
