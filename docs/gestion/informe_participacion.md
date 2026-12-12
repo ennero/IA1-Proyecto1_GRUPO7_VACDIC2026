@@ -12,13 +12,13 @@
 | Elaborado por | David Barrios, Product Owner (capitán) |
 | Issue asociado | [#10](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/10) (T1.10) |
 
-> **Estado del documento.** Este informe recoge el avance hasta el 11 de diciembre de 2026. Las secciones restantes se redactarán antes de la entrega del 12 de diciembre de 2026 y se indican en la sección 7.
+> **Estado del documento.** Este informe recoge el trabajo del equipo hasta el cierre del milestone M5, el 12 de diciembre de 2026.
 
 ---
 
 ## 1. Propósito
 
-Este informe cumple con el entregable «Informe de distribución del trabajo grupal» del enunciado del proyecto. Presenta a los integrantes del Grupo 7, sus roles y el porcentaje de participación de cada uno. La suma de los porcentajes es igual al 100 %. El informe completo se respaldará con evidencia verificable del repositorio: issues, pull requests, revisiones, commits y registro de reuniones.
+Este informe cumple con el entregable «Informe de distribución del trabajo grupal» del enunciado del proyecto. Presenta a los integrantes del Grupo 7, sus roles y el porcentaje de participación de cada uno. La suma de los porcentajes es igual al 100 %. El informe se respalda con evidencia verificable del repositorio: issues, pull requests, revisiones, commits y registro de reuniones.
 
 ## 2. Integrantes y roles
 
@@ -33,10 +33,10 @@ Como indica el enunciado, todos los integrantes programan, revisan los pull requ
 
 ### Resumen del aporte de cada rol
 
-- **I1 · David Barrios, Product Owner (capitán).** Definió la visión del producto y el usuario al que se dirige, redactó y priorizó el backlog, propuso los milestones y dio seguimiento al tablero kanban. Elaboró las convenciones del equipo, el catálogo de medicamentos, el diagrama de flujo y el módulo administrativo. También coordina la entrega y la documentación general: manual de usuario, documentación técnica, este informe y la presentación del producto.
+- **I1 · David Barrios, Product Owner (capitán).** Definió la visión del producto y el usuario al que se dirige, redactó y priorizó el backlog, propuso los milestones y dio seguimiento al tablero kanban. Elaboró las convenciones del equipo, el catálogo de medicamentos, el diagrama de flujo y el módulo administrativo. También coordinó la entrega y la documentación general: manual de usuario, documentación técnica, este informe y la presentación del producto.
 - **I2 · Álvaro Ceballos, Ingeniero de conocimiento.** Investigó las fuentes médicas y modeló en Prolog las enfermedades, los casos clínicos de fiebre y malestar digestivo, y las reglas de diagnóstico, contradicciones, tratamiento y explicación. Documentó la base de conocimiento y corrigió las reglas según los resultados de las pruebas.
 - **I3 · Yulianne Nicole López Elias, Desarrolladora de aplicación.** Construyó la aplicación web en Flask y su integración con Prolog mediante PySwip. Desarrolló la pantalla de inicio, el módulo de consulta (investigación y análisis), la bitácora con persistencia en PostgreSQL y el informe final del caso.
-- **I4 · Enner Mendizabal, DevOps y QA.** Configuró Docker, Docker Compose, el flujo de GitHub Actions y la preparación del despliegue. Modeló el caso respiratorio, mantiene las pruebas automatizadas y redactó la guía de instalación, operación y solución de problemas.
+- **I4 · Enner Mendizabal, DevOps y QA.** Configuró Docker, Docker Compose, el flujo de GitHub Actions y la preparación del despliegue. Modeló el caso respiratorio, mantuvo las pruebas automatizadas y redactó la guía de instalación, operación y solución de problemas.
 
 ## 3. Criterio de distribución
 
@@ -54,11 +54,11 @@ El equipo trabajó con un reparto equitativo de las actividades, definido en [`r
 
 ## 5. Actividades realizadas por integrante
 
-Estado al 11 de diciembre de 2026. Los issues en curso se completarán antes de la entrega.
+Estado al 12 de diciembre de 2026.
 
 ### 5.1 I1 · David Barrios, Product Owner
 
-Como Product Owner y capitán del grupo, definió la visión del producto y el usuario al que se dirige, organizó el backlog, los milestones y el tablero kanban, y estableció las convenciones de trabajo del equipo. También desarrolló el catálogo de medicamentos, el diagrama de flujo y el módulo administrativo, y coordina la documentación general y la entrega final.
+Como Product Owner y capitán del grupo, definió la visión del producto y el usuario al que se dirige, organizó el backlog, los milestones y el tablero kanban, y estableció las convenciones de trabajo del equipo. También desarrolló el catálogo de medicamentos, el diagrama de flujo y el módulo administrativo, y coordinó la documentación general y la entrega final.
 
 | Issue | Actividad | Estado |
 | :---: | :-------- | :----: |
@@ -68,7 +68,15 @@ Como Product Owner y capitán del grupo, definió la visión del producto y el u
 | [#4](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/4) | Catálogo de 26 medicamentos con sus fuentes | Cerrado |
 | [#5](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/5) | Diagrama de flujo del sistema | Cerrado |
 | [#6](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/6) | Módulo administrativo: endpoints `/api/admin/*` y pantallas `/admin/*` | Cerrado |
-| #7 a #12, #30, #31 | Capturas del kanban, manual, documentación técnica, este informe, presentación, verificación final y reuniones | En curso |
+| [#7](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/7) | Capturas del tablero kanban al cierre de cada milestone | Cerrado |
+| [#8](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/8) | Manual de usuario: inicio, módulo administrativo y consolidación | Cerrado |
+| [#9](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/9) | Documentación técnica: introducción, roles, kanban, fuentes y consolidación | Cerrado |
+| [#10](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/10) | Informe de distribución del trabajo y porcentaje de participación | Cerrado |
+| [#11](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/11) | Presentación del producto con guion de demostración | Cerrado |
+| [#12](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/12) | Seguimiento diario, verificación final y versión `v1.0` | Cerrado |
+| [#30](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/30) | Reuniones diarias y su registro | Cerrado |
+| [#31](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/31) | Sesión de transferencia de conocimiento y ensayo | Cerrado |
+| [#33](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/33) | Niveles de dificultad y sistema de puntuación (opcional) | Cerrado |
 
 #### Descripción de los issues
 
@@ -78,8 +86,15 @@ Como Product Owner y capitán del grupo, definió la visión del producto y el u
 - **#4 · Catálogo de medicamentos.** Se modelaron en `medicamentos.pl` 26 medicamentos, con principio activo, indicaciones, contraindicaciones, interacciones y dosis de referencia, y al menos uno indicado para cada una de las 12 enfermedades. Las fuentes y los descartes obligatorios se documentaron en `fuentes_medicamentos.md`.
 - **#5 · Diagrama de flujo.** Se elaboró el diagrama del recorrido del sistema: inicio, selección del caso, investigación, análisis, diagnóstico, tratamiento e informe final, además del módulo administrativo. Indica qué pasos solo leen hechos y cuáles ejecutan inferencia en Prolog. Se entregó como imagen y como fuente editable en Mermaid.
 - **#6 · Módulo administrativo.** Se implementó un módulo con inicio de sesión para crear, editar y eliminar casos clínicos, medicamentos y enfermedades sin modificar los archivos `.pl`. Los cambios se aplican en Prolog, se guardan en PostgreSQL y se restauran al arrancar, de modo que el motor razona con ellos de inmediato. Incluye cookie de sesión, límite de intentos fallidos y validaciones de cada formulario.
+- **#7 · Capturas del kanban.** Registró el estado del tablero y de los milestones al cierre de cada etapa en [`kanban.md`](kanban.md).
+- **#8 · Manual de usuario.** Consolidó el [manual](../usuario/manual/README.md) y documentó el módulo administrativo completo con capturas: acceso, panel de control, casos, registros clínicos, enfermedades, medicamentos y base de conocimiento.
+- **#9 · Documentación técnica.** Consolidó la introducción, los roles, la evolución del kanban y las fuentes médicas.
+- **#10 · Informe de participación.** Elaboró este documento.
+- **#11 · Presentación.** Preparó la presentación del producto y el guion de la demostración.
+- **#12 y #30 · Seguimiento y reuniones.** Dio seguimiento diario al equipo, verificó los entregables y llevó el [registro de las reuniones](reuniones.md) del 8 al 12 de diciembre.
+- **#31 · Transferencia de conocimiento.** Coordinó la sesión en la que cada integrante explica su parte y el ensayo de la presentación.
 
-Además, organizó el trabajo diario del equipo, priorizó el backlog y llevó el registro de las reuniones del 8, 9 y 10 de diciembre.
+Además, priorizó el backlog, mejoró la administración con avisos flotantes, pantallas de registros clínicos y selectores (PR #86) y revisó los pull requests del equipo.
 
 ### 5.2 I2 · Álvaro Ceballos, Ingeniero de conocimiento
 
@@ -96,7 +111,7 @@ Como ingeniero de conocimiento, investigó las fuentes médicas y tradujo ese co
 | [#43](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/43) | Reglas de contradicciones, alarma, tratamiento, explicación y pistas | Cerrado |
 | [#44](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/44) | Documentación de la base de conocimiento | Cerrado |
 | [#45](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/45) | Corrección de reglas según las pruebas | Cerrado |
-| #34 | Cálculo de dosis según peso y edad (opcional) | Abierto |
+| #34 | Cálculo de dosis según peso y edad (opcional) | Cerrado |
 
 #### Descripción de los issues
 
@@ -125,8 +140,8 @@ Como desarrolladora de aplicación, construyó la interfaz web y la API en Flask
 | [#17](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/17) | Bitácora de consulta y persistencia en PostgreSQL | Cerrado |
 | [#18](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/18) | Informe final del caso con página imprimible | Cerrado |
 | [#19](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/19) | Documentación técnica: arquitectura y API | Cerrado |
-| #20 | Sección de consulta del manual de usuario | En curso |
-| #35 | Exportar informe en PDF e historial (opcional) | Abierto |
+| [#20](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/20) | Sección de consulta del manual de usuario | Cerrado |
+| #35 | Exportar informe en PDF e historial (opcional) | Cerrado |
 
 #### Descripción de los issues
 
@@ -137,12 +152,13 @@ Como desarrolladora de aplicación, construyó la interfaz web y la API en Flask
 - **#17 · Bitácora y persistencia.** Cada acción del usuario (interrogar, examinar, pedir pruebas, analizar, diagnosticar) queda registrada con su hora y detalle y puede consultarse en la interfaz. Se agregó la persistencia en PostgreSQL para que las consultas y la bitácora sobrevivan al reinicio del contenedor.
 - **#18 · Informe final del caso.** Es una página imprimible, con estilo de receta médica, que reúne el diagnóstico del usuario y el del sistema, las probabilidades, el tratamiento recomendado, los medicamentos descartados y la explicación lógica con las reglas activadas. Incluye el botón para imprimir o guardar en PDF.
 - **#19 · Documentación de arquitectura y API.** Se documentó la arquitectura del sistema con un diagrama, la descripción de sus componentes (base de conocimiento en Prolog, aplicación Flask, persistencia y pruebas), la regla central de que Prolog razona y Python solo presenta, y los endpoints de la interfaz pública y del panel administrativo. El documento está en [`docs/tecnica/arquitectura.md`](../tecnica/arquitectura.md).
+- **#20 · Manual del módulo de consulta.** Documentó el recorrido de una consulta: abrir el caso, investigar, analizar, emitir el diagnóstico, consultar el informe y retomar la consulta.
 
 Construyó la interfaz y la API del módulo de consulta y su integración con Prolog.
 
 ### 5.4 I4 · Enner Mendizabal, DevOps y QA
 
-Como responsable de DevOps y calidad, preparó el entorno de contenedores, la integración continua y el despliegue, y mantiene las pruebas automatizadas que validan cada cambio. Modeló además el tercer caso clínico y redactó la guía de instalación, operación y solución de problemas.
+Como responsable de DevOps y calidad, preparó el entorno de contenedores, la integración continua y el despliegue, y mantuvo las pruebas automatizadas que validan cada cambio. Modeló además el tercer caso clínico y redactó la guía de instalación, operación y solución de problemas.
 
 | Issue | Actividad | Estado |
 | :---: | :-------- | :----: |
@@ -157,7 +173,8 @@ Como responsable de DevOps y calidad, preparó el entorno de contenedores, la in
 | [#47](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/47) | Asignación automática de los PR a su autor | Cerrado |
 | [#26](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/26) | Pruebas automatizadas de la API | Cerrado |
 | [#27](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/27) | Despliegue Docker en Heroku y CD | Cerrado |
-| #32 | Prueba de humo final sobre la URL pública | En curso |
+| [#32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32) | Prueba de humo final sobre la URL pública | Cerrado |
+| [#87](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/87) | Consulta como archivo de investigación clínica | Cerrado |
 
 #### Descripción de los issues
 
@@ -172,6 +189,8 @@ Como responsable de DevOps y calidad, preparó el entorno de contenedores, la in
 - **#29 · Resolución de problemas comunes.** Se agregó la guía de solución de problemas del manual de usuario.
 - **#36 · Caso aleatorio (opcional).** Se agregó el botón «Caso aleatorio» junto al catálogo. Usa la misma API que las tarjetas y retoma la consulta existente si el caso ya se había abierto.
 - **#47 · Asignación automática de PR.** Se creó un flujo que asigna cada pull request nuevo a su autor por defecto, para mantener el tablero ordenado.
+- **#32 · Prueba de humo.** Verificó el recorrido completo sobre la URL pública y dejó la evidencia en [`entrega-m5.md`](../tecnica/entrega-m5.md).
+- **#87 · Archivo de investigación clínica.** Rediseñó la consulta con cartas ilustradas y un tablero de pistas, organizó la administración lateral y agregó la galería de portadas (PR #88 y #89).
 
 Configuró la infraestructura de contenedores y el CI, y mantuvo las pruebas automatizadas.
 
@@ -186,8 +205,32 @@ Configuró la infraestructura de contenedores y el CI, y mantuvo las pruebas aut
 | Evolución del tablero por milestone | [`kanban.md`](kanban.md) y [capturas](kanban/) |
 | Reparto inicial de tareas y calendario | [`reparto.md`](reparto.md) |
 
-## 7. Secciones por redactar
+### Resumen de evidencias por integrante
 
-- Actividades de los issues en curso, una vez cerrados.
-- Observaciones finales.
-- Declaración del capitán.
+| Integrante | Issues cerrados | Pull requests integrados (autor) | Pull requests de otros aprobados |
+| :--------- | :-------------: | :------------------------------: | :------------------------------: |
+| I1 · David Barrios | 14 | 9 | 15 |
+| I2 · Álvaro Ceballos | 9 | 9 | 5 |
+| I3 · Yulianne López | 8 | 6 | 4 |
+| I4 · Enner Mendizabal | 13 | 15 | 17 |
+
+- **I1 · David Barrios.** Autoría: [#49](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/49), [#52](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/52), [#56](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/56), [#62](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/62), [#63](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/63), [#71](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/71), [#77](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/77), [#84](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/84), [#86](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/86). Aprobaciones: [#46](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/46), [#48](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/48), [#50](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/50), [#51](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/51), [#54](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/54), [#57](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/57), [#60](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/60), [#64](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/64), [#75](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/75), [#78](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/78), [#79](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/79), [#82](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/82), [#85](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/85), [#88](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/88), [#89](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/89).
+- **I2 · Álvaro Ceballos.** Autoría: [#53](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/53), [#55](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/55), [#58](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/58), [#59](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/59), [#61](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/61), [#65](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/65), [#66](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/66), [#67](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/67), [#72](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/72). Aprobaciones: [#56](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/56), [#63](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/63), [#69](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/69), [#70](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/70), [#85](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/85).
+- **I3 · Yulianne López.** Autoría: [#54](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/54), [#57](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/57), [#60](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/60), [#64](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/64), [#68](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/68), [#73](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/73). Aprobaciones: [#72](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/72), [#74](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/74), [#75](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/75), [#76](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/76).
+- **I4 · Enner Mendizabal.** Autoría: [#46](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/46), [#48](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/48), [#50](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/50), [#51](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/51), [#69](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/69), [#70](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/70), [#74](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/74), [#75](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/75), [#76](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/76), [#78](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/78), [#79](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/79), [#82](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/82), [#85](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/85), [#88](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/88), [#89](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/89). Aprobaciones: [#49](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/49), [#52](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/52), [#53](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/53), [#55](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/55), [#58](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/58), [#59](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/59), [#61](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/61), [#62](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/62), [#65](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/65), [#66](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/66), [#67](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/67), [#68](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/68), [#71](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/71), [#73](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/73), [#77](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/77), [#84](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/84), [#86](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/86).
+
+Datos de pull requests tomados de GitHub el 12 de diciembre de 2026.
+
+## 7. Observaciones finales
+
+- El equipo cerró los milestones M1 a M5 dentro del periodo de elaboración, del 8 al 12 de diciembre de 2026.
+- El trabajo se integró mediante pull requests con revisión y con el flujo de GitHub Actions.
+- El despliegue se realizó en Heroku con contenedores Docker y Heroku Postgres.
+- Los opcionales de niveles de dificultad y puntuación (#33), cálculo de dosis (#34) y exportación con historial (#35) no se cerraron y no forman parte del alcance obligatorio.
+- La cantidad de commits no refleja por sí sola el aporte de cada integrante; el porcentaje considera también issues, pull requests, revisiones, documentación y reuniones.
+
+## 8. Declaración del capitán
+
+Como Product Owner y capitán del Grupo 7, declaro que la distribución de actividades y los porcentajes de este informe corresponden al trabajo realizado por los cuatro integrantes y que pueden verificarse en las evidencias de la sección 6.
+
+**David Barrios** · Product Owner (capitán), Grupo 7 · 12 de diciembre de 2026
