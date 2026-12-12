@@ -20,8 +20,8 @@ Este documento registra las reuniones de seguimiento del equipo y sirve como evi
 | [08-12-26](#08-12-26) | 19:00–19:30 | Cierre de la planificación y los cimientos (M1) | 4 de 4 |
 | [09-12-26](#09-12-26) | 21:00–21:30 | Base de conocimiento (M2) | 4 de 4 |
 | [10-12-26](#10-12-26) | 21:30–22:00 | Motor de inferencia (M3) | 4 de 4 |
-| [11-12-26](#11-12-26) | Por confirmar | Integración, administración y despliegue (M4) | 4 de 4 |
-| 12-12-26 | Pendiente | | |
+| [11-12-26](#11-12-26) | 20:00-20:30 | Integración, administración y despliegue (M4) | 4 de 4 |
+| [12-12-26](#12-12-26) | 10:30-11:00 | Documentación y entrega (M5) | 4 de 4 |
 
 ---
 
@@ -130,25 +130,25 @@ Reunión de cierre del motor de inferencia. Se revisaron las reglas de diagnóst
 
 - **Avance:** revisó e integró el PR del módulo de consulta, parte de análisis (T3.4, #64), y tomó las capturas del kanban y de los milestones al cierre de M3.
 - **Plan:** módulo administrativo (T1.6, #6) y seguimiento del equipo.
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I2 · Álvaro, Ingeniero de conocimiento
 
 - **Avance:** terminó las reglas de inferencia y la documentación de la base de conocimiento (T2.6 a T2.8, #42, #43 y #44; PR #65, #66 y #67).
 - **Plan:** corrección de reglas según los resultados de las pruebas (T2.9, #45).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I3 · @Yuliniclee, Desarrolladora de aplicación
 
 - **Avance:** terminó el módulo de consulta, parte de análisis, y la bitácora con persistencia en PostgreSQL (T3.4 y T3.5, #16 y #17; PR #64 y #68).
 - **Plan:** informe final del caso y documentación de arquitectura (T3.6 y T3.7, #18 y #19).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 #### I4 · Enner, DevOps y QA
 
 - **Avance:** terminó las pruebas de la base de conocimiento, la documentación de instalación y pruebas y la solución de problemas (T4.5, T4.8 y T4.9; PR #69), y la selección aleatoria de casos (TO.4, PR #70).
 - **Plan:** pruebas de la API (T4.6, #26) y despliegue (T4.7, #27).
-- **Bloqueos:** por confirmar.
+- **Bloqueos:** ninguno.
 
 ### Acuerdos
 
@@ -164,7 +164,7 @@ Reunión de cierre del motor de inferencia. Se revisaron las reglas de diagnóst
 
 ## 11-12-26
 
-**Horario:** por confirmar · **Asistencia:** los 4 integrantes · **Milestone:** M4 - Integración, administración y despliegue
+**Horario:** 20:00-20:30 · **Asistencia:** los 4 integrantes · **Milestone:** M4 - Integración, administración y despliegue
 
 ### Descripción
 
@@ -205,3 +205,50 @@ Reunión de cierre de la integración, la administración y el despliegue. Se re
 ### Captura de la reunión
 
 ![Reunión del 11-12-26](reuniones/reunion_11-12.png)
+
+---
+
+## 12-12-26
+
+**Horario:** 10:30-11:00 · **Asistencia:** los 4 integrantes · **Milestone:** M5 - Documentación y entrega
+
+### Descripción
+
+Reunión de cierre del proyecto. Se revisaron los issues de M5: capturas del kanban (#7), manual de usuario (#8, #20 y #29), documentación técnica (#9 y #28), informe de participación (#10), presentación (#11), seguimiento y versión final (#12), registro de reuniones (#30), sesión de transferencia (#31) y prueba de humo (#32). También se revisaron el rediseño de la consulta como archivo de investigación clínica (#87) y la integración de `develop` en `main` (PR #90).
+
+### Participación por integrante
+
+#### I1 · David Barrios, Product Owner
+
+- **Avance:** completó el manual de usuario con el módulo administrativo (#8), la documentación técnica (#9), el informe de participación (#10), la presentación (#11), las capturas del kanban (#7), el registro de reuniones (#30) y el seguimiento de la entrega (#12). Integró las mejoras de la administración (PR #86) y revisó los PR #85, #88 y #89.
+- **Plan:** sesión de transferencia de conocimiento y ensayo (#31), etiqueta `v1.0` y entrega en UEDI.
+- **Bloqueos:** ninguno.
+
+#### I2 · Álvaro, Ingeniero de conocimiento
+
+- **Avance:** apoyó la documentación y las revisiones; aprobó el PR #85 de la prueba de humo.
+- **Plan:** sesión de transferencia de conocimiento (#31) y entrega en UEDI.
+- **Bloqueos:** ninguno.
+
+#### I3 · @Yuliniclee, Desarrolladora de aplicación
+
+- **Avance:** completó la sección del módulo de consulta del manual de usuario (#20).
+- **Plan:** sesión de transferencia de conocimiento (#31) y entrega en UEDI.
+- **Bloqueos:** ninguno.
+
+#### I4 · Enner, DevOps y QA
+
+- **Avance:** rediseñó la consulta como archivo de investigación clínica con tablero de pistas (#87; PR #88 y #89), documentó la prueba de humo (PR #85) y completó la prueba de humo final sobre la URL pública (#32).
+- **Plan:** integración de `develop` en `main` (PR #90), comprobación del despliegue y entrega en UEDI.
+- **Bloqueos:** ninguno.
+
+### Acuerdos
+
+- Cerrar M5 (documentación y entrega) el 12/12.
+- Integrar el PR #90 y comprobar la versión publicada antes de la entrega.
+- Los opcionales que no se completaron (#33, #34 y #35) quedan fuera de la entrega obligatoria.
+- Cada integrante entrega el proyecto de forma individual en UEDI.
+
+### Captura de la reunión
+
+![Reunión del 12-12-26](reuniones/reunion_12-12.png)
