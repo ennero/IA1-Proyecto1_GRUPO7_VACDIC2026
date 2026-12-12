@@ -1,6 +1,6 @@
 # Documentación Técnica de la Base de Conocimiento y Motor de Inferencia en Prolog (T2.8)
 
-Responsable: **I2 (Ingeniero de conocimiento)** · Forma parte de la [documentación técnica](../tecnica/introduccion.md) (T1.9)
+Responsable: **I2 (Ingeniero de conocimiento)** · Forma parte de la [documentación técnica](../../README.md#contenido) (T1.9)
 Archivos documentados: `prolog/main.pl`, `prolog/hechos/*.pl` y `prolog/reglas/*.pl`.
 
 > **Aviso académico:** La base de conocimiento y las reglas clínicas y farmacológicas descritas en este documento tienen fines exclusivamente académicos. No sustituyen el criterio de un profesional de la salud ni deben utilizarse con pacientes reales.
