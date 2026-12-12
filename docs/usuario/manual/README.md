@@ -34,13 +34,13 @@ En **Analizar**, abre **Probabilidades** para ver cómo quedan ordenadas las can
 
 ## 4. Emitir el diagnóstico
 
-Abre **Concluir → Emitir diagnóstico** y pulsa **Elegir** en la candidata que quieras registrar. La comparación aparece en la misma ventana con tu diagnóstico, el del sistema y el enlace **Abrir informe final**. En esta etapa también puedes consultar la **Bitácora**.
+Abre **Concluir → Emitir diagnóstico** y pulsa **Elegir** en la candidata que quieras registrar. La comparación aparece en la misma ventana con tu diagnóstico, el del sistema, las posibles complicaciones de la enfermedad y el enlace **Abrir informe final**. En esta etapa también puedes consultar la **Bitácora**.
 
 ![Veredicto de la consulta con el enlace al informe final](capturas/04-concluir.webp)
 
 ## 5. Consultar o guardar el informe
 
-Selecciona **Abrir informe final**. El informe reúne los datos del paciente ficticio, los diagnósticos, el tratamiento y la explicación. Para obtener una copia, pulsa **Imprimir / Guardar PDF** y elige **Guardar como PDF** en el cuadro de impresión del navegador.
+Selecciona **Abrir informe final**. El informe reúne los datos del paciente ficticio, los diagnósticos, las posibles complicaciones (cuando ya emitiste tu diagnóstico), el tratamiento y la explicación. Para obtener una copia, pulsa **Imprimir / Guardar PDF** y elige **Guardar como PDF** en el cuadro de impresión del navegador.
 
 ![Informe final con el botón Imprimir o Guardar PDF](capturas/05-informe.webp)
 

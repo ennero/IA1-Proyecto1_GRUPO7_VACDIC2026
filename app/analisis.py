@@ -229,6 +229,14 @@ def diagnostico_sistema(prolog, caso_id):
     return {"id": eid, "texto": _legible(dicc, eid)}
 
 
+def complicaciones(prolog, caso_id, enfermedad):
+    """Enfermedades asociadas o complicaciones posibles de una candidata."""
+    dicc = _textos(prolog)
+    filas = prolog.consultar(f"complicacion_posible({caso_id}, {enfermedad}, C)")
+    ids = dict.fromkeys(str(f["C"]) for f in filas)
+    return [{"id": cid, "texto": _legible(dicc, cid)} for cid in ids]
+
+
 def veredicto(prolog, caso_id, enfermedad):
     """Compara el diagnóstico del usuario con el del sistema."""
     dicc = _textos(prolog)
@@ -237,6 +245,9 @@ def veredicto(prolog, caso_id, enfermedad):
         "diagnostico_usuario": {"id": enfermedad, "texto": _legible(dicc, enfermedad)},
         "diagnostico_sistema": sistema,
         "acierto": sistema is not None and sistema["id"] == enfermedad,
+        "complicaciones": (
+            complicaciones(prolog, caso_id, sistema["id"]) if sistema else []
+        ),
     }
 
 
@@ -257,6 +268,12 @@ def informe(prolog, caso_id, diagnostico_usuario):
             usuario is not None
             and sistema is not None
             and sistema["id"] == diagnostico_usuario
+        ),
+        # Solo después de que el usuario diagnostica, para no anticiparle pistas.
+        "complicaciones": (
+            complicaciones(prolog, caso_id, sistema["id"])
+            if usuario and sistema
+            else []
         ),
         "probabilidades": probabilidades(prolog, caso_id),
         "tratamiento": tratamiento(prolog, caso_id),

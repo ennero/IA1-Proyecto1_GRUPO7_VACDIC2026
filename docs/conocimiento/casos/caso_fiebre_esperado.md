@@ -32,7 +32,7 @@ El paciente presenta un cuadro respiratorio febril agudo de **3 días** con **in
 
 ## 2. Resultados esperados por predicado del motor (T2.6 y T2.7)
 
-> **Nota para CI:** Estos resultados son los que devolverá el motor real al integrar `T2.6` y `T2.7` en M3 (mientras tanto, los predicados de `prolog/reglas/` responden con los datos fijos del contrato `T2.1`).
+> **Nota para CI:** Estos son los resultados que devuelve el motor (`T2.6` y `T2.7`) y que verifican las pruebas automatizadas.
 
 | # | Predicado consultado para `caso_fiebre` | Resultado esperado en el motor real (M3) |
 | :---: | :--- | :--- |

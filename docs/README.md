@@ -13,11 +13,12 @@
 
 | Si necesitas… | Consulta |
 | --- | --- |
+| Conocer el contexto (sistemas expertos, MYCIN y roles) | [Sistemas expertos y MYCIN](../README.md#sistemas-expertos-y-mycin) y [equipo](../README.md#equipo-y-planificación) |
 | Levantar la aplicación | [Instalación local](../README.md#instalación-y-ejecución) |
 | Completar un caso y guardar el informe | [Manual de usuario](usuario/manual/README.md) |
 | Resolver un problema durante un caso | [Solución de problemas](usuario/solucion-de-problemas.md) |
 | Ejecutar pruebas o desplegar en Heroku | [Operación y QA](tecnica/operacion-y-qa.md) |
-| Registrar el ensayo de entrega | [Prueba de humo de M5](tecnica/entrega-m5.md) |
+| Registrar la prueba de humo de entrega | [Prueba de humo de M5](tecnica/entrega-m5.md) |
 | Comprender la arquitectura | [Arquitectura y API](tecnica/arquitectura.md), [flujo del sistema](tecnica/diagramas/flujo_sistema.png) y [base de conocimiento](conocimiento/base_conocimiento.md) |
 | Revisar el contrato de la API y de Prolog | [Convenciones](tecnica/convenciones.md) y [átomos de la base de conocimiento](conocimiento/atomos_base_conocimiento.md) |
 | Trabajar en un issue | [Reparto, dependencias y calendario](gestion/reparto.md) |
@@ -32,3 +33,7 @@
 
 La base de conocimiento documenta sus [fuentes de enfermedades](conocimiento/fuentes_enfermedades.md)
 y [fuentes de medicamentos](conocimiento/fuentes_medicamentos.md).
+
+## Presentación
+
+[Diapositivas](presentacion/presentacion.pdf), [guion](presentacion/guion.md) y [hoja de ensayo](presentacion/ensayo.md).

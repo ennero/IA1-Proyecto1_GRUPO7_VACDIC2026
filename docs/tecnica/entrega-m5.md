@@ -11,7 +11,7 @@ La evidencia de la revisión final se registra en [#32](https://github.com/enner
 | Emitir un diagnóstico | Aparece el veredicto y queda disponible **Abrir informe final**. |
 | Abrir el informe y exportar | La vista imprimible muestra el diagnóstico y permite guardar el PDF desde el navegador. |
 | Revisar **Mis consultas** y **Bitácora** | El caso figura como completado y se conservan las acciones registradas. |
-| Verificar administración tras integrar #6 | Validar acceso sin sesión, acceso autorizado y persistencia de una edición tras el reinicio. |
+| Verificar administración | Validar acceso sin sesión, acceso autorizado y persistencia de una edición tras el reinicio. |
 
 El [workflow de CI](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/workflows/ci.yml) comprueba la API, las inferencias y la persistencia de la bitácora al recrear el servicio web. El recorrido grupal en Heroku debe hacerse sobre la versión de entrega.
 

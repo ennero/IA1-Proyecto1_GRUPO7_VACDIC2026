@@ -57,4 +57,4 @@ python3 tests/qa/humo_publico.py https://logic-detective-grupo7-26b8eca6420d.her
 
 El control usa solo GET. Comprueba salud, los tres casos base, selección aleatoria visible, historial, acceso restringido a administración y coincidencia byte a byte del CSS, JavaScript y textura. Abre el tablero de una consulta existente si la hay. Un fallo del control adicional marca el trabajo en rojo. La recuperación automática del despliegue corresponde al chequeo de salud previo.
 
-Durante el ensayo local, la URL pública todavía servía la v8 y devolvía HTTP 404 para la textura nueva. Los resultados de este documento corresponden al entorno local. El [recorrido de cada integrante](entrega-m5.md) queda registrado en [#32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32) con fecha, versión, URL, caso, resultado y evidencia tras publicar la entrega.
+Los resultados de este documento corresponden al entorno local. El [recorrido de cada integrante](entrega-m5.md) queda registrado en [#32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32) con fecha, versión, URL, caso, resultado y evidencia.

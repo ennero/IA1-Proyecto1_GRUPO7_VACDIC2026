@@ -1,11 +1,12 @@
 {% from "_iconos.html" import icono %}
 {% extends "base.html" %}
 {% from "_retrato.html" import retrato %}
-{% block titulo %}Archivo de casos · Logic Detective{% endblock %}
+{% block titulo %}Logic Detective: Diagnóstico y Farmacia{% endblock %}
 {% block clase_main %}contenedor-medio archivo{% endblock %}
 {% block contenido %}
   <header class="portada">
     <div>
+      <p class="nombre-sistema">Logic Detective: Diagnóstico y Farmacia</p>
       <h1>Archivo de casos</h1>
       <p>Elige un expediente, reúne las pistas y emite tu diagnóstico.</p>
     </div>
@@ -16,6 +17,7 @@
     </button>
     {% endif %}
   </header>
+  <p class="proposito">Sistema experto académico para practicar el razonamiento clínico. Investiga un paciente simulado y compara tu diagnóstico con el que infiere Prolog, junto con un tratamiento seguro y las reglas que lo justifican.</p>
   {% if not prolog_ok %}
     <p class="error">No se pudo cargar la base de conocimiento. {{ prolog_error }}</p>
   {% endif %}

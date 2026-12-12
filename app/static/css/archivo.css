@@ -39,6 +39,8 @@
 .caso:is(:hover,:focus-within) { transform: translateY(-4px); }
 .caso:hover .retrato { transform: scale(1.03); }
 .caso:hover .iniciar span { transform: translateX(4px); }
+.portada .nombre-sistema { font: 700 14px Oswald, sans-serif; text-transform: uppercase; letter-spacing: .12em; }
+.proposito { max-width: 68ch; margin: -1rem 0 2rem; color: var(--tinta-suave); line-height: 1.5; }
 .nota-academica { text-align: center; color: var(--tinta-suave); margin: 2rem 0 0; font-size: .94rem; }
 @media (max-width: 850px) {
   .lista-casos { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -46,6 +48,7 @@
 @media (max-width: 620px) {
   .portada { display: block; margin-block: 1.5rem; }
   .portada p { font-size: 1.05rem; }
+  .proposito { margin-top: -.5rem; }
   #caso-aleatorio { margin-top: 1rem; }
   .lista-casos { grid-template-columns: 1fr; gap: 1.6rem; }
 }

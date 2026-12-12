@@ -31,7 +31,7 @@ El caso cumple los tres ejes diferenciales exigidos por el enunciado para el sí
 
 ## 2. Resultados esperados por predicado del motor (T2.6 y T2.7)
 
-> **Nota para CI:** Estos resultados son los que devolverá el motor real al integrar `T2.6` y `T2.7` en M3.
+> **Nota para CI:** Estos son los resultados que devuelve el motor (`T2.6` y `T2.7`) y que verifican las pruebas automatizadas.
 
 | # | Predicado consultado para `caso_digestivo` | Resultado esperado en el motor real (M3) |
 | :---: | :--- | :--- |
