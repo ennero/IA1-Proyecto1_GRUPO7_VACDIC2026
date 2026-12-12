@@ -29,3 +29,48 @@ consultas existentes y sus bitácoras coincidieron antes y después del
 reinicio. El caso temporal se eliminó y el catálogo volvió a sus tres casos.
 La [ejecución de CD en main](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/48899631512)
 publicó la imagen Docker probada.
+
+## Recorrido en Heroku del 11 de diciembre de 2026
+
+- **Entorno:** [URL pública de Logic Detective](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/), Heroku v8. La v8 actualizó la configuración administrativa sobre la imagen que el pipeline publicó en v7.
+- **Caso:** Problema respiratorio, [consulta #4](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/consulta/4).
+- **Resultado:** recorrido público aprobado en Chromium. El catálogo mostró tres casos, `/health` respondió `{"status":"ok"}` y las API de casos y consultas respondieron correctamente.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Investigar | Se retomó la consulta, se interrogó a la paciente ficticia y se solicitó la oximetría. La saturación simulada fue de 98 %. Esc conservó el hallazgo y devolvió el foco a **Pruebas**. |
+| Analizar | A 390 px se mostraron las acciones sin desplazamiento horizontal. El análisis señaló rinitis alérgica como primera candidata. |
+| Concluir e imprimir | El diagnóstico elegido coincidió con el del sistema. Se abrió el informe final y se generó un PDF de tres páginas con Chromium. |
+| Mis consultas y bitácora | El caso se mostró como **Completada**. Al volver a abrirlo, la bitácora seguía mostrando las acciones de investigación, diagnóstico e informe. |
+| Administración | Sin sesión, `/admin` redirigió al login. Con sesión autenticada, el panel y las vistas de casos, enfermedades y medicamentos devolvieron HTTP 200. |
+
+La consulta respiratoria quedó completada en el historial compartido. Esta ejecución verificó la administración en modo de lectura. La edición temporal y el reinicio del dyno se documentaron en la validación de despliegue anterior.
+
+![Bitácora del caso respiratorio en Heroku](capturas/entrega-m5/humo-m5-bitacora.png)
+
+![Informe final del caso respiratorio en Heroku](capturas/entrega-m5/humo-m5-informe.png)
+
+## Repetición en producción con PostgreSQL vacío
+
+**Fecha y hora local:** 11 de diciembre de 2026, alrededor de las 21:49 (Guatemala).
+**Entorno:** Heroku v8 y Chromium sobre la [URL pública](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/).
+
+Antes del borrado se completó el respaldo lógico de Heroku `b001`. Se vaciaron las tablas `consultas`, `bitacora` y `admin_hechos`, con 3, 49 y 1 filas respectivamente. Se conservó el esquema y se reiniciaron las secuencias. Tras reiniciar el dyno, `/health` respondió correctamente, `/api/consultas` devolvió una lista vacía y el catálogo mostró los tres casos base. También cargó el icono de la pestaña.
+
+### Recorrido público
+
+**Caso aleatorio** creó una consulta. Se recorrieron los tres casos y se comprobó que volver a elegir cada uno retomaba la misma consulta. En cada recorrido se interrogó al paciente simulado, se solicitó una prueba y se verificó que **Esc** devolviera el foco a **Pruebas**. A 390 px, **Analizar** se mostró sin desplazamiento horizontal. Los tres veredictos coincidieron con el motor, los tres informes se exportaron a PDF A4 y el historial mostró los tres casos completados.
+
+| Caso | Consulta temporal | Diagnóstico | PDF | Bitácora |
+| --- | --- | --- | --- | --- |
+| Fiebre y dolor de cuerpo | #1 | [Influenza](capturas/entrega-m5/repeticion/caso_fiebre-veredicto.png) | 4 páginas | 7 acciones |
+| Problema respiratorio | #4 | [Rinitis alérgica](capturas/entrega-m5/repeticion/caso_respiratorio-veredicto.png) | 3 páginas | 7 acciones |
+| Malestar digestivo | #6 | [Amebiasis](capturas/entrega-m5/repeticion/caso_digestivo-veredicto.png) | 3 páginas | 7 acciones |
+
+[Inicio con datos vacíos](capturas/entrega-m5/repeticion/inicio-vacio.png) · [Historial con los tres casos completados](capturas/entrega-m5/repeticion/tres-casos-completados.png)
+
+### Administración, persistencia y limpieza
+
+Sin sesión, el navegador fue redirigido al login y la API administrativa devolvió HTTP 401. Con sesión, se abrieron el panel y las vistas de casos, enfermedades y medicamentos. Se creó y editó un caso temporal y se verificó que Prolog mostrara la edición en el catálogo público. Después de reiniciar el dyno, la edición, las tres consultas y las tres bitácoras coincidieron con el estado guardado antes del reinicio. El caso temporal se eliminó y el cierre de sesión volvió a bloquear el acceso a la API.
+
+Se retiraron los datos generados por la prueba. Las tres tablas quedaron nuevamente con **0 filas**. Después del último reinicio, `/health` respondió correctamente, `/api/consultas` devolvió una lista vacía y `/api/casos` devolvió los tres casos base. Los identificadores de la tabla anterior corresponden a consultas temporales de la prueba. [Captura del historial vacío al cierre](capturas/entrega-m5/repeticion/historial-final-vacio.png)
