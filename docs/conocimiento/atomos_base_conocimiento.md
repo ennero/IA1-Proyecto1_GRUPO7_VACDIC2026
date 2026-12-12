@@ -1,7 +1,7 @@
 # Diccionario oficial de átomos de la base de conocimiento (T2.2)
 
 Responsable: **I2 (Ingeniero de conocimiento)** · Fecha de publicación al equipo: **08/12/2026**
-Contrato de referencia: `docs/convenciones.md` (sección 4.4), sincronizado con `prolog/hechos/medicamentos.pl` (I1, PR `#52`) y `prolog/hechos/caso_respiratorio.pl` (I4, PR `#50`).
+Contrato de referencia: `docs/tecnica/convenciones.md` (sección 4.4), sincronizado con `prolog/hechos/medicamentos.pl` (I1, PR `#52`) y `prolog/hechos/caso_respiratorio.pl` (I4, PR `#50`).
 
 Todos los identificadores cumplen la convención `snake_case`, en minúsculas, sin tildes ni `ñ`, y dispondrán de su texto legible en español mediante `texto(Id, 'Texto legible')` en `prolog/hechos/enfermedades.pl` o en su archivo de caso correspondiente.
 

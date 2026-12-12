@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Reglas de contradicciones y signos de alarma (T2.7) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4.
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4.
 %  Predicados públicos consumidos por Python (sin términos compuestos):
 %    7. contradiccion_declaraciones(CasoId, DeclId1, DeclId2)
 %    8. contradiccion_evidencia(CasoId, DeclId, EvidenciaId)

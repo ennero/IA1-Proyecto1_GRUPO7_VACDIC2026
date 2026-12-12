@@ -1,6 +1,6 @@
 # Convenciones del equipo — Logic Detective
 
-> Extraído de la sección 4 de `docs/reparto.md`. Es el contrato compartido: cualquier cambio se acuerda en el grupo y entra por PR.
+> Extraído de la sección 4 de `docs/gestion/reparto.md`. Es el contrato compartido: cualquier cambio se acuerda en el grupo y entra por PR.
 
 
 Esta sección es el **contrato** del equipo. Todo lo que aquí aparece debe estar publicado en el repositorio el 8 de diciembre (T1.3) y es la referencia que todos usan en fases posteriores.
@@ -49,12 +49,11 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 │   ├── prolog/                     # Pruebas de la base de conocimiento (I4)
 │   └── python/                     # Pruebas de la API (I4)
 ├── docs/
-│   ├── reparto.md                  # Este documento
-│   ├── convenciones.md             # Sección 4 de este documento
-│   ├── manual_usuario.md
-│   ├── documentacion_tecnica.md
-│   ├── diagramas/
-│   └── kanban/                     # Capturas del tablero por milestone
+│   ├── README.md                   # Índice de la documentación
+│   ├── gestion/                    # Reparto, informe de participación, kanban (con capturas) y reuniones
+│   ├── conocimiento/               # Base de conocimiento, átomos, fuentes médicas y casos esperados
+│   ├── tecnica/                    # Este documento, operación y QA, y diagramas
+│   └── usuario/                    # Manual de usuario (con capturas) y solución de problemas
 ├── Dockerfile                      # I4
 ├── docker-compose.yml              # I4
 ├── .github/workflows/              # I4

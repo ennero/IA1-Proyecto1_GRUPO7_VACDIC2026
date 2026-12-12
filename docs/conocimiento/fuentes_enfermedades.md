@@ -139,7 +139,7 @@ El diagnóstico diferencial digestivo se apoya decisivamente en tres variables d
 * **Evolución temporal típica:** instalación insidiosa o subaguda de **7 a 28 días** (`evolucion(amebiasis, 7, 28)`), lo que la distingue claramente de la intoxicación alimentaria y la gastroenteritis viral.
 * **Complicaciones asociadas:** absceso hepático amebiano (`absceso_hepatico_amebiano`) y colitis amebiana fulminante o perforación (`colitis_fulminante`).
 * **Signos de alarma:** presencia de sangre en las evacuaciones / disentería (`sangre_en_heces`), dolor abdominal intenso con defensa (`dolor_abdominal_intenso`), deshidratación severa (`deshidratacion_severa`). *(Además, en embarazo los nitroimidazoles sistémicos como metronidazol y tinidazol están contraindicados en el catálogo, requiriendo evaluación médica y alternativa luminal segura como paromomicina).*
-* **Fuentes:** [F16] MedlinePlus (Amebiasis); [F11] OMS (Enfermedades diarreicas); [F17] CDC DPDx (Amebiasis Treatment — citado en `docs/fuentes_medicamentos.md`).
+* **Fuentes:** [F16] MedlinePlus (Amebiasis); [F11] OMS (Enfermedades diarreicas); [F17] CDC DPDx (Amebiasis Treatment — citado en `docs/conocimiento/fuentes_medicamentos.md`).
 
 ### 3.4 Gastritis aguda (`gastritis`)
 

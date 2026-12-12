@@ -1,7 +1,7 @@
 # Caso respiratorio y criterios de QA
 
 Caso ficticio para la simulación académica. Los nombres de los predicados
-siguen [el contrato de Prolog](../convenciones.md#44-contrato-de-la-base-de-conocimiento-prolog).
+siguen [el contrato de Prolog](../../tecnica/convenciones.md#44-contrato-de-la-base-de-conocimiento-prolog).
 El caso contiene cuatro candidatas, doce evidencias, cinco antecedentes y
 seis declaraciones. El resultado orientativo de la simulación es rinitis
 alérgica por la exposición estacional, los estornudos, el prurito nasal y
@@ -29,9 +29,9 @@ el salbutamol como tratamiento actual de la paciente simulada.
 | Resp-11 · Alternativas e interacciones | Cuando exista una alternativa elegible, su principio activo es distinto y pasa las restricciones registradas. |
 | Resp-12 · Explicación final | El resultado enlaza las evidencias y reglas que justifican el diagnóstico y la exclusión del medicamento. |
 
-En CI, [`caso_respiratorio_test.pl`](../../tests/prolog/caso_respiratorio_test.pl)
+En CI, [`caso_respiratorio_test.pl`](../../../tests/prolog/caso_respiratorio_test.pl)
 comprueba los hechos por separado y
-[`inferencia_test.pl`](../../tests/prolog/inferencia_test.pl) valida los
+[`inferencia_test.pl`](../../../tests/prolog/inferencia_test.pl) valida los
 resultados del motor sobre los tres casos. La API también comprueba que el
 informe respiratorio refleje los descartes por alergia e interacción.
 

@@ -1,8 +1,7 @@
 :- encoding(utf8).
 :- begin_tests(inferencia).
 
-% Resultados de los tres casos ficticios documentados en docs/*_esperado.md
-% y docs/qa/caso-respiratorio.md.
+% Resultados de los tres casos ficticios documentados en docs/conocimiento/casos/*_esperado.md.
 
 test(compatibilidad_por_sintomas,
      set(Enfermedad == [covid19, dengue, faringitis_bacteriana, influenza])) :-

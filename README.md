@@ -6,7 +6,7 @@
 
 > ⚠️ **Aviso académico:** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales.
 
-[Instalación](#instalación-y-ejecución) · [Documentación](docs/README.md) · [Solución de problemas](docs/solucion-de-problemas.md)
+[Aplicación en línea](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/) · [Instalación](#instalación-y-ejecución) · [Documentación](docs/README.md) · [Manual de usuario](docs/usuario/manual/README.md) · [Solución de problemas](docs/usuario/solucion-de-problemas.md)
 
 ## Visión del producto
 
@@ -27,6 +27,15 @@ Estudiantes de medicina y farmacia, y docentes que practican **diagnóstico dife
 
 A diferencia de un caso resuelto en papel, el sistema obliga a investigar progresivamente, explica por qué descarta o recomienda cada opción y muestra en qué se equivocó el usuario al comparar su diagnóstico con el del sistema.
 
+## Módulos
+
+| Módulo | Qué permite |
+| :----- | :---------- |
+| **Consulta** | Elegir un caso (o uno aleatorio) e investigar de forma progresiva: datos del paciente, interrogatorio, antecedentes, examen, pruebas y línea temporal. Después analiza probabilidades, criterios, exclusiones, contradicciones y pistas, emite el diagnóstico y revisa el tratamiento, los medicamentos descartados y la explicación lógica. Cada acción queda en una bitácora. |
+| **Informe final** | Página imprimible, con estilo de receta, que compara el diagnóstico del usuario con el del sistema y detalla el tratamiento y las reglas activadas. |
+| **Administración** | Con inicio de sesión: crear, editar y eliminar casos, medicamentos y enfermedades, y ver la base de conocimiento. Los cambios se reflejan de inmediato en Prolog. |
+| **Motor de inferencia** | Base de conocimiento en Prolog con 12 enfermedades, 3 casos clínicos y 26 medicamentos. Toda la deducción ocurre aquí. Python solo consulta y presenta. |
+
 ## Arquitectura (resumen)
 
 | Componente                                 | Tecnología                          |
@@ -41,19 +50,20 @@ Casos clínicos incluidos: **fiebre y dolor de cuerpo**, **malestar digestivo** 
 
 ## Equipo
 
-| Integrante | Nombre                         | Usuario GitHub  | Rol                            |
-| :--------: | :----------------------------- | :-------------- | :----------------------------- |
-|     I1     | David Estuardo Barrios Ramírez | @DavidBarrios45 | Product Owner (capitán)        |
-|     I2     | _(completar)_                  | _(completar)_   | Ingeniero(a) de conocimiento   |
-|     I3     | _(completar)_                  | _(completar)_   | Desarrollador(a) de aplicación |
-|     I4     | _(completar)_                  | _(completar)_   | DevOps y calidad (QA)          |
+| Integrante | Nombre                      | Usuario GitHub  | Rol                          |
+| :--------: | :-------------------------- | :-------------- | :--------------------------- |
+|     I1     | David Barrios               | @DavidBarrios45 | Product Owner (capitán)      |
+|     I2     | Álvaro Ceballos             | @AlvaroCeballos | Ingeniero de conocimiento    |
+|     I3     | Yulianne Nicole López Elias | @Yuliniclee     | Desarrolladora de aplicación |
+|     I4     | Enner Mendizabal            | @ennero         | DevOps y calidad (QA)        |
 
-Tutor: @JorgeBa3
+Tutor: @JorgeBa3. El aporte de cada integrante está en el [informe de participación](docs/gestion/informe_participacion.md).
 
 ## Planificación
 
-- Reparto y calendario: [`docs/reparto.md`](docs/reparto.md)
-- Convenciones y contratos: [`docs/convenciones.md`](docs/convenciones.md)
+- Reparto y calendario: [`docs/gestion/reparto.md`](docs/gestion/reparto.md)
+- Tablero y milestones: [evolución del kanban](docs/gestion/kanban.md) y [registro de reuniones](docs/gestion/reuniones.md)
+- Convenciones y contratos: [`docs/tecnica/convenciones.md`](docs/tecnica/convenciones.md)
 - Milestones M1 a M5 (8 al 12 de diciembre de 2026) y tablero kanban en GitHub Projects.
 
 ## Flujo de trabajo
@@ -64,7 +74,7 @@ feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ─�
 
 - `develop` es la rama por defecto: todo PR apunta ahí y lleva `Closes #N`.
 - `main` solo recibe la versión estable que se entrega.
-- Detalle completo en [`docs/convenciones.md`](docs/convenciones.md).
+- Detalle completo en [`docs/tecnica/convenciones.md`](docs/tecnica/convenciones.md).
 
 ## Instalación y ejecución
 
@@ -85,21 +95,36 @@ en un archivo `.env` local o expórtalo antes de iniciar Compose.
 
 Compose inicia también PostgreSQL 18 con un volumen dedicado y proporciona
 `DATABASE_URL` a la aplicación para guardar consultas y bitácora. Las
-verificaciones de entrega se registran en la [guía de QA](docs/operacion-y-qa.md).
+verificaciones de entrega se registran en la [guía de QA](docs/tecnica/operacion-y-qa.md).
 El montaje `./data` queda disponible para archivos locales de trabajo.
 
 Detén el entorno con `docker compose down` para conservar el volumen de la base.
 
-[Guía de CI, QA y despliegue en Heroku](docs/operacion-y-qa.md).
+### Pruebas
+
+```bash
+docker compose exec -T app python -m unittest discover -s tests/python -v
+docker compose exec -T app swipl -q -g "consult('prolog/main.pl'), consult(['tests/prolog/contrato.pl', 'tests/prolog/inferencia_test.pl']), run_tests" -t halt
+```
+
+Detalle en el [README de pruebas](tests/README.md).
+
+### Módulo administrativo
+
+Compose crea el usuario `admin` con una contraseña solo para desarrollo local. En producción, `ADMIN_PASSWORD` y `SECRET_KEY` se definen por variables de entorno. Las variables de configuración están en el [README de la aplicación](app/README.md#variables-de-entorno).
+
+### Despliegue
+
+[Guía de CI, QA y despliegue en Heroku](docs/tecnica/operacion-y-qa.md).
 [Abrir Logic Detective en Heroku](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/).
 
 ## Estructura del repositorio
 
 | Ruta | Contenido |
 | --- | --- |
-| [`app/`](app/) | API Flask, integración con PySwip, vistas y recursos web. |
-| [`prolog/`](prolog/) | Hechos de los casos, catálogo y reglas de inferencia. |
-| [`tests/`](tests/) | Pruebas HTTP y de Prolog. |
+| [`app/`](app/README.md) | API Flask, integración con PySwip, vistas y recursos web. |
+| [`prolog/`](prolog/README.md) | Hechos de los casos, catálogo y reglas de inferencia. |
+| [`tests/`](tests/README.md) | Pruebas HTTP y de Prolog. |
 | [`deploy/`](deploy/) | Publicación y comprobación de la versión en Heroku. |
 | [`.github/`](.github/) | Flujos de CI/CD y plantillas de colaboración. |
 | [`data/`](data/) | Montaje local del contenedor. |

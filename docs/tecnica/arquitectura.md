@@ -228,11 +228,11 @@ API de administración (`{ok, data}`):
 - **UTF-8** en todos los archivos; los `.pl` declaran `:- encoding(utf8).`.
 - **Aviso académico** visible en la pantalla de inicio, en el informe y en el manual.
 - **Contratos compartidos** (nombre de predicado, endpoint, estructura) solo se cambian por
-  acuerdo del equipo y mediante PR que actualice `docs/reparto.md`.
+  acuerdo del equipo y mediante PR que actualice `docs/gestion/reparto.md`.
 
 ## 6. Entorno
 
 Python 3.11 · SWI-Prolog 9.x · Flask + Jinja2 · gunicorn. Puerto interno `5000` (`PORT`
 en Heroku). Variables: `DATABASE_URL`, `SECRET_KEY`, `WSGI_APP` (por defecto
 `app:create_app()`). Comandos de operación y pruebas en
-[`docs/operacion-y-qa.md`](operacion-y-qa.md).
+[`docs/tecnica/operacion-y-qa.md`](operacion-y-qa.md).

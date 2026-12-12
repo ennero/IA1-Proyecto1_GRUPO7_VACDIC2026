@@ -23,7 +23,7 @@ Este documento registra el avance del trabajo en GitHub Projects al cierre de ca
 | [M1 - Planificación y cimientos](#m1---planificación-y-cimientos) | 08-12-26 | Cerrado | 08-12-26 22:16 |
 | [M2 - Base de conocimiento](#m2---base-de-conocimiento) | 09-12-26 | Cerrado | 09-12-26 22:08 |
 | [M3 - Motor de inferencia](#m3---motor-de-inferencia) | 10-12-26 | Cerrado | 10-12-26 21:55 |
-| M4 - Integración, administración y despliegue | 11-12-26 | En curso | Pendiente |
+| [M4 - Integración, administración y despliegue](#m4---integración-administración-y-despliegue) | 11-12-26 | Cerrado | 11-12-26 21:28 |
 | M5 - Documentación y entrega | 12-12-26 | En curso | Pendiente |
 
 ## Evolución general
@@ -35,6 +35,7 @@ Cantidad de tarjetas por columna al momento de cada captura. El tablero incluye 
 | M1 (08-12-26) | 13 | 18 | 3 | 0 | 14 | 48 |
 | M2 (09-12-26) | 13 | 13 | 2 | 0 | 26 | 54 |
 | M3 (10-12-26) | 7 | 8 | 4 | 0 | 41 | 60 |
+| M4 (11-12-26) | 2 | 4 | 7 | 0 | 52 | 65 |
 
 ---
 
@@ -159,3 +160,43 @@ Las tarjetas en **Hecho** pasaron de 26 a 41. En **En progreso** estaban las cap
 ### Milestones restantes
 
 ![Milestones abiertos al cierre de M3](kanban/M3_10-12_milestones.png)
+
+---
+
+## M4 - Integración, administración y despliegue
+
+**Fecha límite:** 11-12-26 · **Estado:** cerrado · **Avance:** 100 % (13 elementos: 7 issues y 6 pull requests)
+
+### Descripción
+
+Integración de la aplicación con la base de conocimiento y puesta en marcha del sistema: módulo administrativo, informe final del caso, corrección y documentación de las reglas de Prolog, documentación de la arquitectura y la API, pruebas automatizadas de la API y despliegue con Docker en Heroku.
+
+### Issues completados
+
+| Issue | Tarea | Responsable |
+| :---: | :---- | :---------- |
+| #6 | T1.6 Módulo administrativo | David Barrios |
+| #18 | T3.6 Informe final del caso | @Yuliniclee |
+| #19 | T3.7 Documentación técnica: arquitectura y API | @Yuliniclee |
+| #26 | T4.6 Pruebas automatizadas de la API | Enner |
+| #27 | T4.7 Despliegue Docker en Heroku y CD | Enner |
+| #44 | T2.8 Documentación de la base de conocimiento | Álvaro |
+| #45 | T2.9 Corrección de reglas según las pruebas | Álvaro |
+
+### Estado del tablero
+
+Las tarjetas en **Hecho** pasaron de 41 a 52. En **En progreso** quedaron siete tareas de M5: capturas del kanban (#7), manual de usuario (#8), documentación técnica (#9), informe de participación (#10), presentación (#11), seguimiento y entrega (#12) y registro de reuniones (#30). En **Por hacer** había cuatro (manual de consulta, prueba de humo y dos opcionales) y en **Backlog** dos (niveles de dificultad y sesión de transferencia). **En revisión** estaba vacía.
+
+![Tablero al cierre de M4](kanban/M4_11-12.png)
+
+### Milestone antes del cierre
+
+![Issues de M4 completados](kanban/M4_11-12_open.png)
+
+### Milestone cerrado
+
+![Milestone M4 cerrado](kanban/M4_11-12_closed.png)
+
+### Milestones restantes
+
+![Milestones abiertos al cierre de M4](kanban/M4_11-12_milestones.png)

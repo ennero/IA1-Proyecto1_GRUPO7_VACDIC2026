@@ -4,7 +4,7 @@
 
 Este documento define **qué** hace cada integrante y **cuándo** debe tenerlo listo, junto con las consideraciones y dependencias entre tareas. **No describe cómo implementar nada**: cada integrante generará su propio plan de implementación a partir del enunciado y de este documento.
 
-> Regla de oro: si algo de este documento cambia (un nombre de predicado, un endpoint, una fecha), el cambio se acuerda en el grupo, se actualiza este archivo en el repositorio (`docs/reparto.md`) mediante un PR y se avisa a todos. Nadie cambia un contrato compartido por su cuenta.
+> Regla de oro: si algo de este documento cambia (un nombre de predicado, un endpoint, una fecha), el cambio se acuerda en el grupo, se actualiza este archivo en el repositorio (`docs/gestion/reparto.md`) mediante un PR y se avisa a todos. Nadie cambia un contrato compartido por su cuenta.
 
 ---
 
@@ -302,7 +302,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | :--- | :--- | :---: | :---: | :---: |
 | T1.1 | Crear el repositorio, invitar a los 3 integrantes y al tutor, configurar etiquetas | **08/12, antes de las 11:00** | M1 | `devops` |
 | T1.2 | Crear los 5 milestones, el tablero kanban y el backlog completo de issues | 08/12 | M1 | `docs` |
-| T1.3 | Publicar en el repo las convenciones (este documento en `docs/reparto.md`, la sección 4 en `docs/convenciones.md`), la plantilla de PR y el README inicial con visión del producto | 08/12 | M1 | `docs` |
+| T1.3 | Publicar en el repo las convenciones (este documento en `docs/gestion/reparto.md`, la sección 4 en `docs/tecnica/convenciones.md`), la plantilla de PR y el README inicial con visión del producto | 08/12 | M1 | `docs` |
 | T1.4 | Investigar y redactar el catálogo de al menos 15 medicamentos con sus fuentes, y modelarlo en `prolog/hechos/medicamentos.pl` | 09/12 | M2 | `prolog` |
 | T1.5 | Diagrama de flujo del sistema (v1 de diseño; versión final al cierre) | v1: 09/12 · final: 12/12 | M2 / M5 | `docs` |
 | T1.6 | Módulo administrativo completo: endpoints `/api/admin/*` y pantallas `/admin/*` | 11/12 | M4 | `python` |
@@ -340,7 +340,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 
 **T1.5 Diagrama de flujo**
 * Debe mostrar el recorrido del usuario (inicio → seleccionar caso → acciones de investigación → diagnóstico → tratamiento → informe) y cómo cada acción consulta el motor de inferencia.
-* Guardarlo en `docs/diagramas/` en formato imagen y, si es posible, editable.
+* Guardarlo en `docs/tecnica/diagramas/` en formato imagen y, si es posible, editable.
 
 **T1.6 Módulo administrativo**
 * Se apoya en el esqueleto de API y en el servicio PySwip de I3 (T3.1); no crear una segunda conexión a Prolog.
@@ -349,7 +349,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 * Avisar a I4 de los endpoints terminados para que agregue sus pruebas.
 
 **T1.7 Capturas del kanban**
-* Tomarlas al cierre de cada milestone (noche del día del milestone), guardarlas en `docs/kanban/` como `M1_08-12.png`, `M2_09-12.png`, etc.
+* Tomarlas al cierre de cada milestone (noche del día del milestone), guardarlas en `docs/gestion/kanban/` como `M1_08-12.png`, `M2_09-12.png`, etc.
 
 **T1.8 Manual de usuario**
 * Incluye capturas de pantalla, pasos detallados y resolución de problemas comunes. Recibe la sección del módulo de consulta de I3 (T3.8) y la de problemas comunes de I4 (T4.9).
@@ -742,8 +742,8 @@ Responsable de verificarlo: **I1**, el 12/12 antes de crear la versión `v1.0`.
 - [ ] `Dockerfile` y `docker-compose.yml` levantan el sistema desde cero.
 - [ ] Manual de usuario con capturas, pasos y problemas comunes.
 - [ ] Documentación técnica completa (instalación, diagramas, arquitectura, roles, evolución del kanban, hechos y reglas, fuentes médicas, pruebas).
-- [ ] Diagrama de flujo final en `docs/diagramas/`.
-- [ ] 5 capturas del kanban en `docs/kanban/`.
+- [ ] Diagrama de flujo final en `docs/tecnica/diagramas/`.
+- [ ] 5 capturas del kanban en `docs/gestion/kanban/`.
 - [ ] Informe de participación con porcentajes que suman 100 % y evidencias.
 - [ ] Presentación de 5 minutos ensayada.
 - [ ] Cada integrante subió el proyecto en UEDI.

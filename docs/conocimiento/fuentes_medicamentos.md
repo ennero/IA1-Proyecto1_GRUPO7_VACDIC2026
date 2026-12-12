@@ -26,7 +26,7 @@ Responsable: I1 · Archivo: `prolog/hechos/medicamentos.pl` · 26 medicamentos �
 - `texto/2` debe incluir las condiciones, familias y tratamientos que se muestren en la interfaz.
 - Al elegir una alternativa, preferir un medicamento con el mismo propósito (por ejemplo, no ofrecer un antibiótico en lugar de un descongestionante).
 
-El archivo usa únicamente los predicados del contrato (sección 4.4 de `docs/convenciones.md`).
+El archivo usa únicamente los predicados del contrato (sección 4.4 de `docs/tecnica/convenciones.md`).
 
 ## 2. Casos de descarte obligatorios (sección T1.4 del reparto)
 
