@@ -20,6 +20,7 @@
 | [Fuentes médicas](#fuentes-médicas)                           | [Enfermedades](docs/conocimiento/fuentes_enfermedades.md) y [medicamentos](docs/conocimiento/fuentes_medicamentos.md)             |
 | [Manual de usuario](#manual-de-usuario)                       | [Manual con capturas](docs/usuario/manual/README.md)                                                                              |
 | [Instalación, pruebas y despliegue](#instalación-y-ejecución) | [Operación y QA](docs/tecnica/operacion-y-qa.md)                                                                                  |
+| Presentación del producto                                       | [Diapositivas](docs/presentacion/presentacion.pdf) y [guion](docs/presentacion/guion.md) |
 | [Equipo y planificación](#equipo-y-planificación)             | [Kanban](docs/gestion/kanban.md), [reuniones](docs/gestion/reuniones.md) y [participación](docs/gestion/informe_participacion.md) |
 
 ## Visión del producto

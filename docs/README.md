@@ -33,3 +33,7 @@
 
 La base de conocimiento documenta sus [fuentes de enfermedades](conocimiento/fuentes_enfermedades.md)
 y [fuentes de medicamentos](conocimiento/fuentes_medicamentos.md).
+
+## Presentación
+
+[Diapositivas](presentacion/presentacion.pdf), [guion](presentacion/guion.md) y [hoja de ensayo](presentacion/ensayo.md).
