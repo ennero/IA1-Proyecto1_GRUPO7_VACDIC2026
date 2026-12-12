@@ -1,0 +1,34 @@
+{% extends "admin/_layout.html" %}
+{% block titulo %}Base de conocimiento · Logic Detective{% endblock %}
+{% block trabajo %}
+
+  <header class="panel-cabecera">
+    <div>
+      <h2>Base de conocimiento</h2>
+      <p class="motivo-consulta">Explora los datos y las reglas que utiliza Prolog en las consultas.</p>
+    </div>
+    <div class="panel-acciones">
+      <span class="actualizado" id="actualizado" aria-live="polite"></span>
+      <button class="boton-admin" type="button" id="refrescar">Actualizar</button>
+    </div>
+  </header>
+
+  <div id="aviso" class="aviso-admin" hidden></div>
+
+  <div class="base-barra">
+    <div class="base-tabs" id="tabs" role="tablist" aria-label="Tipos de elemento"></div>
+    <label class="base-buscar" for="buscar">
+      <span class="visualmente-oculto">Buscar en la base de conocimiento</span>
+      <input id="buscar" type="search" placeholder="Buscar por nombre, id o dato…" autocomplete="off">
+    </label>
+  </div>
+  <p class="base-descripcion" id="descripcion"></p>
+  <p class="sub" id="conteo" aria-live="polite"></p>
+
+  <section class="base-rejilla" id="elementos" role="tabpanel" aria-live="polite">
+    <p class="cuerpo-vacio">Cargando…</p>
+  </section>
+
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_base.js') }}"></script>
+{% endblock %}

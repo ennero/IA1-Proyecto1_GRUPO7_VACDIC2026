@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block estilos %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block clase_main %}admin-ancho{% endblock %}
+{% block contenido %}
+  {% include "admin/_admin_barra.html" %}
+  <div class="admin-trabajo">
+    {% block trabajo %}{% endblock %}
+  </div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/_layout.html" %}
+{% block titulo %}Enfermedades · Administración{% endblock %}
+{% block trabajo %}
+  <header class="panel-cabecera">
+    <div>
+      <h2>Enfermedades</h2>
+      <p class="motivo-consulta">Revisa los síntomas, los criterios de diagnóstico y los medicamentos asociados a cada enfermedad.</p>
+    </div>
+    <button class="boton-admin boton-primario alta" type="button" aria-haspopup="dialog" id="nueva" data-alta>Nueva enfermedad</button>
+  </header>
+  <div id="aviso" class="aviso-admin" hidden></div>
+
+  <div class="admin-rejilla">
+    <aside class="panel">
+      <h3>Enfermedades</h3>
+      <label class="filtro" for="filtro"><input id="filtro" type="search" placeholder="Buscar enfermedad" autocomplete="off"></label>
+      <p class="sub" id="conteo" aria-live="polite"></p>
+      <ul class="admin-lista" id="lista"></ul>
+    </aside>
+    <section class="panel" id="editor"></section>
+  </div>
+
+  {% for archivo in ['admin', 'buscador', 'admin_medicamentos', 'admin_enfermedades', 'catalogos'] %}
+    <script src="{{ url_for('static', filename='js/admin/' ~ archivo ~ '.js') }}"></script>
+  {% endfor %}
+  <script>iniciarCatalogo("enfermedades");</script>
+{% endblock %}

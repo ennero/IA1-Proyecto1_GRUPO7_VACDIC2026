@@ -1,0 +1,76 @@
+{% extends "admin/_layout.html" %}
+{% block titulo %}Panel de administración · Logic Detective{% endblock %}
+{% block trabajo %}
+
+  <header class="panel-cabecera">
+    <div>
+      <h2>Panel de control</h2>
+      <p class="motivo-consulta">Resumen de los expedientes, las consultas y el catálogo clínico.</p>
+    </div>
+    <div class="panel-acciones">
+      <span class="actualizado" id="actualizado" aria-live="polite"></span>
+      <button class="boton-admin" type="button" id="refrescar">Actualizar</button>
+    </div>
+  </header>
+
+  <div id="aviso" class="aviso-admin" hidden></div>
+  <section id="alertas" class="alertas" aria-label="Alertas" hidden></section>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores principales">
+    <p class="cuerpo-vacio">Cargando indicadores…</p>
+  </section>
+
+  <div class="panel-rejilla">
+    <section class="panel tarjeta-ancha" aria-labelledby="t-casos">
+      <h3 id="t-casos">Requisitos por expediente</h3>
+      <p class="sub">Registros disponibles frente al mínimo requerido.</p>
+      <div id="casos"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-consultas">
+      <h3 id="t-consultas">Estado de las consultas</h3>
+      <p class="sub">Avance de los casos del archivo.</p>
+      <div id="consultas"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-familias">
+      <h3 id="t-familias">Medicamentos por familia</h3>
+      <p class="sub">Cantidad de medicamentos del catálogo en cada familia.</p>
+      <div id="familias"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-cobertura">
+      <h3 id="t-cobertura">Cobertura de tratamiento</h3>
+      <p class="sub">Medicamentos indicados por enfermedad.</p>
+      <div id="cobertura"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-acciones">
+      <h3 id="t-acciones">Acciones más usadas</h3>
+      <p class="sub">Según la bitácora de todas las consultas.</p>
+      <div id="acciones"></div>
+    </section>
+
+    <section class="panel tarjeta-ancha" aria-labelledby="t-actividad">
+      <h3 id="t-actividad">Actividad reciente</h3>
+      <p class="sub">Últimas entradas de la bitácora.</p>
+      <ol class="actividad" id="actividad"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="t-sistema">
+      <h3 id="t-sistema">Estado del sistema</h3>
+      <p class="sub">Conexión y almacenamiento de los datos.</p>
+      <div class="estado-interno">
+        <dl class="sistema" id="sistema"></dl>
+        <div class="atajos">
+          <a class="boton-admin boton-primario" href="/admin/casos">Gestionar casos</a>
+          <a class="boton-admin" href="/admin/medicamentos">Gestionar medicamentos</a>
+          <a class="boton-admin" href="/admin/base-conocimiento">Ver la base</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/admin/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin/admin_panel.js') }}"></script>
+{% endblock %}

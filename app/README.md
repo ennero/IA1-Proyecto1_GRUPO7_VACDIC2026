@@ -10,12 +10,16 @@ Aplicación que sirve la interfaz y la API de Logic Detective. Python no decide 
 | `config.py` | Configuración por variables de entorno. |
 | `prolog_service.py` | Servicio único de conexión a Prolog. Serializa las llamadas porque PySwip no es seguro con varios hilos. |
 | `casos.py`, `investigacion.py`, `analisis.py` | Lectura de los casos, investigación progresiva y análisis (probabilidades, criterios, exclusiones, contradicciones, pista, tratamiento y explicación). |
+| `tablero.py` | Reconstruye las cartas desde la bitácora por consulta sin registrar visitas adicionales. |
+| `portadas.py` | Catálogo visual local de 50 ilustraciones. Compara el título con términos normalizados mediante distancia de edición. La elección queda en la instantánea administrativa. |
 | `consultas.py`, `persistencia.py` | Consultas, bitácora y persistencia en PostgreSQL. |
 | `admin.py` | Lógica del módulo administrativo: edición de hechos, validaciones y recarga en Prolog. |
 | `responses.py` | Respuestas JSON comunes. |
 | `blueprints/` | Rutas: `core.py` (salud), `consulta.py` (consulta e informe) y `admin.py` (administración). |
-| `templates/` | Plantillas Jinja2 de inicio, consulta, informe, «Mis consultas» y administración. |
-| `static/` | Estilos, scripts, ilustraciones e icono. |
+| `templates/` | Plantillas Jinja2 de inicio, consulta, informe, «Mis consultas». Las vistas administrativas viven en `templates/admin/`. |
+| `static/css/` | Estilos compartidos en `base.css` y hojas de archivo, consulta, informe y administración. |
+| `static/js/` | Inicio, tablero y gestión en `admin/`. Los formularios clínicos comparten `fichas.js`, los catálogos comparten `catalogos.js` y las listas de sugerencias usan `buscador.js`. |
+| `static/img/`, `static/fuentes/` | Retratos ficticios, textura y fuentes locales con sus licencias. |
 
 ## Interfaz
 
@@ -43,6 +47,7 @@ Todas las respuestas son JSON. El contrato completo está en la sección 4.5 de 
 | `GET .../pista`, `.../tratamiento`, `.../explicacion` | Pista, tratamiento y explicación lógica. |
 | `POST .../diagnostico` | Emite el diagnóstico final. |
 | `GET .../informe`, `.../bitacora` | Informe del caso y registro de acciones. |
+| `/api/admin/registros/<seccion>` | Listado administrativo agrupado por caso de evidencias, antecedentes o declaraciones. Incluye expedientes vacíos. |
 | `/api/admin/*` | Altas, cambios y bajas de casos, medicamentos y enfermedades. Exige sesión. |
 
 ## Variables de entorno

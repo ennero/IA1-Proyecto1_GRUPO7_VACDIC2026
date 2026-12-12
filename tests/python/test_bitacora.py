@@ -48,6 +48,9 @@ class BitacoraTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.id = _nueva_consulta("caso_respiratorio")
+        # El servidor reutiliza la consulta si ya se abrió desde el navegador.
+        _, previa = _get(f"/api/consultas/{cls.id}/bitacora")
+        cls.inicio = len(previa["data"])
         # Genera varias acciones para que queden registradas en la bitácora.
         _post(f"/api/consultas/{cls.id}/interrogar", {"emisor": "paciente"})
         _get(f"/api/consultas/{cls.id}/examen")
@@ -57,14 +60,14 @@ class BitacoraTest(unittest.TestCase):
     def test_registra_las_acciones(self):
         _, cuerpo = _get(f"/api/consultas/{self.id}/bitacora")
         self.assertTrue(cuerpo["ok"])
-        acciones = [e["accion"] for e in cuerpo["data"]]
+        acciones = [e["accion"] for e in cuerpo["data"][self.inicio:]]
         for esperada in ("interrogar", "examen", "solicitar_prueba", "diagnostico"):
             self.assertIn(esperada, acciones)
 
     def test_guarda_el_detalle(self):
         _, cuerpo = _get(f"/api/consultas/{self.id}/bitacora")
         por_accion = {}
-        for e in cuerpo["data"]:
+        for e in cuerpo["data"][self.inicio:]:
             por_accion.setdefault(e["accion"], e)
         self.assertEqual(por_accion["interrogar"]["detalle"], "paciente")
         self.assertEqual(por_accion["solicitar_prueba"]["detalle"], "oximetria_normal")
@@ -72,8 +75,8 @@ class BitacoraTest(unittest.TestCase):
 
     def test_cada_entrada_tiene_fecha(self):
         _, cuerpo = _get(f"/api/consultas/{self.id}/bitacora")
-        self.assertTrue(cuerpo["data"])
-        for e in cuerpo["data"]:
+        self.assertTrue(cuerpo["data"][self.inicio:])
+        for e in cuerpo["data"][self.inicio:]:
             self.assertIn("fecha_hora", e)
             self.assertTrue(e["fecha_hora"])
 

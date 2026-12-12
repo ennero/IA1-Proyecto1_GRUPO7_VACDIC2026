@@ -1,3 +1,4 @@
+{% from "_iconos.html" import icono %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,53 +6,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Logic Detective: Diagnóstico y Farmacia{% endblock %}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Sora:wght@400..700&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{{ url_for('static', filename='img/insignia.svg') }}">
+  {% for hoja in ['base', 'archivo', 'consulta', 'informe'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ hoja ~ '.css') }}">
+  {% endfor %}
+  {% block estilos %}{% endblock %}
 </head>
 <body>
-  <div class="fondo-decorativo" aria-hidden="true"></div>
-
+  <a class="saltar" href="#principal">Saltar al contenido</a>
   <header class="barra-superior">
-    <a class="marca" href="/">
-      <span class="marca-logo-caja" aria-hidden="true">
-        <svg class="marca-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2.3" stroke-linecap="round">
-          <circle cx="10.5" cy="10.5" r="6.5"/>
-          <line x1="15.5" y1="15.5" x2="21" y2="21"/>
-        </svg>
-      </span>
-      <span class="marca-nombre">Logic Detective</span>
+    <a class="marca" href="/" aria-label="Logic Detective · Inicio">
+      <img src="{{ url_for('static', filename='img/insignia.svg') }}" class="marca-logo" alt="">
+      <span class="marca-nombre">Logic <em>Detective</em><small>Investigación clínica</small></span>
     </a>
-    <nav class="barra-nav">
-      <a class="enlace-nav" href="/mis-consultas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="5" cy="7" r="1"/>
-          <circle cx="5" cy="12" r="1"/>
-          <circle cx="5" cy="17" r="1"/>
-          <line x1="10" y1="7" x2="20" y2="7"/>
-          <line x1="10" y1="12" x2="20" y2="12"/>
-          <line x1="10" y1="17" x2="20" y2="17"/>
-        </svg>
-        Mis consultas
-      </a>
-      {% if administracion_disponible %}
-      <a class="enlace-nav enlace-admin" href="/admin">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        Administración
-      </a>
-      {% endif %}
+    <nav class="barra-nav" aria-label="Principal">
+      {% for ruta, nombre, dibujo in [('/', 'Casos', 'casos'), ('/mis-consultas', 'Mis consultas', 'bitacora'), ('/admin', 'Administración', 'diagnostico')] %}
+        {% if ruta != '/admin' or administracion_disponible %}
+        <a class="enlace-nav" href="{{ ruta }}"{% if request.path == ruta or (ruta == '/admin' and request.path.startswith('/admin/')) or (ruta == '/mis-consultas' and request.path.startswith('/consulta/')) %} aria-current="page"{% endif %}>
+          {{ icono(dibujo) }}{{ nombre }}
+        </a>
+        {% endif %}
+      {% endfor %}
     </nav>
   </header>
 
-  <main class="contenedor {% block clase_main %}{% endblock %}">
+  <main id="principal" class="contenedor {% block clase_main %}{% endblock %}">
     {% block contenido %}
       <p>{{ contenido }}</p>
     {% endblock %}

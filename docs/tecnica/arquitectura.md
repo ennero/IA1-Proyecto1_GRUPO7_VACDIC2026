@@ -96,7 +96,7 @@ PySwip sea directa. El contrato ejecutable está en `tests/prolog/contrato.pl`.
   - `admin.py`: panel administrativo (páginas protegidas por sesión y su API).
 - **`templates/`**: plantillas Jinja2 (`base.html` y las páginas de inicio, consulta e
   informe). Un solo servicio sirve la interfaz y la API.
-- **`static/`**: hoja de estilos e íconos.
+- **`static/`**: estilos en `css/`, scripts en `js/`, ilustraciones en `img/` y tipografías en `fuentes/`.
 
 ### 3.3 Persistencia
 
@@ -155,6 +155,7 @@ API JSON (todas devuelven `{ok, data}`):
 | POST   | `/api/consultas/<id>/interrogar`            | Registra una pregunta del interrogatorio.              |
 | GET    | `/api/consultas/<id>/antecedentes`          | Antecedentes del paciente.                             |
 | GET    | `/api/consultas/<id>/examen`                | Resultados del examen físico.                          |
+| GET    | `/api/consultas/<id>/cartas/<accion>` | Abre y registra la carta de `diagnostico` o `bitacora`. |
 | GET    | `/api/consultas/<id>/pruebas`               | Pruebas disponibles / solicitadas.                     |
 | POST   | `/api/consultas/<id>/pruebas`               | Solicita una prueba.                                   |
 | GET    | `/api/consultas/<id>/linea-temporal`        | Línea temporal de síntomas.                            |
@@ -191,6 +192,7 @@ API de administración (`{ok, data}`):
 | Método | Ruta                                          | Qué hace                                        |
 |--------|-----------------------------------------------|-------------------------------------------------|
 | GET    | `/api/admin/resumen`                          | Resumen (conteos) de la base de conocimiento.   |
+| GET    | `/api/admin/portadas?titulo=…&caso_id=…` | Sugiere una portada libre. Al editar, se excluye el caso actual del recuento de portadas ocupadas. |
 | GET    | `/api/admin/ids-conocidos`                    | Identificadores ya usados (evita duplicados).   |
 | GET    | `/api/admin/enfermedades`                     | Lista de enfermedades.                          |
 | POST   | `/api/admin/enfermedades`                     | Crea una enfermedad.                            |
