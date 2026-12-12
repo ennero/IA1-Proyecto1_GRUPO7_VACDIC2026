@@ -29,3 +29,23 @@ consultas existentes y sus bitácoras coincidieron antes y después del
 reinicio. El caso temporal se eliminó y el catálogo volvió a sus tres casos.
 La [ejecución de CD en main](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/48899631512)
 publicó la imagen Docker probada.
+
+## Recorrido en Heroku del 11 de diciembre de 2026
+
+- **Entorno:** [URL pública de Logic Detective](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/), Heroku v8. La v8 actualizó la configuración administrativa sobre la imagen que el pipeline publicó en v7.
+- **Caso:** Problema respiratorio, [consulta #4](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/consulta/4).
+- **Resultado:** recorrido público aprobado en Chromium. El catálogo mostró tres casos, `/health` respondió `{"status":"ok"}` y las API de casos y consultas respondieron correctamente.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Investigar | Se retomó la consulta, se interrogó a la paciente ficticia y se solicitó la oximetría. La saturación simulada fue de 98 %. Esc conservó el hallazgo y devolvió el foco a **Pruebas**. |
+| Analizar | A 390 px se mostraron las acciones sin desplazamiento horizontal. El análisis señaló rinitis alérgica como primera candidata. |
+| Concluir e imprimir | El diagnóstico elegido coincidió con el del sistema. Se abrió el informe final y se generó un PDF de tres páginas con Chromium. |
+| Mis consultas y bitácora | El caso se mostró como **Completada**. Al volver a abrirlo, la bitácora seguía mostrando las acciones de investigación, diagnóstico e informe. |
+| Administración | Sin sesión, `/admin` redirigió al login. Con sesión autenticada, el panel y las vistas de casos, enfermedades y medicamentos devolvieron HTTP 200. |
+
+La consulta respiratoria quedó completada en el historial compartido. Esta ejecución verificó la administración en modo de lectura. La edición temporal y el reinicio del dyno se documentaron en la validación de despliegue anterior.
+
+![Bitácora del caso respiratorio en Heroku](humo-m5-bitacora.png)
+
+![Informe final del caso respiratorio en Heroku](humo-m5-informe.png)
