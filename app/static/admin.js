@@ -41,6 +41,9 @@ function aviso(mensaje, tipo = "ok") {
   if (!caja) return;
   caja.textContent = mensaje;
   caja.className = `aviso-admin aviso-${tipo}`;
+  caja.setAttribute("role", tipo === "error" ? "alert" : "status");
+  caja.title = "Clic para cerrar";
+  caja.onclick = () => { caja.hidden = true; };
   caja.hidden = false;
   clearTimeout(temporizadorAviso);
   temporizadorAviso = setTimeout(() => { caja.hidden = true; }, tipo === "ok" ? 4000 : 9000);
@@ -136,6 +139,59 @@ function campoConSugerencias(def, valor, sugerencias, pistaEtiqueta) {
   return etiqueta;
 }
 
+/* Lista desplegable agrupada (optgroup) para elegir un elemento existente.
+   grupos: [{titulo, items: [{id, nombre}]}]. etiqueta.llenar(grupos, actual) la recalcula. */
+function campoSelectAgrupado(def, valor, grupos) {
+  const sel = el("select", { name: def.nombre, id: `c-${def.nombre}` });
+  const etiqueta = el("label", { clase: "campo", for: `c-${def.nombre}` }, el("span", {}, def.etiqueta), sel);
+  etiqueta.llenar = (gs, actual) => {
+    const conItems = gs.filter((g) => g.items.length);
+    sel.replaceChildren(
+      el("option", { value: "" }, conItems.length ? "Elegir…" : "El caso aún no tiene evidencias ni antecedentes"),
+      ...conItems.map((g) => el("optgroup", { label: g.titulo },
+        ...g.items.map((i) => el("option", { value: i.id, selected: i.id === actual },
+          i.nombre && i.nombre !== i.id ? `${i.nombre} · ${i.id}` : i.id)))));
+  };
+  etiqueta.llenar(grupos, valor);
+  return etiqueta;
+}
+
+/* Lista desplegable de elementos ya existentes para rellenar un formulario.
+   cfg: titulo, etiqueta, lista [{id, nombre, tipo?}], usados() -> Set de ids que
+   no deben ofrecerse, alElegir(item). nodo.refrescar() vuelve a calcular las opciones. */
+function selectorExistentes(cfg) {
+  const sel = el("select", { clase: "chips-existentes", "aria-label": cfg.titulo });
+  function refrescar() {
+    const usados = cfg.usados();
+    const libres = cfg.lista.filter((x) => !usados.has(x.id));
+    sel.replaceChildren(
+      el("option", { value: "" }, libres.length ? cfg.etiqueta : "No quedan más por elegir"),
+      ...libres.map((x) => el("option", { value: x.id }, x.nombre && x.nombre !== x.id ? `${x.nombre} · ${x.id}` : x.id)));
+    sel.disabled = !libres.length;
+  }
+  sel.addEventListener("change", () => {
+    const x = cfg.lista.find((i) => i.id === sel.value);
+    if (x) cfg.alElegir(x);
+    sel.value = "";
+  });
+  refrescar();
+  const nodo = el("label", { clase: "campo campo-ancho" }, el("span", {}, cfg.titulo), sel);
+  nodo.refrescar = refrescar;
+  return nodo;
+}
+
+/* Rellena identificador, texto y tipo de un formulario con un elemento existente. */
+function rellenarDesdeExistente(formulario, campoId, x) {
+  const ident = formulario.elements[campoId];
+  ident.value = x.id;
+  ident.dispatchEvent(new Event("input"));
+  if (formulario.elements.texto) formulario.elements.texto.value = x.nombre || "";
+  if (x.tipo && formulario.elements.tipo
+      && [...formulario.elements.tipo.options].some((o) => o.value === x.tipo)) {
+    formulario.elements.tipo.value = x.tipo;
+  }
+}
+
 /* Entrada de varios valores como "chips". nodo.valor() devuelve la lista actual,
    incluido lo que haya quedado escrito sin confirmar. */
 function entradaDeChips(cfg) {
@@ -154,12 +210,53 @@ function entradaDeChips(cfg) {
         el("button", { type: "button", "aria-label": `Quitar ${mostrar(item)}`,
           onclick: () => { items.splice(i, 1); pintar(); } }, "×")))
       : [el("span", { clase: "cuerpo-vacio" }, "Ninguno")]));
+    pintarExistentes();
+  }
+  // Selector opcional de una opción excluyente (p. ej. presente / ausente).
+  let seleccion = cfg.selector ? cfg.selector.defecto : null;
+  const botonesSel = cfg.selector ? cfg.selector.opciones.map(([valor, texto]) =>
+    el("button", { type: "button", clase: "selector-opcion" + (valor === seleccion ? " activa" : ""),
+      "aria-pressed": valor === seleccion ? "true" : "false",
+      onclick: () => {
+        seleccion = valor;
+        botonesSel.forEach((b) => {
+          const activo = b.dataset.valor === valor;
+          b.classList.toggle("activa", activo);
+          b.setAttribute("aria-pressed", activo ? "true" : "false");
+        });
+      } }, texto)) : [];
+  botonesSel.forEach((b, i) => { b.dataset.valor = cfg.selector.opciones[i][0]; });
+  const selector = cfg.selector
+    ? el("div", { clase: "selector-grupo", role: "group", "aria-label": cfg.selector.etiqueta || "Opción" }, botonesSel)
+    : null;
+  // Lista desplegable de elementos ya existentes: al elegir uno se agrega al instante
+  // y deja de ofrecerse mientras esté elegido (vuelve a aparecer al quitarlo).
+  const existentes = cfg.existentes
+    ? el("select", { clase: "chips-existentes", "aria-label": cfg.existentes.etiqueta || "Elegir existente" })
+    : null;
+  function pintarExistentes() {
+    if (!existentes) return;
+    const elegidos = new Set(items.map(clave));
+    const libres = cfg.existentes.lista.filter((x) => !elegidos.has(clave(cfg.existentes.aItem(x))));
+    existentes.replaceChildren(
+      el("option", { value: "" }, libres.length ? (cfg.existentes.etiqueta || "Elegir existente…") : "No quedan más por elegir"),
+      ...libres.map((x) => el("option", { value: String(cfg.existentes.lista.indexOf(x)) },
+        x.nombre + (x.usada_por && x.usada_por.length ? ` — ${x.usada_por.join(", ")}` : ""))));
+    existentes.disabled = !libres.length;
+  }
+  if (existentes) {
+    existentes.addEventListener("change", () => {
+      if (existentes.value === "") return;
+      const item = cfg.existentes.aItem(cfg.existentes.lista[Number(existentes.value)]);
+      if (!items.some((x) => clave(x) === clave(item))) items.push(item);
+      pintar();
+    });
   }
   function agregar() {
     const crudo = entrada.value.trim();
     if (!crudo) return true;
     let item;
-    try { item = cfg.parse ? cfg.parse(crudo) : crudo; }
+    try { item = cfg.parse ? cfg.parse(crudo, seleccion) : crudo; }
     catch (e) { aviso(e.message, "error"); return false; }
     if (!items.some((x) => clave(x) === clave(item))) items.push(item);
     entrada.value = "";
@@ -172,7 +269,8 @@ function entradaDeChips(cfg) {
   const nodo = el("div", { clase: "campo chips-campo" },
     el("span", {}, cfg.etiqueta),
     lista,
-    el("div", { clase: "chips-entrada" }, entrada,
+    existentes && el("div", { clase: "chips-entrada" }, existentes),
+    el("div", { clase: "chips-entrada" }, entrada, selector,
       el("button", { clase: "boton-admin", type: "button", onclick: agregar }, "Agregar")),
     cfg.nota && el("small", { clase: "pista" }, cfg.nota),
     dl);

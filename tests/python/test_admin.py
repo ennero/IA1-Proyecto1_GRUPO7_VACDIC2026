@@ -62,7 +62,7 @@ class AutenticacionTest(unittest.TestCase):
             self.assertIsNone(cabeceras.get("WWW-Authenticate"))
 
     def test_sin_credenciales_las_pantallas_llevan_al_login(self):
-        for ruta in ("/admin", "/admin/casos", "/admin/medicamentos"):
+        for ruta in ("/admin", "/admin/casos", "/admin/sintomas", "/admin/pruebas", "/admin/antecedentes", "/admin/declaraciones", "/admin/medicamentos"):
             codigo, cuerpo, _ = _llamar("GET", ruta, auth=False)
             self.assertEqual(codigo, 200, ruta)  # tras seguir la redirección
             self.assertIn('name="clave"', cuerpo.decode("utf-8"))
@@ -80,7 +80,7 @@ class AutenticacionTest(unittest.TestCase):
         self.assertFalse(cuerpo["ok"])
 
     def test_pantallas_con_credenciales(self):
-        for ruta in ("/admin", "/admin/casos", "/admin/medicamentos", "/admin/base-conocimiento"):
+        for ruta in ("/admin", "/admin/casos", "/admin/sintomas", "/admin/pruebas", "/admin/antecedentes", "/admin/declaraciones", "/admin/medicamentos", "/admin/base-conocimiento"):
             codigo, cuerpo, _ = _llamar("GET", ruta)
             self.assertEqual(codigo, 200, ruta)
             self.assertIn("Logic Detective", cuerpo.decode("utf-8"))

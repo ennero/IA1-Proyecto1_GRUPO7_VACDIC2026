@@ -1,6 +1,6 @@
 <nav class="admin-pestanas" aria-label="Secciones de administración">
   <ul>
-    {% for clave, ruta, texto in [("panel", "/admin", "Panel"), ("casos", "/admin/casos", "Casos clínicos"), ("enfermedades", "/admin/enfermedades", "Enfermedades"), ("medicamentos", "/admin/medicamentos", "Medicamentos"), ("base", "/admin/base-conocimiento", "Base de conocimiento")] %}
+    {% for clave, ruta, texto in [("panel", "/admin", "Panel"), ("casos", "/admin/casos", "Casos clínicos"), ("sintomas", "/admin/sintomas", "Síntomas"), ("pruebas", "/admin/pruebas", "Pruebas"), ("antecedentes", "/admin/antecedentes", "Antecedentes"), ("declaraciones", "/admin/declaraciones", "Declaraciones"), ("enfermedades", "/admin/enfermedades", "Enfermedades"), ("medicamentos", "/admin/medicamentos", "Medicamentos"), ("base", "/admin/base-conocimiento", "Base de conocimiento")] %}
     <li><a href="{{ ruta }}"{% if seccion_activa == clave %} class="activa" aria-current="page"{% endif %}>{{ texto }}</a></li>
     {% endfor %}
   </ul>

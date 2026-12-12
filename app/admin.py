@@ -662,22 +662,34 @@ class Admin:
         ev_en_casos = {f[1] for f in self._filas("evidencia", 4)}
         ant_en_casos = {f[1] for f in self._filas("antecedente", 3)}
 
-        def armar(identificadores, usan):
+        tipos_ev, tipos_ant = {}, {}
+        for f in self._filas("evidencia", 4):
+            tipos_ev.setdefault(f[1], f[2])
+        for f in self._filas("antecedente", 3):
+            tipos_ant.setdefault(f[1], f[2])
+
+        def armar(identificadores, usan, tipos=None):
             return sorted(
                 (
                     {
                         "id": i,
                         "nombre": textos.get(i) or i.replace("_", " "),
                         "usada_por": sorted(usan.get(i, [])),
+                        "tipo": (tipos or {}).get(i),
                     }
                     for i in identificadores
                 ),
                 key=lambda e: e["nombre"].lower(),
             )
 
+        usan_complicacion = {}
+        for enfermedad, complicacion in self._filas("complicacion", 2):
+            anotar(usan_complicacion, complicacion, enfermedad)
+
         return {
-            "evidencias": armar(ev_en_casos | set(usan_evidencia), usan_evidencia),
-            "antecedentes": armar(ant_en_casos | set(usan_factor), usan_factor),
+            "evidencias": armar(ev_en_casos | set(usan_evidencia), usan_evidencia, tipos_ev),
+            "antecedentes": armar(ant_en_casos | set(usan_factor), usan_factor, tipos_ant),
+            "complicaciones": armar(set(usan_complicacion), usan_complicacion),
         }
 
     # -- Casos ----------------------------------------------------------------
