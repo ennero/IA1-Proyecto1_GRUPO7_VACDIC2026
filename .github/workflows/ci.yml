@@ -28,7 +28,7 @@ jobs:
 
       - name: Validar Compose e imagen base
         run: |
-          bash -n deploy/heroku-release.sh
+          bash -n bootstrap.sh teardown.sh deploy/heroku-release.sh
           docker compose config --quiet
           docker build --target base --tag logic-detective-base:ci .
           docker run --rm logic-detective-base:ci python -c 'import sys; assert sys.version_info[:2] == (3, 11)'
@@ -88,7 +88,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Levantar la aplicación
-        run: docker compose up --build --wait --wait-timeout 90
+        run: ./bootstrap.sh
 
       - name: Ejecutar pruebas de Python y Prolog
         run: |
@@ -126,7 +126,7 @@ jobs:
 
       - name: Detener el entorno de pruebas
         if: always()
-        run: docker compose down
+        run: ./teardown.sh
 
   desplegar:
     if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'

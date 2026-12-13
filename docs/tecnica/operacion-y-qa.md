@@ -15,13 +15,18 @@ PR, incluidos los borradores. Los PR a `main` y las publicaciones también
 exigen una aplicación completa.
 
 ```bash
-docker compose config --quiet
-docker compose up --build --wait
+./bootstrap.sh
 docker compose exec -T app python -m unittest discover -s tests/python -v
 docker compose exec -T app swipl -q \
   -g "consult('prolog/main.pl'), consult(['tests/prolog/contrato.pl', 'tests/prolog/inferencia_test.pl']), run_tests" -t halt
-docker compose down
+./teardown.sh
 ```
+
+`./bootstrap.sh` construye e inicia `app` y PostgreSQL, asignando al contenedor
+el UID/GID del usuario local y esperando a que el servicio esté sano. El apagado
+normal con `./teardown.sh` conserva el volumen de PostgreSQL; usa
+`./teardown.sh --volumes` solo cuando quieras eliminar también esos datos. Los
+archivos montados desde `./data` no se eliminan.
 
 La suite de Prolog comprueba 18 firmas y ejecuta 21 pruebas de inferencia
 sobre los tres casos ficticios, con resultados esperados para las 16
@@ -45,6 +50,13 @@ El ajuste de criterios mínimos del caso digestivo se integró en
 [#72](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/72).
 
 ## Producción en Heroku
+
+`bootstrap.sh` y `teardown.sh` operan únicamente sobre Docker Compose local; no
+crean ni eliminan recursos de Heroku. La publicación de producción es CI/CD:
+GitHub Actions prueba la imagen y la despliega a Heroku al integrar cambios en
+`main`. Esto automatiza el despliegue, pero no es GitOps en sentido estricto:
+no hay un controlador que reconcilie continuamente el estado de Heroku con un
+repositorio declarativo de infraestructura.
 
 ```text
 Navegador → HTTPS de Heroku → dyno web (Flask + PySwip + Prolog)

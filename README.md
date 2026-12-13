@@ -168,9 +168,7 @@ Instala Docker con el complemento Compose v2 y usa la rama `develop` para
 trabajar con la versión integrada de Flask y Prolog.
 
 ```bash
-# En Linux, usar el UID y GID del usuario que tiene ./data.
-export APP_UID="$(id -u)" APP_GID="$(id -g)"
-docker compose up --build --wait
+./bootstrap.sh
 curl --fail http://127.0.0.1:5000/health
 ```
 
@@ -184,7 +182,7 @@ Compose inicia también PostgreSQL 18 con un volumen dedicado y proporciona
 verificaciones de entrega se registran en la [guía de QA](docs/tecnica/operacion-y-qa.md).
 El montaje `./data` queda disponible para archivos locales de trabajo.
 
-Detén el entorno con `docker compose down` para conservar el volumen de la base.
+Detén el entorno con `./teardown.sh`; los datos de PostgreSQL se conservan. Para borrar también el volumen local de la base de datos, ejecuta `./teardown.sh --volumes`. Esta opción no borra archivos de `./data`.
 
 ### Pruebas
 
@@ -244,6 +242,7 @@ feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ─�
 | [`app/`](app/README.md)       | API Flask, integración con PySwip, vistas y recursos web.    |
 | [`prolog/`](prolog/README.md) | Hechos de los casos, catálogo y reglas de inferencia.        |
 | [`tests/`](tests/README.md)   | Pruebas HTTP y de Prolog.                                    |
+| [`bootstrap.sh`](bootstrap.sh) y [`teardown.sh`](teardown.sh) | Arranque y apagado del entorno local con Docker Compose. |
 | [`deploy/`](deploy/)          | Publicación y comprobación de la versión en Heroku.          |
 | [`.github/`](.github/)        | Flujos de CI/CD y plantillas de colaboración.                |
 | [`data/`](data/)              | Montaje local del contenedor.                                |

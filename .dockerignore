@@ -30,3 +30,5 @@ image.tar.gz
 data
 deploy
 docs
+bootstrap.sh
+teardown.sh
