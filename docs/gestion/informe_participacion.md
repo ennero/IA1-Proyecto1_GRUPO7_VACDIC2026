@@ -206,7 +206,7 @@ Configuró la infraestructura de contenedores y el CI, y mantuvo las pruebas aut
 | Evolución del tablero por milestone | [`kanban.md`](kanban.md) y [capturas](kanban/) |
 | Reparto inicial de tareas y calendario | [`reparto.md`](reparto.md) |
 
-### Resumen de evidencias por integrante
+### Resumen de evidencias por integrante al redactar el informe (41 PR)
 
 | Integrante | Issues cerrados | Pull requests integrados (autor) | Pull requests de otros aprobados |
 | :--------- | :-------------: | :------------------------------: | :------------------------------: |
@@ -221,6 +221,18 @@ Configuró la infraestructura de contenedores y el CI, y mantuvo las pruebas aut
 - **I4 · Enner Mendizabal.** Autoría: [#46](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/46), [#48](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/48), [#50](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/50), [#51](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/51), [#69](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/69), [#70](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/70), [#74](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/74), [#75](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/75), [#76](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/76), [#78](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/78), [#79](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/79), [#82](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/82), [#85](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/85), [#88](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/88), [#89](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/89). Aprobaciones: [#49](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/49), [#52](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/52), [#53](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/53), [#55](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/55), [#58](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/58), [#59](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/59), [#61](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/61), [#62](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/62), [#65](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/65), [#66](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/66), [#67](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/67), [#68](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/68), [#71](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/71), [#73](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/73), [#77](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/77), [#84](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/84), [#86](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/86).
 
 Datos de pull requests tomados de GitHub el 12 de diciembre de 2026.
+
+### Actualización de QA al corte de v1.0
+
+El [historial de PR integrados](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pulls?q=is%3Apr+is%3Amerged+merged%3A%3C%3D2026-12-13T04%3A45%3A00Z) incluye 47 PR hasta el [merge de entrega](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/90). Se cuenta una aprobación por revisor y PR ajeno antes de integrar. Un PR puede tener varios revisores. Este corte complementa el registro anterior y mantiene los porcentajes acordados.
+
+| Cuenta | PR integrados como autor | PR ajenos aprobados |
+| --- | ---: | ---: |
+| DavidBarrios45 | 11 | 20 |
+| AlvaroCeballos | 9 | 6 |
+| Yuliniclee | 7 | 4 |
+| ennero | 20 | 19 |
+| Total | 47 | 49 |
 
 ## 7. Observaciones finales
 

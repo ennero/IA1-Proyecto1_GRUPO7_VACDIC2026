@@ -61,9 +61,11 @@ async function abrir(id, solo = null) {
   if (!solo) editor.replaceChildren();
   paneles.forEach(([clave, titulo, meta, dibujar], i) => {
     const minimo = typeof meta === "number";
-    const estado = minimo ? caso[clave].length + " / " + meta + " mín." : meta;
+    const declaraciones = clave === "declaraciones";
+    const cantidad = declaraciones ? caso.declaraciones.filter(d => d.emisor === "paciente").length : caso[clave]?.length;
+    const estado = minimo ? cantidad + " / " + meta + (declaraciones ? " del paciente" : " mín.") : meta;
     const resumen = [el("b", {}, "0" + (i + 1)), el("span", {}, titulo),
-      el("small", { clase: minimo && caso[clave].length < meta ? "pendiente" : "" }, estado)];
+      el("small", { clase: minimo && cantidad < meta ? "pendiente" : "" }, estado)];
     const anterior = editor.children[i];
     // Mantener los borradores de otras secciones al guardar una de ellas.
     if (anterior && solo !== clave && ["datos", "paciente"].includes(clave)) return;

@@ -74,7 +74,7 @@ _MINIMOS = (
     ("candidatas", "enfermedades candidatas", 4),
     ("evidencias", "evidencias", 10),
     ("antecedentes", "antecedentes o factores de riesgo", 5),
-    ("declaraciones", "declaraciones", 5),
+    ("declaraciones", "declaraciones del paciente", 5),
 )
 
 # Límites para que una carga errónea o abusiva no degrade la base de conocimiento.
@@ -763,14 +763,20 @@ class Admin:
             )
         return casos
 
-    def _faltantes(self, caso_id):
-        """Mínimos del enunciado que el caso todavía no cumple."""
-        cantidades = {
+    def _conteos_minimos(self, caso_id):
+        return {
             "candidatas": len(self._filas("candidata", 2, (caso_id,))),
             "evidencias": len(self._filas("evidencia", 4, (caso_id,))),
             "antecedentes": len(self._filas("antecedente", 3, (caso_id,))),
-            "declaraciones": len(self._filas("declaracion", 5, (caso_id,))),
+            "declaraciones": sum(
+                fila[2] == "paciente" for fila in self._filas("declaracion", 5, (caso_id,))
+            ),
         }
+
+    def _faltantes(self, caso_id, cantidades=None):
+        """Mínimos del enunciado que el caso todavía no cumple."""
+        if cantidades is None:
+            cantidades = self._conteos_minimos(caso_id)
         faltantes = []
         if not self._filas("paciente", 6, (caso_id,)):
             faltantes.append("datos del paciente")
@@ -1303,12 +1309,7 @@ def _porcentaje(cantidad, minimo):
 def _resumen_casos(admin, estados):
     casos = []
     for caso_id, titulo, _motivo, dificultad in admin._filas("caso", 4):
-        conteos = {
-            "candidatas": len(admin._filas("candidata", 2, (caso_id,))),
-            "evidencias": len(admin._filas("evidencia", 4, (caso_id,))),
-            "antecedentes": len(admin._filas("antecedente", 3, (caso_id,))),
-            "declaraciones": len(admin._filas("declaracion", 5, (caso_id,))),
-        }
+        conteos = admin._conteos_minimos(caso_id)
         tiene_paciente = bool(admin._filas("paciente", 6, (caso_id,)))
         partes = [100 if tiene_paciente else 0] + [
             _porcentaje(conteos[clave], minimo) for clave, _e, minimo in _MINIMOS
@@ -1322,7 +1323,7 @@ def _resumen_casos(admin, estados):
                 "conteos": conteos,
                 "minimos": {clave: minimo for clave, _e, minimo in _MINIMOS},
                 "cumplimiento": round(sum(partes) / len(partes)),
-                "faltantes": admin._faltantes(caso_id),
+                "faltantes": admin._faltantes(caso_id, conteos),
                 "consulta": estados.get(caso_id, "sin_iniciar"),
             }
         )

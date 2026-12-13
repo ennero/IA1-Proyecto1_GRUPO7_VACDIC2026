@@ -436,12 +436,12 @@ regla(r06, 'Descarte de enfermedad candidata por cumplimiento de un criterio de 
 regla(r07, 'Permanencia de enfermedad candidata como no descartable ante ausencia de exclusión').
 regla(r08, 'Identificación de enfermedades asociadas o complicaciones potenciales').
 regla(r09, 'Clasificación del nivel de probabilidad diagnóstica según puntaje ponderado').
-regla(r10, 'Selección del diagnóstico más probable por puntaje máximo entre candidatas no descartadas').
+regla(r10, 'Selección del diagnóstico más probable por máximo único entre candidatas que cumplen los mínimos y no tienen exclusiones').
 
 % Bloque B — Contradicciones y signos de alarma (r11..r13)
 regla(r11, 'Detección de contradicción entre declaraciones sobre un mismo hecho con valores opuestos').
 regla(r12, 'Detección de contradicción entre una declaración verbal y la evidencia clínica objetiva').
-regla(r13, 'Activación de referencia médica obligatoria por presencia de signo o síntoma de alarma').
+regla(r13, 'Referencia médica por alarma, diagnóstico inconcluso o falta de opciones de tratamiento').
 
 % Bloque C — Seguridad farmacológica y alternativas (r14..r20)
 regla(r14, 'Identificación de medicamentos indicados para el diagnóstico más probable').

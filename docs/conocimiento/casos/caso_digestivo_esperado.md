@@ -15,7 +15,7 @@ Consumidor principal: **I4 (DevOps y QA)** para el diseño de pruebas automatiza
   * **4 candidatas:** `gastroenteritis_viral`, `intoxicacion_alimentaria`, `amebiasis`, `gastritis`.
   * **15 evidencias** (9 `presente`, 6 `ausente`; incluye síntomas, signos y 2 pruebas diagnósticas con `resultado_prueba/3`).
   * **5 antecedentes:** `consumo_agua_no_potable`, `consumo_vegetales_crudos_calle`, `saneamiento_deficiente`, `consumo_alimento_sospechoso`, `hipertension`.
-  * **6 declaraciones:** 4 de la `paciente` y 2 del `familiar` (esposo).
+  * **7 declaraciones:** 5 de la `paciente` y 2 del `familiar` (esposo).
 
 ### Lógica clínica clave del caso (evolución, alimentos, laboratorio, alarma y embarazo)
 

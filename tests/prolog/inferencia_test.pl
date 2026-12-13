@@ -95,4 +95,45 @@ test(explicacion_incluye_criterios_y_alertas) :-
     assertion(memberchk(r18, Tratamiento)),
     assertion(memberchk(r20, Tratamiento)).
 
+test(cinco_declaraciones_distintas_del_paciente_por_caso) :-
+    forall(member(Caso, [caso_fiebre, caso_digestivo, caso_respiratorio]),
+           (setof(Id, E^V^declaracion(Caso, Id, paciente, E, V), Ids),
+            length(Ids, N), assertion(N >= 5),
+            forall(declaracion(Caso, Id, paciente, _, _), assertion(texto(Id, _))))).
+
+% snapshot revierte las modificaciones incluso si falla una aserción.
+test(antecedentes_y_dias_no_bastan_para_diagnosticar) :-
+    snapshot((
+        retractall(user:evidencia(caso_fiebre, _, _, _)),
+        assertion(probabilidad(caso_fiebre, influenza, _, 25)),
+        assertion(\+ diagnostico_mas_probable(caso_fiebre, _)),
+        assertion(tratamiento_recomendado(caso_fiebre, [])),
+        assertion(requiere_referencia(caso_fiebre))
+    )).
+
+test(empate_en_el_maximo_sin_diagnostico_ni_tratamiento) :-
+    snapshot((
+        assertz(user:candidata(caso_fiebre, otra)),
+        assertz(user:criterio_minimo(otra, [fiebre], 1)),
+        assertz(user:sintoma_cardinal(otra, fiebre)),
+        assertz(user:evidencia_relacionada(otra, fiebre)),
+        assertz(user:evolucion(otra, 1, 10)),
+        assertz(user:factor_riesgo(otra, viaje_zona_endemica)),
+        assertion(probabilidad(caso_fiebre, otra, _, 100)),
+        assertion(probabilidad(caso_fiebre, influenza, _, 100)),
+        assertion(\+ diagnostico_mas_probable(caso_fiebre, _)),
+        assertion(\+ diagnostico_mas_probable(caso_fiebre, influenza)),
+        assertion(tratamiento_recomendado(caso_fiebre, [])),
+        assertion(requiere_referencia(caso_fiebre))
+    )).
+
+test(referencia_por_falta_de_opciones_sin_alarma) :-
+    snapshot((
+        retractall(user:indicacion(_, influenza)),
+        assertion(diagnostico_mas_probable(caso_fiebre, influenza)),
+        assertion(\+ alarma(caso_fiebre, _)),
+        assertion(tratamiento_recomendado(caso_fiebre, [])),
+        assertion(requiere_referencia(caso_fiebre))
+    )).
+
 :- end_tests(inferencia).

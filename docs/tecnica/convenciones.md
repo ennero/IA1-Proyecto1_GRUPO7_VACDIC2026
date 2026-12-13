@@ -185,7 +185,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `GET /api/consultas/{id}/tratamiento` | Tratamiento recomendado y medicamentos descartados |
 | `GET /api/consultas/{id}/explicacion` | Explicación lógica |
 | `GET /api/consultas/{id}/bitacora` | Bitácora de la consulta |
-| `GET /api/consultas/{id}/informe` | Informe final del caso |
+| `GET /api/consultas/{id}/informe` | Informe final tras registrar la elección. Antes devuelve 409 |
 
 **Módulo administrativo** (responsable: I1)
 
@@ -202,7 +202,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | :--- | :--- | :---: |
 | `/` | Inicio | I3 |
 | `/consulta/<consulta_id>` | Módulo de consulta | I3 |
-| `/consulta/<consulta_id>/informe` | Informe final del caso | I3 |
+| `/consulta/<consulta_id>/informe` | Informe final tras registrar la elección. Antes redirige al tablero | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
 **Persistencia.** Compose prepara PostgreSQL con un volumen local. En producción se usa Heroku Postgres. Flask guarda con `DATABASE_URL` las consultas y la bitácora (tablas `consultas` y `bitacora`) y los cambios del módulo administrativo (tabla `admin_hechos`, una instantánea JSON de los predicados editables que se recarga en Prolog al arrancar). Sin `DATABASE_URL` la instantánea se guarda en `data/admin_hechos.json`.

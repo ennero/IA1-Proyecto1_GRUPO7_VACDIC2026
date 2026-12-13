@@ -30,6 +30,8 @@ El tablero muestra hasta tres notas por fila. Las amarillas corresponden a **Inv
 
 En **Analizar**, abre **Probabilidades** para ver cómo quedan ordenadas las candidatas. Contrasta ese orden con **Criterios mínimos**, **Exclusiones** y **Contradicciones**. Si necesitas orientación, usa **Pista del sistema**. **Tratamiento** y **Explicación lógica** muestran las conclusiones de la simulación y las reglas utilizadas.
 
+El informe se habilita al registrar tu elección. Si ninguna candidata vigente cumple los criterios mínimos o hay un empate en el primer lugar, verás **Sin diagnóstico concluyente**. Tu elección queda registrada sin calificación. Una referencia puede deberse a una alarma, a la falta de un diagnóstico concluyente o a que el catálogo no ofrece un tratamiento compatible. Las señales de alarma se muestran por separado.
+
 ![Vista de probabilidades con niveles y puntajes de las candidatas](capturas/03-analizar.webp)
 
 ## 4. Emitir el diagnóstico
@@ -107,7 +109,7 @@ El panel resume la bitácora de todas las consultas. Para ver la bitácora **com
 
 En **Casos clínicos** verás la lista de casos a la izquierda y el expediente del caso elegido a la derecha. Cada caso indica **Cumple los mínimos** o cuántos requisitos tiene pendientes. Usa **Buscar caso** para filtrar.
 
-Los mínimos de un caso completo son: datos del paciente, 4 enfermedades candidatas, 10 evidencias (síntomas, signos y pruebas), 5 antecedentes y 5 declaraciones.
+Los mínimos de un caso completo son: datos del paciente, 4 enfermedades candidatas, 10 evidencias (síntomas, signos y pruebas), 5 antecedentes y 5 declaraciones del paciente. Las declaraciones de familiares se registran aparte.
 
 #### Crear un caso
 

@@ -72,7 +72,7 @@ Modela el conocimiento clínico independiente de cada paciente para las **12 enf
 
 ### 2.2 Hechos de los tres casos clínicos (`caso_*.pl`)
 
-Cada caso clínico representa la historia completa de un paciente simulado mediante 12 predicados (`caso/4`, `paciente/6`, `alergia/2`, `enfermedad_cronica/2`, `tratamiento_actual/2`, `candidata/2`, `evidencia/4`, `resultado_prueba/3`, `inicio_evidencia/3`, `dias_evolucion/2`, `antecedente/3` y `declaracion/5`). Todos superan los mínimos obligatorios del enunciado:
+Cada caso clínico representa la historia completa de un paciente simulado mediante 12 predicados (`caso/4`, `paciente/6`, `alergia/2`, `enfermedad_cronica/2`, `tratamiento_actual/2`, `candidata/2`, `evidencia/4`, `resultado_prueba/3`, `inicio_evidencia/3`, `dias_evolucion/2`, `antecedente/3` y `declaracion/5`). Los tres cumplen los mínimos obligatorios del enunciado.
 
 | Métrica / Requisito | Mínimo obligatorio | Caso 1 (`caso_fiebre`) | Caso 2 (`caso_digestivo`) | Caso 3 (`caso_respiratorio`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -81,7 +81,8 @@ Cada caso clínico representa la historia completa de un paciente simulado media
 | **Evidencias clínicas** | **≥ 10** | **15** (11 presentes, 4 ausentes; 3 pruebas) | **15** (9 presentes, 6 ausentes; 2 pruebas) | **12** (7 presentes, 5 ausentes; 1 prueba) |
 | **Días de evolución** | Entero ≥ 1 | **3 días** | **10 días** | **3 días** |
 | **Antecedentes / riesgo** | **≥ 5** | **5** | **5** | **5** |
-| **Declaraciones** | **≥ 5** | **6** (1 contradicción decl-decl, 2 decl-evidencia) | **6** (1 contradicción decl-decl, 2 decl-evidencia) | **6** (1 contradicción decl-decl, 1 decl-evidencia) |
+| **Declaraciones del paciente** | **≥ 5** | **5** | **5** | **5** |
+| **Declaraciones adicionales de familiares** | Sin mínimo | 2 | 2 | 2 |
 | **Signo de alarma** | ≥ 1 en algún caso | Ninguno | **`sangre_en_heces`** (`requiere_referencia`) | Ninguno |
 
 ### 2.3 Integración con el catálogo de medicamentos (`prolog/hechos/medicamentos.pl`)
@@ -98,7 +99,7 @@ Implementa sin depender de bibliotecas externas las operaciones recursivas funda
 * **Pertenencia, longitud y deduplicación estable:** `pertenece_lista/2`, `longitud_lista/2` y `eliminar_duplicados/2` (apoyada en `quitar_ocurrencias/3` con corte `!`), que preserva el orden de primera aparición.
 * **Filtrado y conteo clínico recursivo:** `filtrar_evidencias_presentes/3`, `contar_evidencias_presentes/3` y `contar_antecedentes_presentes/3` (que unifica tanto `antecedente/3` como `enfermedad_cronica/2`).
 * **Ordenamiento temporal por inserción estable:** `ordenar_pares_por_dia/2` e `insertar_par_por_dia/3` ordenan pares `[Dia, EvidenciaId]` usando `Dia =< DiaCab` sobre la cola ya ordenada, garantizando estabilidad cuando varias evidencias inician el mismo día, y `extraer_segundos_elementos/2` proyecta la lista plana final para PySwip.
-* **Búsqueda recursiva de máximo:** `mejor_candidata_puntaje/3` recorre `[[Enf, Puntaje] | Resto]` para seleccionar de forma determinista el diagnóstico ganador.
+* **Búsqueda recursiva de máximo:** `mejor_candidata_puntaje/3` recorre `[[Enf, Puntaje] | Resto]` para hallar el máximo. La regla final comprueba que sea único.
 
 ### 3.2 Módulo `diagnostico.pl` — Inferencias 1 a 6, 10 a 13 y `linea_temporal/2`
 
@@ -116,7 +117,7 @@ Implementa sin depender de bibliotecas externas las operaciones recursivas funda
   * `probabilidad(CasoId, Enfermedad, Nivel, Puntaje)` (`r09`): si la candidata tiene un criterio de exclusión activo, un corte (`!`) le asigna inmediatamente `Nivel = descartada` y `Puntaje = 0`. Si es `no_descartable`, suma 5 componentes clínicos acotados a `100` puntos:
     $$\text{Puntaje} = \underbrace{\text{round}\!\left(40 \cdot \frac{E_{\text{pres}}}{E_{\text{tot}}}\right)}_{\text{Evidencias rel. (40)}} + \underbrace{\text{round}\!\left(20 \cdot \frac{C_{\text{pres}}}{C_{\text{tot}}}\right)}_{\text{Cardinales (20)}} + \underbrace{\text{round}\!\left(15 \cdot \frac{R_{\text{pres}}}{R_{\text{tot}}}\right)}_{\text{Factores riesgo (15)}} + \underbrace{P_{\text{evol}}}_{\text{10 ó 0}} + \underbrace{P_{\text{crit}}}_{\text{15 ó 0}}$$
   * `clasificar_nivel_puntaje/2` clasifica con cortes (`!`): `alta` ($\ge 70$), `media` ($35\text{–}69$) y `baja` ($< 35$).
-  * `diagnostico_mas_probable/2` (`r10`): obtiene mediante `mejor_candidata_puntaje/3` la candidata `no_descartable` con mayor puntaje positivo.
+  * `diagnostico_mas_probable/2` (`r10`): exige `no_descartable/2` y `cumple_criterios_minimos/2` antes de elegir un máximo positivo único. Los puntajes parciales siguen visibles para el análisis. Si ninguna candidata cumple o varias comparten el máximo, Prolog se abstiene, devuelve una lista vacía de recomendaciones y activa la referencia. El orden de los hechos no resuelve empates.
 * **Cronología clínica:** `linea_temporal/2` entrega las evidencias presentes ordenadas ascendentemente por día de inicio.
 
 ### 3.3 Módulo `contradicciones.pl` — Inferencias 7, 8 y 9
@@ -180,10 +181,10 @@ Cada uno de los tres casos clínicos activa **16 reglas distintas** del catálog
 | `r07` | Permanencia como candidata no descartable (`\+`) | (`influenza`, `dengue`) | (`amebiasis`, `gastritis`) | (`rinitis_alergica`, `resfriado_comun`) |
 | `r08` | Identificación de complicaciones o enfermedades asociadas | (`neumonia_secundaria`, `exacerbacion_asmatica`) | (`absceso_hepatico_amebiano`, `colitis_fulminante`) | (`sinusitis_secundaria`, `exacerbacion_asmatica`) |
 | `r09` | Clasificación del nivel de probabilidad según puntaje ponderado | (`alta`, 100 pts) | (`alta`, 100 pts) | (`alta`, 100 pts) |
-| `r10` | Selección recursiva del diagnóstico más probable | (**`influenza`**) | (**`amebiasis`**) | (**`rinitis_alergica`**) |
+| `r10` | Máximo único entre candidatas sin exclusiones que cumplen los mínimos | (**`influenza`**) | (**`amebiasis`**) | (**`rinitis_alergica`**) |
 | `r11` | Contradicción entre declaraciones sobre un mismo hecho | (`viaje_zona_endemica`) | (`consumo_agua_no_potable`) | (`exposicion_polen`) |
 | `r12` | Contradicción entre declaración verbal y evidencia clínica | (`fiebre`, `tos`) | (`sangre_en_heces`, `febricula`) | (`estornudos`) |
-| `r13` | Activación de referencia médica por signo de alarma o sin fármaco seguro | — | (**`sangre_en_heces`**) | — |
+| `r13` | Activación de referencia médica por alarma, diagnóstico inconcluso o falta de tratamiento | — | (**`sangre_en_heces`**) | — |
 | `r14` | Identificación de medicamentos indicados para el diagnóstico | (5 indicados) | (3 indicados) | (4 indicados) |
 | `r15` | Descarte farmacológico por alergia (principio activo o familia) | — | — | (`loratadina_10` por `loratadina`) |
 | `r16` | Descarte por contraindicación (diagnóstico, crónica o `no_descartable`) | (AINE/AAS por **`dengue` no descartado**) | — | — |
@@ -256,5 +257,5 @@ La base de conocimiento y el motor de inferencia se validaron frente a las tres 
 
 * **Firmas del contrato (`tests/prolog/contrato.pl`):** `18/18` predicados públicos disponibles en `user:`.
 * **Integridad estructural de hechos (`tests/prolog/caso_respiratorio_test.pl`):** `6/6` pruebas aprobadas.
-* **Suite integral de las 16 inferencias en los 3 casos (`tests/prolog/inferencia_test.pl`):** `21/21` pruebas aprobadas.
+* **Suite integral de las 16 inferencias en los 3 casos (`tests/prolog/inferencia_test.pl`):** `25/25` pruebas aprobadas, incluidas las cuatro regresiones del [cierre de QA](../tecnica/entrega-m5.md#verificación-de-las-correcciones-del-issue-99).
 * **Ajuste aplicado en `T2.9` (`#45`):** a partir de la observación registrada por QA en `docs/tecnica/operacion-y-qa.md`, se refinó `criterio_minimo/3` de `gastroenteritis_viral` en `prolog/hechos/enfermedades.pl` a `[diarrea_acuosa, nauseas, vomitos, dolor_abdominal, copro_negativo_parasitos]` (mínimo `3`), evitando que cuadros sin diarrea acuosa ni vómitos cumplan preliminarmente el criterio mínimo antes de su descarte, quedando `cumple_criterios_minimos(caso_digestivo, Enf)` alineado de forma exacta con `[amebiasis, gastritis]`. Asimismo, se reforzó la deduplicación en `prolog/reglas/tratamiento.pl` ante inserciones dinámicas desde el módulo administrativo.

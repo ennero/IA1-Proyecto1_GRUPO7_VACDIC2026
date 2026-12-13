@@ -141,7 +141,7 @@ Páginas HTML:
 | GET    | `/`                                | Pantalla de inicio: casos, "Mis consultas", aviso académico. |
 | GET    | `/mis-consultas`                   | Lista de consultas del usuario.               |
 | GET    | `/consulta/<id>`                   | Pantalla de investigación del caso.           |
-| GET    | `/consulta/<id>/informe`           | Informe final del caso, imprimible (PDF).     |
+| GET    | `/consulta/<id>/informe`           | Informe imprimible. Si falta la elección, redirige al tablero (302).     |
 
 API JSON (todas devuelven `{ok, data}`):
 
@@ -167,7 +167,7 @@ API JSON (todas devuelven `{ok, data}`):
 | GET    | `/api/consultas/<id>/tratamiento`           | Tratamiento recomendado y medicamentos descartados.    |
 | GET    | `/api/consultas/<id>/explicacion`           | Reglas activadas que justifican las conclusiones.      |
 | POST   | `/api/consultas/<id>/diagnostico`           | Registra el diagnóstico del usuario y devuelve el veredicto con las complicaciones posibles.      |
-| GET    | `/api/consultas/<id>/informe`               | Informe final del caso (datos JSON), con complicaciones tras diagnosticar.                   |
+| GET    | `/api/consultas/<id>/informe`               | Exige estado `completada` y diagnóstico del usuario. En otro caso devuelve 409 sin registrar una visita. Si el motor se abstiene, `diagnostico_sistema` y `acierto` son `null` tanto en el veredicto como en el informe.                   |
 | GET    | `/api/consultas/<id>/bitacora`              | Bitácora de acciones de la consulta.                   |
 
 ### 4.4 Panel administrativo (blueprint `admin`)

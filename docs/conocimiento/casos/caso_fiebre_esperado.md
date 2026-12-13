@@ -15,7 +15,7 @@ Consumidor principal: **I4 (DevOps y QA)** para el diseño de pruebas automatiza
   * **4 candidatas:** `dengue`, `influenza`, `covid19`, `faringitis_bacteriana`.
   * **15 evidencias** (11 `presente`, 4 `ausente`; incluye síntomas, signos y 3 pruebas de laboratorio con `resultado_prueba/3`).
   * **5 antecedentes:** `viaje_zona_endemica`, `picadura_mosquitos`, `contacto_enfermo_respiratorio`, `sin_vacuna_influenza`, `edad_escolar_adolescente`.
-  * **6 declaraciones:** 4 del `paciente` y 2 del `familiar` (madre).
+  * **7 declaraciones:** 5 del `paciente` y 2 del `familiar` (madre).
 
 ### Lógica clínica clave del caso (restricción de AINE ante dengue no descartado)
 
