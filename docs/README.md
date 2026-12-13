@@ -6,7 +6,7 @@
 | --- | --- |
 | [`gestion/`](gestion/) | Planificación del equipo: [reparto](gestion/reparto.md), [informe de participación](gestion/informe_participacion.md), [kanban](gestion/kanban.md) con sus capturas y [reuniones](gestion/reuniones.md). |
 | [`conocimiento/`](conocimiento/) | Base de conocimiento: [documentación técnica](conocimiento/base_conocimiento.md), [átomos](conocimiento/atomos_base_conocimiento.md), fuentes médicas y [casos esperados](conocimiento/casos/). |
-| [`tecnica/`](tecnica/) | [Arquitectura y API](tecnica/arquitectura.md), [convenciones y contratos](tecnica/convenciones.md), [operación y QA](tecnica/operacion-y-qa.md), [prueba de humo](tecnica/entrega-m5.md) y [diagramas](tecnica/diagramas/). |
+| [`tecnica/`](tecnica/) | [Arquitectura y API](tecnica/arquitectura.md), [convenciones y contratos](tecnica/convenciones.md), [operación y QA](tecnica/operacion-y-qa.md), [prueba de humo](tecnica/entrega-m5.md), [evidencia en Heroku v9](tecnica/evidencia-heroku-v9/README.md) y [diagramas](tecnica/diagramas/). |
 | [`usuario/`](usuario/) | [Manual de usuario](usuario/manual/README.md) con capturas y [solución de problemas](usuario/solucion-de-problemas.md). |
 
 ## Acceso rápido
