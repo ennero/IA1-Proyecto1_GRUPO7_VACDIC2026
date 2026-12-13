@@ -6,11 +6,11 @@ El 12 de diciembre de 2026 se ejecutó en Chromium el recorrido automatizado de 
 
 En el [extracto del router de Heroku](router.txt), cada fila conserva hora UTC, método, ruta y código HTTP. Se omitieron IP, identificadores de petición, cabeceras y parámetros. El extracto cubre las rutas sin extensión entre 23:52:14 y 23:53:49 UTC, seis horas más que Guatemala. Los números de consulta corresponden a los informes generados antes de reiniciar los datos.
 
-| Expediente ficticio | Consulta | POST de diagnóstico (UTC) | GET del informe (UTC) | Evidencia de Chromium |
+| Expediente ficticio | Consulta | POST de diagnóstico (UTC) | GET del informe (UTC) | Informe de prueba |
 | --- | --- | --- | --- | --- |
-| Fiebre y dolor de cuerpo | 1 | 23:52:37 · 200 | 23:52:41 · 200 | [PDF de cuatro páginas](caso_fiebre.pdf) |
-| Problema respiratorio | 12 | 23:52:47 · 200 | 23:52:49 · 200 | [PDF de dos páginas](caso_respiratorio.pdf) |
-| Malestar digestivo | 2 | 23:52:56 · 200 | 23:52:57 · 200 | [PDF de tres páginas](caso_digestivo.pdf) |
+| Fiebre y dolor de cuerpo | 1 | 23:52:37 · 200 | 23:52:41 · 200 | [Informe en Markdown](caso_fiebre.md) |
+| Problema respiratorio | 12 | 23:52:47 · 200 | 23:52:49 · 200 | [Informe en Markdown](caso_respiratorio.md) |
+| Malestar digestivo | 2 | 23:52:56 · 200 | 23:52:57 · 200 | [Informe en Markdown](caso_digestivo.md) |
 
 En los tres casos se recuperaron las 17 pistas en orden, se comprobó el diagnóstico contra la respuesta del motor y se verificó el registro del informe en la bitácora. Para este ensayo se adaptó [el recorrido local](../../../tests/qa/tablero.cjs) a la URL pública y se admitieron consultas adicionales en el historial compartido.
 
@@ -28,4 +28,4 @@ La API administrativa respondió 401 sin sesión y 200 tras autenticación. Se r
 
 ## Integridad y alcance
 
-Desde este directorio ejecuta `sha256sum -c SHA256SUMS` para verificar los tres PDF, las siete capturas convertidas a WebP y el extracto HTTP. La evidencia corresponde al ensayo automatizado sobre v9. El [issue #32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32) exige además el recorrido individual de cada integrante.
+Desde este directorio ejecuta `sha256sum -c SHA256SUMS` para verificar los tres informes Markdown, las siete capturas convertidas a WebP y el extracto HTTP. La evidencia corresponde al ensayo automatizado sobre v9. El [issue #32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32) exige además el recorrido individual de cada integrante.
