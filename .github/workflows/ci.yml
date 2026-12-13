@@ -28,6 +28,8 @@ jobs:
 
       - name: Validar Compose e imagen base
         run: |
+          bash -n bootstrap.sh
+          bash -n teardown.sh
           bash -n deploy/heroku-release.sh
           bash tests/qa/entrega.sh
           docker compose config --quiet
@@ -89,7 +91,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Levantar la aplicación
-        run: docker compose up --build --wait --wait-timeout 90
+        run: ./bootstrap.sh
 
       - name: Ejecutar pruebas de Python y Prolog
         run: |
@@ -130,7 +132,7 @@ jobs:
 
       - name: Detener el entorno de pruebas
         if: always()
-        run: docker compose down
+        run: ./teardown.sh
 
   desplegar:
     if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
