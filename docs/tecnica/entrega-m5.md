@@ -91,4 +91,17 @@ Se verificaron un dyno web Basic, PostgreSQL 18.4 disponible y conexión con SSL
 
 Pasaron la selección aleatoria, bitácora, siete anchos del tablero y nueve vistas de administración con sesión. Se conservó el respaldo lógico `b002` previo al despliegue y se completó `b003` en mantenimiento tras los recorridos. Se vaciaron cuatro consultas, 159 acciones y una instantánea administrativa, reiniciando secuencias. Después de reiniciar el dyno las tres tablas tenían cero filas. Se desactivó mantenimiento y pasó otra vez el control HTTP con cero consultas y los tres casos originales.
 
-El ensayo automatizado deja pendiente la evidencia individual del equipo en #32. Los respaldos están sujetos a la retención del proveedor.
+Los respaldos están sujetos a la retención del proveedor.
+
+## Verificación de cierre de TC.6
+
+El [índice de evidencias de v9](evidencia-heroku-v9/README.md) enlaza los tres informes Markdown, las siete capturas y las trazas HTTP. Los registros muestran que el servidor aceptó los diagnósticos y entregó los informes de las consultas 1, 12 y 2. Los identificadores corresponden a expedientes compartidos y no permiten identificar a cada integrante.
+
+Antes de solicitar el cierre de [#32](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/32), I4 repitió la verificación pública de lectura. Pasaron los controles de salud, archivo de casos, historial, recursos del tablero y autenticación administrativa. Las 11 sumas SHA-256 coincidieron. Se pueden repetir ambas comprobaciones desde la raíz del repositorio.
+
+```bash
+python3 tests/qa/humo_publico.py https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/
+(cd docs/tecnica/evidencia-heroku-v9 && sha256sum -c SHA256SUMS)
+```
+
+El criterio de aceptación exige que cada integrante complete un caso en la URL pública. La revisión del PR de cierre debe confirmar ese punto con el equipo antes de integrarlo.
