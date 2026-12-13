@@ -10,7 +10,7 @@ exclusiones, contradicciones, pista, tratamiento, explicación), emitir el diagn
 
 #  aquí solo se leen los resultados razonados y se renderiza la interfaz.
 
-from flask import Blueprint, abort, current_app, render_template, request
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from ..tablero import reconstruir
 
 from .. import analisis, investigacion
@@ -106,6 +106,10 @@ def modulo_consulta(consulta_id):
     )
 
 
+def _informe_disponible(consulta):
+    return consulta["estado"] == "completada" and bool(consulta["diagnostico_usuario"])
+
+
 @bp.get("/consulta/<int:consulta_id>/informe")
 def pagina_informe(consulta_id):
     """Informe final del caso: página dedicada e imprimible 
@@ -116,6 +120,8 @@ def pagina_informe(consulta_id):
     consulta = _consultas().obtener(consulta_id)
     if consulta is None:
         abort(404)
+    if not _informe_disponible(consulta):
+        return redirect(url_for("consulta.modulo_consulta", consulta_id=consulta_id))
     prolog = _prolog()
     informe = None
     titulo = None
@@ -357,6 +363,8 @@ def api_informe(consulta_id):
     consulta = _consultas().obtener(consulta_id)
     if consulta is None:
         return error("La consulta no existe.", 404)
+    if not _informe_disponible(consulta):
+        return error("Emite un diagnóstico antes de abrir el informe.", 409)
     if not _prolog().ready:
         return error("La base de conocimiento no está disponible.", 503)
     _registrar(consulta_id, "informe")

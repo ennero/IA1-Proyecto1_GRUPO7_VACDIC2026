@@ -196,21 +196,23 @@ clasificar_nivel_puntaje(_, baja).
 
 % -----------------------------------------------------------------------------
 %  13. diagnostico_mas_probable(CasoId, Enfermedad) — Regla r10
-%      Selecciona recursivamente la enfermedad candidata no descartada que
-%      obtiene el puntaje más alto en el caso (con puntaje > 0).
+%      Exige un máximo positivo único entre las candidatas que cumplen
+%      los mínimos y no tienen exclusiones. Un empate deja el caso abierto.
 % -----------------------------------------------------------------------------
 diagnostico_mas_probable(CasoId, Enfermedad) :-
     caso(CasoId, _, _, _),
     findall(
         [Cand, Puntaje],
         (   no_descartable(CasoId, Cand),
+            cumple_criterios_minimos(CasoId, Cand),
             probabilidad(CasoId, Cand, _, Puntaje),
             Puntaje > 0
         ),
         CandidatasPuntuadas
     ),
     CandidatasPuntuadas \= [],
-    mejor_candidata_puntaje(CandidatasPuntuadas, Enfermedad, _).
+    mejor_candidata_puntaje(CandidatasPuntuadas, Enfermedad, Maximo),
+    \+ (member([Otra, Maximo], CandidatasPuntuadas), Otra \= Enfermedad).
 
 % -----------------------------------------------------------------------------
 %  linea_temporal(CasoId, ListaOrdenada)

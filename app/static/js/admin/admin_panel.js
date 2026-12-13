@@ -12,7 +12,7 @@ const NOMBRES_ACCION = {
 };
 const ETIQUETA_MINIMO = {
   candidatas: "Candidatas", evidencias: "Evidencias",
-  antecedentes: "Antecedentes", declaraciones: "Declaraciones",
+  antecedentes: "Antecedentes", declaraciones: "Declaraciones del paciente",
 };
 const ESTADO_CONSULTA = {
   completada: ["Completadas", "var(--facil)"],

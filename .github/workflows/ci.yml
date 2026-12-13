@@ -189,6 +189,6 @@ jobs:
       - name: Crear tag y release con la imagen probada
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ vars.RELEASE_TAG || 'v1.0' }}
+          VERSION: ${{ vars.RELEASE_TAG || 'v1.0.1' }}
           PUBLIC_URL: ${{ needs.desplegar.outputs.url }}
         run: bash deploy/entrega.sh

@@ -141,6 +141,8 @@ class AnalisisTest(unittest.TestCase):
         ):
             with self.subTest(caso=caso):
                 consulta = _nueva_consulta(caso)
+                status, _ = _post(f"/api/consultas/{consulta}/diagnostico", {"enfermedad": diagnostico})
+                self.assertEqual(status, 200)
                 status, cuerpo = _get(f"/api/consultas/{consulta}/informe")
                 self.assertEqual(status, 200)
                 self.assertTrue(cuerpo["ok"])
@@ -148,8 +150,7 @@ class AnalisisTest(unittest.TestCase):
                 self.assertEqual(informe["diagnostico_sistema"]["id"], diagnostico)
                 self.assertEqual(informe["probabilidades"][0]["id"], diagnostico)
                 self.assertTrue(informe["explicacion"])
-                if informe["diagnostico_usuario"] is None:
-                    self.assertEqual(informe["complicaciones"], [])
+                self.assertEqual(informe["diagnostico_usuario"]["id"], diagnostico)
 
     def test_complicaciones_tras_emitir_diagnostico(self):
         esperadas = {"absceso_hepatico_amebiano", "colitis_fulminante"}
@@ -172,7 +173,6 @@ class AnalisisTest(unittest.TestCase):
         self.assertFalse(cuerpo["ok"])
 
     def test_informe_incluye_diagnostico_usuario(self):
-        # La consulta digestiva ya emitió amebiasis en la prueba anterior.
         _post(f"/api/consultas/{self.dig}/diagnostico", {"enfermedad": "amebiasis"})
         _, cuerpo = _get(f"/api/consultas/{self.dig}/informe")
         self.assertTrue(cuerpo["ok"])

@@ -126,7 +126,8 @@ function resumen(accion, datos) {
         ...datos.filter(p => resultados.has(p.id)).map(p => p.texto)].join(" · ");
     case "diagnostico":
       return veredicto ? "Tu elección · " + veredicto.diagnostico_usuario.texto +
-        (veredicto.acierto ? " · Coincide con el sistema" : " · Difiere del sistema") : "Pendiente de elección";
+        (veredicto.diagnostico_sistema == null ? " · Sin diagnóstico concluyente" :
+          veredicto.acierto ? " · Coincide con el sistema" : " · Difiere del sistema") : "Pendiente de elección";
     case "pista": return datos.pista || "Sin pistas disponibles";
     case "tratamiento":
       return datos.requiere_referencia ? "Se requiere referencia médica" :
@@ -344,8 +345,9 @@ const render = {
 
 function renderVeredicto(v) {
   const sis = v.diagnostico_sistema ? esc(v.diagnostico_sistema.texto) : "sin determinar";
-  const clase = v.acierto ? "acierto" : "difiere";
-  const titulo = v.acierto ? "✓ Tu diagnóstico coincide con el del sistema" : "✕ Tu diagnóstico difiere del sistema";
+  const clase = !v.diagnostico_sistema ? "" : v.acierto ? "acierto" : "difiere";
+  const titulo = !v.diagnostico_sistema ? "Sin diagnóstico concluyente" :
+    v.acierto ? "✓ Tu diagnóstico coincide con el del sistema" : "✕ Tu diagnóstico difiere del sistema";
   return "<div class='veredicto " + clase + "'><p class='veredicto-titulo'>" + titulo + "</p>" +
     "<p>Tu diagnóstico: <strong>" + esc(v.diagnostico_usuario.texto) + "</strong></p>" +
     "<p>Diagnóstico del sistema: <strong>" + sis + "</strong></p>" +

@@ -44,6 +44,7 @@ Demostración del efecto de un hecho nuevo. Hacerla preferiblemente en la copia 
 | Pregunta | Respuesta corta |
 | :--- | :--- |
 | ¿Dónde está la inteligencia artificial? | En el motor de Prolog: hechos, reglas e inferencia explicable. |
+| ¿Qué ocurre si faltan evidencias o hay empate? | Prolog exige los mínimos y un máximo único entre las candidatas sin exclusiones. En caso inconcluso se abstiene y activa la referencia. |
 | ¿Python decide algo del diagnóstico? | No. Consulta a Prolog y muestra el resultado. |
 | ¿Por qué no basta un síntoma? | Cada enfermedad tiene un criterio mínimo (`criterio_minimo/3`). |
 | ¿Dónde se usa negación? | En `no_descartable/2` y en el tratamiento seguro, con `\+`. |

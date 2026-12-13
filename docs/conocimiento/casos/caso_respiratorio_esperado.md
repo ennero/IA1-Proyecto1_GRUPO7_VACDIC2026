@@ -3,7 +3,7 @@
 Caso ficticio para la simulación académica. Los nombres de los predicados
 siguen [el contrato de Prolog](../../tecnica/convenciones.md#44-contrato-de-la-base-de-conocimiento-prolog).
 El caso contiene cuatro candidatas, doce evidencias, cinco antecedentes y
-seis declaraciones. El resultado orientativo de la simulación es rinitis
+siete declaraciones (cinco de la paciente y dos del familiar). El resultado orientativo de la simulación es rinitis
 alérgica por la exposición estacional, los estornudos, el prurito nasal y
 ocular y la secreción acuosa.
 

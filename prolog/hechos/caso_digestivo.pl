@@ -96,7 +96,7 @@ antecedente(caso_digestivo, consumo_alimento_sospechoso, alimento).
 antecedente(caso_digestivo, hipertension, cronico).
 
 % -----------------------------------------------------------------------------
-%  6. Declaraciones de la paciente y su familiar (6 declaraciones >= 5)
+%  6. Declaraciones de la paciente y su familiar (5 del paciente y 2 del familiar)
 %     Incluye contradicción entre declaraciones y contradicciones con evidencia.
 % -----------------------------------------------------------------------------
 declaracion(caso_digestivo, decl_niega_agua_pozo, paciente, consumo_agua_no_potable, no).
@@ -105,6 +105,7 @@ declaracion(caso_digestivo, decl_niega_sangre_heces, paciente, sangre_en_heces, 
 declaracion(caso_digestivo, decl_niega_fiebre_digestivo, paciente, febricula, no).
 declaracion(caso_digestivo, decl_confirma_ensalada_calle, familiar, consumo_vegetales_crudos_calle, si).
 declaracion(caso_digestivo, decl_refiere_colico_moco, paciente, diarrea_con_moco, si).
+declaracion(caso_digestivo, decl_refiere_nauseas, paciente, nauseas, si).
 
 % -----------------------------------------------------------------------------
 %  7. Textos legibles (texto/2) de las declaraciones y elementos del caso
@@ -115,6 +116,7 @@ texto(decl_niega_sangre_heces, 'La paciente niega haber observado sangre en las 
 texto(decl_niega_fiebre_digestivo, 'La paciente asegura que su temperatura ha estado completamente normal toda la semana').
 texto(decl_confirma_ensalada_calle, 'Su esposo recuerda que comieron ensalada de vegetales crudos en un puesto callejero hace doce días').
 texto(decl_refiere_colico_moco, 'La paciente refiere cólicos abdominales diarios acompañados de evacuaciones con moco').
+texto(decl_refiere_nauseas, 'La paciente refiere náuseas desde el cuarto día').
 
 % Textos sincronizados con enfermedades.pl para permitir validación aislada del archivo
 texto(gastroenteritis_viral, 'Gastroenteritis viral').

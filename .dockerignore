@@ -28,6 +28,7 @@ release
 image.tar
 image.tar.gz
 data
+.playwright-cli
 deploy
 docs
 bootstrap.sh

@@ -283,7 +283,7 @@ _REGISTROS = {
     "sintomas": ("Síntomas y signos", "Síntomas y signos de todos los casos."),
     "pruebas": ("Pruebas", "Pruebas diagnósticas y el resultado que verá el usuario al solicitarlas."),
     "antecedentes": ("Antecedentes", "Antecedentes y factores de riesgo de los pacientes."),
-    "declaraciones": ("Declaraciones", "Lo que dicen el paciente o sus familiares; pueden contradecir la evidencia."),
+    "declaraciones": ("Declaraciones", "Cada caso requiere cinco declaraciones del paciente. Las de familiares se registran aparte."),
 }
 
 

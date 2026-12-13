@@ -39,6 +39,14 @@ class InformePaginaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.consulta = _nueva_consulta("caso_respiratorio")
+        req = Request(
+            _base() + f"/api/consultas/{cls.consulta}/diagnostico",
+            data=json.dumps({"enfermedad": "rinitis_alergica"}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urlopen(req, timeout=5) as respuesta:
+            if not json.load(respuesta)["ok"]:
+                raise AssertionError("No se pudo completar la consulta")
 
     def test_pagina_informe_responde_html(self):
         status, tipo, cuerpo = _get_html(f"/consulta/{self.consulta}/informe")
