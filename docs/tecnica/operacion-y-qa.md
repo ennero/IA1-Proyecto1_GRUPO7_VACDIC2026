@@ -2,6 +2,10 @@
 
 Consulta los [resultados del 12 de diciembre y las pruebas del tablero](qa-tablero.md) para repetir los recorridos en Chromium y la verificación pública.
 
+## Actualización de los casos incluidos
+
+Si existe una instantánea de administración, el arranque conserva las ediciones personalizadas. Revisa en el panel cuántas declaraciones corresponden al paciente. Para completar expedientes originales de v1.0 con cuatro declaraciones, usa la sección **Declaraciones** del caso y los hechos de referencia en `prolog/hechos/caso_*.pl`. Las instalaciones sin instantánea cargan las cinco automáticamente. Evita borrar la base para actualizar el catálogo.
+
 ## Desarrollo y CI
 
 Sigue la [instalación del README](../../README.md#instalación-y-ejecución).
@@ -180,7 +184,7 @@ respaldos y las migraciones de la base de datos por separado.
 3. Los trabajos obligatorios son `entorno` y `pruebas`. Cubren Compose, Prolog, Python, persistencia, HTTP y empaquetado. Para simular la release sin conectar a GitHub ejecuta `bash tests/qa/entrega.sh`. Se ensayan la creación, la repetición, un cambio de punta, una rama indebida, una versión inválida y un paquete alterado.
 4. Una vez integrado el alcance, revisa el último SHA del PR de `develop` hacia `main`. Pasa el borrador a revisión y obtén la aprobación y ambos controles sobre los cambios finales. El equipo usa directamente ese PR para la entrega según [las convenciones](convenciones.md).
 5. El push a `main` con `HEROKU_DEPLOY_ENABLED=true` vuelve a probar la imagen. El artefacto `heroku-image` conserva durante tres días el archivo Docker y su SHA-256. El trabajo `desplegar` verifica la suma, el digest publicado, el dyno y la prueba HTTP pública. La clave de Heroku solo se entrega al paso de publicación.
-6. Tras el éxito de Heroku, `entrega` vuelve a verificar el archivo y la punta de `main`. Crea el tag y la GitHub Release `v1.0` sobre el SHA desplegado. Adjunta `image.tar` y `image.tar.sha256`. Verifica ambos juntos con `sha256sum -c image.tar.sha256` antes de ejecutar `docker load -i image.tar`. La base PostgreSQL y las credenciales de producción se administran por separado.
-7. Para otra versión define la variable de Actions `RELEASE_TAG` antes de integrar, por ejemplo `v1.1`. Una versión publicada se conserva. Si el tag ya existe sin una release publicada, revisa ese tag y cualquier borrador en GitHub antes de reintentar. Si falla solo la release, revisa la ejecución y reintenta el trabajo fallido. El fallo de publicación en GitHub no revierte el dyno.
+6. Tras el éxito de Heroku, `entrega` vuelve a verificar el archivo y la punta de `main`. Crea el tag y la GitHub Release sobre el SHA desplegado. Para esta corrección, la versión predeterminada es `v1.0.1`. Adjunta `image.tar` y `image.tar.sha256`. Verifica ambos juntos con `sha256sum -c image.tar.sha256` antes de ejecutar `docker load -i image.tar`. La base PostgreSQL y las credenciales de producción se administran por separado.
+7. Para otra versión define la variable de Actions `RELEASE_TAG` antes de integrar, por ejemplo `v1.1`. Si el tag apunta a otro commit, se conserva. Con el mismo commit y una publicación existente, solo se adjuntan los archivos faltantes tras comprobar las sumas de los que ya están publicados. Si difieren, se detiene el proceso sin sobrescribirlos. Para reintentar usa el artefacto de la misma ejecución. Si el tag ya existe sin una release publicada, revisa ese tag y cualquier borrador en GitHub antes de reintentar. Si falla solo la release, revisa la ejecución y reintenta el trabajo fallido. El fallo de publicación en GitHub no revierte el dyno.
 
 Comprueba los resultados en Actions y Releases. El recorrido de cada integrante del equipo se registra en #32. El pipeline nunca vacía PostgreSQL de producción.

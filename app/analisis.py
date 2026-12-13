@@ -244,7 +244,7 @@ def veredicto(prolog, caso_id, enfermedad):
     return {
         "diagnostico_usuario": {"id": enfermedad, "texto": _legible(dicc, enfermedad)},
         "diagnostico_sistema": sistema,
-        "acierto": sistema is not None and sistema["id"] == enfermedad,
+        "acierto": sistema["id"] == enfermedad if sistema else None,
         "complicaciones": (
             complicaciones(prolog, caso_id, sistema["id"]) if sistema else []
         ),
@@ -265,9 +265,7 @@ def informe(prolog, caso_id, diagnostico_usuario):
         "diagnostico_usuario": usuario,
         "diagnostico_sistema": sistema,
         "acierto": (
-            usuario is not None
-            and sistema is not None
-            and sistema["id"] == diagnostico_usuario
+            sistema["id"] == diagnostico_usuario if usuario and sistema else None
         ),
         # Solo después de que el usuario diagnostica, para no anticiparle pistas.
         "complicaciones": (

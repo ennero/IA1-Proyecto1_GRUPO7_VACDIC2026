@@ -98,7 +98,7 @@ antecedente(caso_fiebre, sin_vacuna_influenza, otro).
 antecedente(caso_fiebre, edad_escolar_adolescente, otro).
 
 % -----------------------------------------------------------------------------
-%  6. Declaraciones del paciente y familiares (6 declaraciones >= 5)
+%  6. Declaraciones del paciente y familiares (5 del paciente y 2 del familiar)
 %     Incluye contradicción entre declaraciones y contradicciones con evidencia.
 % -----------------------------------------------------------------------------
 declaracion(caso_fiebre, decl_niega_viaje, paciente, viaje_zona_endemica, no).
@@ -107,6 +107,7 @@ declaracion(caso_fiebre, decl_niega_fiebre, paciente, fiebre, no).
 declaracion(caso_fiebre, decl_niega_tos, paciente, tos, no).
 declaracion(caso_fiebre, decl_confirma_contacto_gripal, familiar, contacto_enfermo_respiratorio, si).
 declaracion(caso_fiebre, decl_refiere_dolor_muscular, paciente, mialgias, si).
+declaracion(caso_fiebre, decl_refiere_escalofrios, paciente, escalofrios, si).
 
 % -----------------------------------------------------------------------------
 %  7. Textos legibles (texto/2) de las declaraciones y elementos del caso
@@ -117,6 +118,7 @@ texto(decl_niega_fiebre, 'El paciente afirma que no ha tenido fiebre, únicament
 texto(decl_niega_tos, 'El paciente niega haber tenido tos durante estos días').
 texto(decl_confirma_contacto_gripal, 'Su madre comenta que varios compañeros del colegio estuvieron con gripe fuerte esta semana').
 texto(decl_refiere_dolor_muscular, 'El paciente refiere dolor muscular intenso en espalda y piernas desde el primer día').
+texto(decl_refiere_escalofrios, 'El paciente cuenta que tuvo escalofríos durante la noche').
 
 % Textos sincronizados con enfermedades.pl para permitir validación aislada del archivo
 texto(dengue, 'Dengue').

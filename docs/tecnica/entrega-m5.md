@@ -105,3 +105,41 @@ python3 tests/qa/humo_publico.py https://logic-detective-grupo7-26b8eca6420d.her
 ```
 
 El criterio de aceptación exige que cada integrante complete un caso en la URL pública. La revisión del PR de cierre debe confirmar ese punto con el equipo antes de integrarlo.
+
+## Despliegue de main en Heroku v10
+
+El [PR #90](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/90) integró la entrega en `727670de1c51c1001929a4faf7a6ae9bd8df9104`. La [ejecución de Actions](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/49067975139) pasó 93 pruebas de Python, 45 de Prolog, persistencia y humo. Heroku ejecutó la imagen web `03af278a85f7` en el stack `container` con PostgreSQL administrado. El recorrido interactivo anterior corresponde a v9. En v10 se repitió el humo de lectura con los recursos de v1.0.
+
+La [publicación v1.0](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/releases/tag/v1.0) ya existía cuando se ejecutó el último trabajo. Se adjuntaron posteriormente los dos archivos del artefacto `heroku-image` de esa ejecución, tras comprobar el commit, la suma del archivo y la identidad de la imagen. El tag conserva su destino.
+
+| Comprobación | SHA-256 |
+| --- | --- |
+| Archivo `image.tar` | `324918aaa478d84bd45bb6c3254bac0888b9ee705a77b70eb5ca6f19b544f971` |
+| Configuración Docker | `03af278a85f772d34f8b533e9ffb79f90b327c6c637626eebd4a5126376f3096` |
+
+## Verificación de las correcciones del issue 99
+
+El 12 de diciembre de 2026 se probó el código del [issue #99](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/issues/99) en contenedores locales con PostgreSQL 18 aislado, sobre la imagen de v1.0 con el código de la rama montado en solo lectura. La publicación en Heroku de estas correcciones queda sujeta a la revisión, la integración en main y el humo del pipeline.
+
+| Prueba | Resultado local |
+| --- | --- |
+| Python, `unittest discover` | 96 de 96. La página de informe redirige y la API devuelve 409 antes de concluir. Una visita denegada deja la bitácora intacta. El informe inconcluso muestra la referencia sin atribuirle una alarma. |
+| SWI-Prolog | 6 de estructura, 18 de contrato y 25 de inferencia. Los tres casos mantienen el diagnóstico esperado. Cinco declaraciones distintas corresponden al paciente en cada uno. |
+| Casos límite con `snapshot/1` | Antecedentes y evolución solos, o dos candidatas con 100 puntos, dejan el diagnóstico inconcluso y la lista de recomendaciones vacía. Sin indicaciones para influenza hay referencia sin alarma. |
+| Chromium con [tablero.cjs](../../tests/qa/tablero.cjs) | Tres expedientes, 17 pistas por caso, siete anchos, informe imprimible, bitácora, selección aleatoria y nueve vistas de administración. |
+| Persistencia y humo | La consulta, la bitácora y el caso editado coincidieron antes y después de reiniciar la web. Pasó el humo HTTP contra el código de la rama. |
+| Publicación simulada | [entrega.sh](../../tests/qa/entrega.sh) comprobó creación, reintentos, adjuntos parciales, borradores, archivos alterados y protección de tags. |
+
+Para repetir las pruebas, usa el [entorno aislado de QA](operacion-y-qa.md) y el [recorrido de Chromium](qa-tablero.md). El humo compara los recursos servidos con los archivos locales del commit probado. Ejecutarlo contra otra versión detecta la diferencia.
+
+## Trazabilidad de actividades de cierre manual
+
+Esta tabla enlaza evidencia existente. Los enlaces documentan el trabajo y conservan los cierres originales en GitHub.
+
+| Actividad | Evidencia |
+| --- | --- |
+| #12 · Seguimiento y versión | [Kanban](../gestion/kanban.md), [PR #90](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/90) y publicación v1.0 |
+| #21 y #22 · Contenedores y CI | [PR #46](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/46), [PR #51](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/51) y ejecución enlazada arriba |
+| #23 · Protección de main | [Convenciones](convenciones.md) y [configuración de protección](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/settings/branches) con revisión de otra persona y comprobaciones `entorno` y `pruebas` |
+| #30 · Reuniones | [Registro del equipo](../gestion/reuniones.md) |
+| #35 · Historial e informe | [PR #73](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/pull/73) y recorrido de Chromium |

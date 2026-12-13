@@ -61,6 +61,7 @@ declaracion(caso_respiratorio, decl_niega_estornudos, paciente, estornudos, no).
 declaracion(caso_respiratorio, decl_refiere_prurito, paciente, prurito_nasal, si).
 declaracion(caso_respiratorio, decl_observo_rinorrea, familiar, rinorrea_acuosa, si).
 declaracion(caso_respiratorio, decl_niega_disnea, paciente, disnea, no).
+declaracion(caso_respiratorio, decl_refiere_prurito_ocular, paciente, prurito_ocular, si).
 
 texto(resfriado_comun, 'Resfriado común').
 texto(rinitis_alergica, 'Rinitis alérgica').
@@ -91,3 +92,4 @@ texto(decl_niega_estornudos, 'La paciente afirma que no ha estornudado durante e
 texto(decl_refiere_prurito, 'La paciente refiere picor de nariz').
 texto(decl_observo_rinorrea, 'Su hermana observó secreción nasal acuosa').
 texto(decl_niega_disnea, 'La paciente niega dificultad para respirar').
+texto(decl_refiere_prurito_ocular, 'La paciente comenta que también le pican los ojos').

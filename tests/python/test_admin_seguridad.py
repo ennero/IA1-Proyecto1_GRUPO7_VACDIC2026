@@ -39,6 +39,55 @@ def _iniciar_sesion(cliente, usuario="tester", clave="clave-de-prueba", **extra)
     return cliente.post("/admin/login", data={"usuario": usuario, "clave": clave, **extra})
 
 
+class ExpedienteTest(unittest.TestCase):
+    def setUp(self):
+        self.app = _crear_app()
+        self.cliente = self.app.test_client()
+        self.admin = self.app.extensions["admin"]
+        self.addCleanup(self.admin._aplicar, self.admin._instantanea())
+        nueva = self.cliente.post("/api/consultas", json={"caso_id": "caso_fiebre"})
+        self.identificador = nueva.get_json()["data"]["consulta_id"]
+        self.web = f"/consulta/{self.identificador}"
+        self.api = f"/api/consultas/{self.identificador}"
+
+    def test_informe_requiere_eleccion_sin_registrar_visitas_fallidas(self):
+        consultas = self.app.extensions["consultas"]
+        antes = list(consultas.bitacora(self.identificador))
+        pagina = self.cliente.get(self.web + "/informe")
+        self.assertEqual(pagina.status_code, 302)
+        self.assertEqual(pagina.location, self.web)
+        respuesta = self.cliente.get(self.api + "/informe")
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertNotIn("diagnostico_sistema", respuesta.get_json())
+        self.assertEqual(consultas.bitacora(self.identificador), antes)
+        self.cliente.post(self.api + "/diagnostico", json={"enfermedad": "influenza"})
+        self.assertEqual(self.cliente.get(self.web + "/informe").status_code, 200)
+        self.assertEqual(self.cliente.get(self.api + "/informe").status_code, 200)
+
+    def test_familiares_no_completan_el_minimo_del_paciente(self):
+        self.admin.eliminar_declaracion("caso_fiebre", "decl_refiere_escalofrios")
+        caso = self.admin.obtener_caso("caso_fiebre")
+        self.assertEqual(len(caso["declaraciones"]), 6)
+        self.assertEqual(caso["faltantes"], ["5 declaraciones del paciente (hay 4)"])
+        panel = next(c for c in self.admin.resumen()["casos"] if c["caso_id"] == "caso_fiebre")
+        self.assertEqual(panel["conteos"]["declaraciones"], 4)
+        self.assertEqual(panel["faltantes"], caso["faltantes"])
+
+    def test_informe_inconcluso_sin_alarma_ni_calificacion(self):
+        self.admin._borrar("evidencia", 4, "caso_fiebre")
+        resultado = self.cliente.post(self.api + "/diagnostico", json={"enfermedad": "influenza"})
+        self.assertIsNone(resultado.get_json()["data"]["acierto"])
+        informe = self.cliente.get(self.api + "/informe").get_json()["data"]
+        self.assertIsNone(informe["diagnostico_sistema"])
+        self.assertIsNone(informe["acierto"])
+        self.assertEqual(informe["tratamiento"]["recomendados"], [])
+        html = self.cliente.get(self.web + "/informe").get_data(as_text=True)
+        self.assertIn("Sin diagnóstico concluyente", html)
+        self.assertIn("requiere referencia médica", html)
+        self.assertNotIn("señales de alarma", html)
+        self.assertNotIn("difiere del sistema", html)
+
+
 class SesionTest(unittest.TestCase):
     def setUp(self):
         self.app = _crear_app()

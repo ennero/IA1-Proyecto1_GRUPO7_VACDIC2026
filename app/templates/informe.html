@@ -78,15 +78,15 @@
       <div class="rx-cuerpo">
 
         <h3>Diagnóstico</h3>
-        <div class="veredicto {{ 'acierto' if informe.acierto else 'difiere' }}">
-          {% if informe.diagnostico_usuario %}
-            <p class="veredicto-titulo">
+        <div class="veredicto {{ ('acierto' if informe.acierto else 'difiere') if informe.diagnostico_sistema }}">
+          <p class="veredicto-titulo">
+            {% if informe.diagnostico_sistema %}
               {{ '✓ Tu diagnóstico coincide con el del sistema' if informe.acierto else '✕ Tu diagnóstico difiere del sistema' }}
-            </p>
-            <p>Diagnóstico del usuario: <strong>{{ informe.diagnostico_usuario.texto }}</strong></p>
-          {% else %}
-            <p class="veredicto-titulo">Diagnóstico aún no emitido</p>
-          {% endif %}
+            {% else %}
+              Sin diagnóstico concluyente
+            {% endif %}
+          </p>
+          <p>Diagnóstico del usuario: <strong>{{ informe.diagnostico_usuario.texto }}</strong></p>
           <p>Diagnóstico del sistema:
             <strong>{{ informe.diagnostico_sistema.texto if informe.diagnostico_sistema else 'sin determinar' }}</strong></p>
         </div>
@@ -100,7 +100,7 @@
 
         <h3>Tratamiento recomendado</h3>
         {% if informe.tratamiento.requiere_referencia %}
-        <p class="alerta-referir">⚠ El caso presenta señales de alarma: el paciente debe ser referido a un médico.</p>
+        <p class="alerta-referir">⚠ El caso requiere referencia médica.{% if informe.tratamiento.senales_alarma %} Se detectaron señales de alarma.{% endif %}</p>
         {% endif %}
         {% if informe.tratamiento.senales_alarma %}
         <ul class="chips chips-alarma">
@@ -119,7 +119,7 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="vacio">No hay un medicamento recomendado; valora referir al paciente.</p>
+        <p class="vacio">El sistema no propone medicamentos para este caso.</p>
         {% endif %}
 
         <h3>Medicamentos descartados para este paciente</h3>

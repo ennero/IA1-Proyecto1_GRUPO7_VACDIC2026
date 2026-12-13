@@ -32,7 +32,9 @@ coverage.xml
 /dist/
 
 # Datos, respaldos, registros y paquetes de despliegue
+# Incluye los materiales locales de defensa en data/qa/defensa-*/
 /data/*
+/.playwright-cli/
 !/data/.gitkeep
 /backups/
 *.dump

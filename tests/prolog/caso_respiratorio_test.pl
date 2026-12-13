@@ -23,7 +23,7 @@ test(cobertura_minima_del_caso) :-
     setof(Id, user:candidata(Caso, Id), Candidatas),
     setof(Id, Tipo^Estado^(user:evidencia(Caso, Id, Tipo, Estado)), Evidencias),
     setof(Id, Tipo^(user:antecedente(Caso, Id, Tipo)), Antecedentes),
-    setof(Id, Emisor^Sobre^Valor^(user:declaracion(Caso, Id, Emisor, Sobre, Valor)), Declaraciones),
+    setof(Id, Sobre^Valor^(user:declaracion(Caso, Id, paciente, Sobre, Valor)), Declaraciones),
     length(Candidatas, TotalCandidatas),
     length(Evidencias, TotalEvidencias),
     length(Antecedentes, TotalAntecedentes),
