@@ -62,7 +62,7 @@ class AutenticacionTest(unittest.TestCase):
             self.assertIsNone(cabeceras.get("WWW-Authenticate"))
 
     def test_sin_credenciales_las_pantallas_llevan_al_login(self):
-        for ruta in ("/admin", "/admin/casos", "/admin/medicamentos"):
+        for ruta in ("/admin", "/admin/casos", "/admin/sintomas", "/admin/pruebas", "/admin/antecedentes", "/admin/declaraciones", "/admin/medicamentos"):
             codigo, cuerpo, _ = _llamar("GET", ruta, auth=False)
             self.assertEqual(codigo, 200, ruta)  # tras seguir la redirección
             self.assertIn('name="clave"', cuerpo.decode("utf-8"))
@@ -80,7 +80,7 @@ class AutenticacionTest(unittest.TestCase):
         self.assertFalse(cuerpo["ok"])
 
     def test_pantallas_con_credenciales(self):
-        for ruta in ("/admin", "/admin/casos", "/admin/medicamentos", "/admin/base-conocimiento"):
+        for ruta in ("/admin", "/admin/casos", "/admin/sintomas", "/admin/pruebas", "/admin/antecedentes", "/admin/declaraciones", "/admin/medicamentos", "/admin/base-conocimiento"):
             codigo, cuerpo, _ = _llamar("GET", ruta)
             self.assertEqual(codigo, 200, ruta)
             self.assertIn("Logic Detective", cuerpo.decode("utf-8"))
@@ -260,6 +260,30 @@ class CasosTest(unittest.TestCase):
             "caso_id": self.CASO, "titulo": "Caso de prueba", "motivo": "Motivo 'con' comillas",
             "dificultad": "basico", "dias_evolucion": 4,
         })
+
+    def test_listado_agrupado_conserva_los_registros_de_cada_caso(self):
+        self._crear()
+        for seccion in ("evidencias", "antecedentes", "declaraciones"):
+            ruta = f"/api/admin/registros/{seccion}"
+            self.assertEqual(_json("GET", ruta, auth=False)[0], 401)
+            codigo, respuesta = _json("GET", ruta)
+            self.assertEqual(codigo, 200)
+            grupos = {grupo["caso_id"]: grupo["filas"] for grupo in respuesta["data"]}
+            self.assertEqual(grupos[self.CASO], [])
+            for caso_id, filas in grupos.items():
+                _, datos = _json("GET", f"/api/admin/casos/{caso_id}/{seccion}")
+                self.assertEqual(filas, datos["data"])
+        self.assertEqual(_json("GET", "/api/admin/registros/otro")[0], 404)
+
+    def test_opciones_para_paciente_y_medicamentos(self):
+        _, respuesta = _json("GET", "/api/admin/ids-conocidos")
+        opciones = respuesta["data"]
+        _, respuesta = _json("GET", "/api/admin/medicamentos")
+        for med in respuesta["data"]:
+            self.assertIn(med["familia"], opciones["familia"])
+            self.assertIn(med["principio_activo"], opciones["principio_activo"])
+            self.assertTrue(set(med["interacciones"]) <= set(opciones["sustancias"]))
+            self.assertTrue(set(med["contraindicaciones"]) <= set(opciones["condiciones"]))
 
     def test_crud_completo_de_un_caso(self):
         codigo, cuerpo = self._crear()

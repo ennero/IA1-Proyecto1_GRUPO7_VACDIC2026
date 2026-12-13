@@ -28,7 +28,10 @@ jobs:
 
       - name: Validar Compose e imagen base
         run: |
+          bash -n bootstrap.sh
+          bash -n teardown.sh
           bash -n deploy/heroku-release.sh
+          bash tests/qa/entrega.sh
           docker compose config --quiet
           docker build --target base --tag logic-detective-base:ci .
           docker run --rm logic-detective-base:ci python -c 'import sys; assert sys.version_info[:2] == (3, 11)'
@@ -88,7 +91,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Levantar la aplicación
-        run: docker compose up --build --wait --wait-timeout 90
+        run: ./bootstrap.sh
 
       - name: Ejecutar pruebas de Python y Prolog
         run: |
@@ -97,23 +100,29 @@ jobs:
 
       - name: Verificar persistencia al recrear el servicio web
         run: |
-          docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-antes.json"
+          docker compose exec -T app python tests/qa/estado_persistido.py --preparar > "$RUNNER_TEMP/consulta-antes.json"
           docker compose up --force-recreate --no-deps --wait --wait-timeout 90 app
           docker compose exec -T app python tests/qa/estado_persistido.py > "$RUNNER_TEMP/consulta-despues.json"
           diff --brief "$RUNNER_TEMP/consulta-antes.json" "$RUNNER_TEMP/consulta-despues.json"
 
+      - name: Comprobar la interfaz y la API por HTTP
+        run: python3 tests/qa/humo_publico.py http://127.0.0.1:5000
+
       - name: Empaquetar la versión probada
-        if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         run: |
           docker tag "$(docker compose images -q app)" "logic-detective:$GITHUB_SHA"
           docker save --output image.tar "logic-detective:$GITHUB_SHA"
+          sha256sum image.tar > image.tar.sha256
+          sha256sum -c image.tar.sha256
 
       - name: Guardar el paquete de producción
         if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: heroku-image
-          path: image.tar
+          path: |
+            image.tar
+            image.tar.sha256
           if-no-files-found: error
           retention-days: 3
 
@@ -123,11 +132,13 @@ jobs:
 
       - name: Detener el entorno de pruebas
         if: always()
-        run: docker compose down
+        run: ./teardown.sh
 
   desplegar:
     if: github.ref == 'refs/heads/main' && vars.HEROKU_DEPLOY_ENABLED == 'true'
     needs: pruebas
+    outputs:
+      url: ${{ steps.publicacion.outputs.public_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -138,12 +149,46 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: heroku-image
+      - name: Verificar paquete descargado
+        run: sha256sum -c image.tar.sha256
       - name: Instalar Skopeo
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq skopeo
       - name: Publicar y comprobar en Heroku
+        id: publicacion
         env:
           HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         run: bash deploy/heroku-release.sh image.tar
+
+      - name: Prueba de humo de la versión publicada
+        if: steps.publicacion.outputs.public_url != ''
+        env:
+          PUBLIC_URL: ${{ steps.publicacion.outputs.public_url }}
+        run: python3 tests/qa/humo_publico.py "$PUBLIC_URL"
+
+  entrega:
+    needs: desplegar
+    if: github.ref == 'refs/heads/main' && needs.desplegar.outputs.url != ''
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release-github
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: heroku-image
+      - name: Crear tag y release con la imagen probada
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ vars.RELEASE_TAG || 'v1.0' }}
+          PUBLIC_URL: ${{ needs.desplegar.outputs.url }}
+        run: bash deploy/entrega.sh

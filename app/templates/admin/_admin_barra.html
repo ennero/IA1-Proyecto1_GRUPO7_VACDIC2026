@@ -1,0 +1,35 @@
+{% from "_iconos.html" import icono %}
+{% set secciones = [
+  ("Gestión", [
+    ("panel", "/admin", "Panel de control", "probabilidades"),
+    ("casos", "/admin/casos", "Casos clínicos", "casos")]),
+  ("Investigación", [
+    ("sintomas", "/admin/sintomas", "Síntomas", "examen"),
+    ("pruebas", "/admin/pruebas", "Pruebas", "pruebas"),
+    ("antecedentes", "/admin/antecedentes", "Antecedentes", "antecedentes"),
+    ("declaraciones", "/admin/declaraciones", "Declaraciones", "interrogar-paciente")]),
+  ("Catálogos", [
+    ("enfermedades", "/admin/enfermedades", "Enfermedades", "candidatas"),
+    ("medicamentos", "/admin/medicamentos", "Medicamentos", "tratamiento"),
+    ("base", "/admin/base-conocimiento", "Base de conocimiento", "bitacora")])
+] %}
+<nav class="admin-pestanas" aria-label="Secciones de administración">
+  <button type="button" class="abrir-menu" aria-controls="navegacion-admin" aria-expanded="false">
+    {{ icono("menu") }} Secciones de administración
+  </button>
+  <div id="navegacion-admin">
+    {% for grupo, enlaces in secciones %}
+    <h3>{{ grupo }}</h3>
+    <ul>
+      {% for clave, ruta, texto, dibujo in enlaces %}
+      <li><a href="{{ ruta }}"{% if seccion_activa == clave %} class="activa" aria-current="page"{% endif %}>
+        {{ icono(dibujo) }}{{ texto }}
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    <form method="post" action="/admin/logout">
+      <button type="submit">{{ icono("salir") }}Cerrar sesión</button>
+    </form>
+  </div>
+</nav>

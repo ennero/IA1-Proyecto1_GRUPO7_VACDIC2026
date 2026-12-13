@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Reglas de tratamiento, descartes y alternativas (T2.7) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4.
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4.
 %  Predicados públicos consumidos por Python (sin términos compuestos):
 %   14. medicamento_indicado(CasoId, MedId)
 %   15. medicamento_descartado(CasoId, MedId, Motivo, Detalle)

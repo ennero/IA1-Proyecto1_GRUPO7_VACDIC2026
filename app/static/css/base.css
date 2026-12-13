@@ -1,0 +1,204 @@
+/* Estilos de Logic Detective — módulo de consulta (I3). Autocontenido. */
+
+:root {
+  --fuente-titulo: Georgia, "Times New Roman", serif;
+  --fuente-cuerpo: "Source Sans", sans-serif;
+  --tinta: #192d2b;
+  --tinta-suave: #505b54;
+  --superficie: #fffbef;
+  --borde: #cfc6af;
+  --primario: #135751;
+  --primario-oscuro: #102f2e;
+  --aviso-fondo: #fff6e5;
+  --aviso-borde: #cb9852;
+  --error-fondo: #fdecec;
+  --error-borde: #e5a3a3;
+  --facil: #176040;
+  --medio: #884716;
+  --dificil: #993724;
+  --sombra: 0 3px 5px #30241212;
+  --relieve: inset 0 0 0 3px #fff9;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente-cuerpo);
+  color: var(--tinta);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+.contenedor {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+/* La consulta aprovecha el ancho, con un margen cómodo a los lados */
+.contenedor-ancho {
+  max-width: 1680px;
+  padding-inline: 2.6rem;
+}
+/* El inicio se mantiene centrado y ordenado en un ancho medio */
+.contenedor-medio {
+  max-width: 1180px;
+}
+
+.vacio { color: var(--tinta-suave); }
+
+/* --- Panel genérico (página de consulta) --- */
+.volver { margin: 1.2rem 0 0; }
+.volver a { text-decoration: none; color: var(--primario); font-weight: 600; }
+.panel {
+  margin-top: .6rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 1.3rem 1.4rem;
+  box-shadow: var(--sombra), var(--relieve);
+}
+
+/* --- Varios --- */
+a { color: var(--primario); }
+.error {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  background: var(--error-fondo);
+  border: 1px solid var(--error-borde);
+  border-radius: 4px;
+  color: #8a2b2b;
+}
+footer {
+  margin-top: 1rem;
+  padding-block: 1.2rem 2.4rem;
+  color: var(--tinta-suave);
+  font-size: .85rem;
+}
+.estado-ok    { color: var(--facil);  font-weight: 700; }
+.estado-error { color: var(--dificil); font-weight: 700; }
+:focus-visible {
+  outline: 3px solid #bd591b;
+  outline-offset: 2px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.lista-casos .caso:nth-child(2) { animation-delay: .07s; }
+.lista-casos .caso:nth-child(3) { animation-delay: .14s; }
+
+@font-face {
+  font-family: "Source Sans";
+  src: url("../fuentes/source-sans-3-latin-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans";
+  src: url("../fuentes/source-sans-3-latin-700-normal.woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Oswald;
+  src: url("../fuentes/oswald-latin-700-normal.woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+body {
+  background: #f1ecdd url("../img/papel.svg");
+  padding-bottom: 2rem;
+  overflow-wrap: anywhere;
+}
+.saltar { position: absolute; top: -6rem; background: white; padding: .6rem; z-index: 5; }
+.saltar:focus { top: 0; }
+.barra-superior, .barra-nav, .marca, .enlace-nav { display: flex; align-items: center; }
+.barra-superior {
+  color: #fff7e2;
+  background: #112f30 url("../img/papel.svg");
+  justify-content: space-between;
+  padding: 0 max(4%, (100% - 1116px)/2);
+  border-bottom: 3px double #cca869;
+}
+.barra-superior a { color: inherit; text-decoration: none; }
+.marca { gap: .55rem; font: bold 26px Georgia, serif; letter-spacing: -1px; }
+.marca em, .marca-logo { color: #f1bf69; }
+.marca-logo { width: 52px; height: 52px; display: block; }
+.barra-nav { gap: 2rem; }
+.enlace-nav { flex-direction: column; justify-content: center; gap: .26rem; min-width: 72px;
+  min-height: 86px; border-block: 3px solid transparent; font: 600 .85rem/1.2 var(--fuente-cuerpo); }
+.barra-nav .icono { width: 28px; height: 28px; stroke-width: 1.55; }
+.enlace-nav:hover, .enlace-nav[aria-current] { color: #f5c779; border-bottom-color: currentColor; }
+.retrato { width: 58px; height: 64px; object-fit: cover; object-position: center 34%; border-radius: 3px; }
+.reservado { display: grid; place-items: center; background: #214947; color: #f4c679; font-size: 2em; }
+@media (max-width: 740px) {
+  .contenedor { padding-inline: 5%; }
+  .barra-superior { flex-direction: column; padding-top: .7rem; }
+  .enlace-nav { min-height: 68px; font-size: .78rem; min-width: 0; }
+  .barra-nav .icono { width: 23px; height: 23px; }
+  .barra-nav { gap: 1.1rem; width: min(100%, 340px); justify-content: space-evenly; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+.icono {
+  width: 1.25rem; height: 1.25rem; flex: none; vertical-align: middle;
+  stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.marca small { display: block; font: 700 10px Oswald, sans-serif; text-transform: uppercase; letter-spacing: .22em; color: #f2d49d; }
+.marca-logo { transition: transform .28s; }
+.marca:hover .marca-logo { transform: rotate(-7deg) scale(1.06); }
+.enlace-nav .icono, .iniciar .icono { transition: transform .22s; }
+.enlace-nav:hover .icono { transform: translateY(-2px); }
+.iniciar:hover .icono { transform: rotate(15deg); }
+.sello { width: 48px; }
+html { scrollbar-gutter: stable; }
+body:has(dialog[open]) { overflow: hidden; }
+
+/* El escritorio queda en los márgenes. Atenuar el centro mantiene el contraste. */
+@media screen {
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url("../img/escritorio.webp") center / 100% 100% no-repeat;
+    opacity: .25;
+  }
+  body:has(.archivo)::before {
+    opacity: .88;
+    mask-image: linear-gradient(to right, black, #0004 max(5%, (100vw - 1116px)/2),
+      #0004 min(95%, (100vw + 1116px)/2), black);
+  }
+  body:has(.contenedor-ancho)::before, body:has(.admin-ancho)::before {
+    mask-image: linear-gradient(to right, #0009, #0005 23%, #0005 77%, #0009);
+  }
+  body:has(.admin-ancho) .barra-superior { padding-inline: max(2rem, (100% - 1566px)/2); }
+}
+@media screen and (max-width: 1360px) {
+  body:has(.archivo)::before { opacity: .48; }
+}
+@media screen and (max-width: 740px) {
+  body::before { background-size: auto 100%; background-position: 10% 50%; }
+  body:has(.archivo)::before { opacity: .36; }
+  body:has(.admin-ancho) .barra-superior { padding-inline: 4%; }
+}
+
+@media screen {
+  body::after {
+    content: ""; position: fixed; inset: 5% 0 0; z-index: -1; pointer-events: none;
+    background: url("../img/plano.svg") center / min(90vw, 1260px) auto no-repeat;
+    mask-image: radial-gradient(ellipse, black 34%, transparent 72%);
+    opacity: .16;
+  }
+  body:has(.admin-ancho,.contenedor-ancho)::after { opacity: .1; }
+  @media (max-width: 740px) {
+    body::after { background-size: auto 80%; }
+  }
+}

@@ -18,6 +18,7 @@ from flask import (
     url_for,
 )
 
+from ..portadas import ORIGINALES, PORTADAS, archivo
 from ..admin import (
     DIFICULTADES, EMBARAZOS, EMISORES, ESTADOS_EVIDENCIA, SEXOS, TIPOS_ANTECEDENTE,
     TIPOS_EVIDENCIA, VALORES_DECLARACION, ErrorAdmin,
@@ -153,7 +154,7 @@ def exigir_autenticacion():
         if _es_api():
             return error(_motivo_deshabilitado(), 503)
         return render_template(
-            "admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente="/admin"
+            "admin/admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente="/admin"
         ), 503
 
     usuario = _usuario_actual()
@@ -180,18 +181,18 @@ def login():
     siguiente = _siguiente(request.values.get("next"))
     if not _habilitado():
         return render_template(
-            "admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente=siguiente
+            "admin/admin_login.html", deshabilitado=_motivo_deshabilitado(), siguiente=siguiente
         ), 503
     if session.get("admin") is True:
         return redirect(siguiente)
     if request.method == "GET":
-        return render_template("admin_login.html", siguiente=siguiente)
+        return render_template("admin/admin_login.html", siguiente=siguiente)
 
     ip = request.remote_addr or "?"
     espera = _limitador().segundos_de_espera(ip)
     if espera:
         respuesta = render_template(
-            "admin_login.html", siguiente=siguiente,
+            "admin/admin_login.html", siguiente=siguiente,
             mensaje=f"Demasiados intentos fallidos. Vuelve a intentarlo en {espera} s.",
         )
         return respuesta, 429, {"Retry-After": str(espera)}
@@ -209,7 +210,7 @@ def login():
     _limitador().fallo(ip)
     current_app.logger.warning("Inicio de sesión administrativo fallido desde %s", ip)
     return render_template(
-        "admin_login.html", siguiente=siguiente, usuario=usuario,
+        "admin/admin_login.html", siguiente=siguiente, usuario=usuario,
         mensaje="Usuario o contraseña incorrectos.",
     ), 401
 
@@ -258,27 +259,61 @@ def _opciones():
 
 @bp.get("/admin")
 def pagina_admin():
-    return render_template("admin_inicio.html", seccion_activa="panel")
+    return render_template("admin/admin_inicio.html", seccion_activa="panel")
+
+
+def _opciones_casos():
+    opciones = _opciones()
+    opciones["portadas"] = [
+        {"id": clave, "titulo": titulo, "generica": not claves, "src": url_for("static", filename=archivo(clave))}
+        for clave, (titulo, claves) in PORTADAS.items()
+    ]
+    opciones["originales"] = {
+        clave: url_for("static", filename=archivo(clave)) for clave in ORIGINALES
+    }
+    return opciones
 
 
 @bp.get("/admin/casos")
 def pagina_casos():
-    return render_template("admin_casos.html", opciones=_opciones(), seccion_activa="casos")
+    return render_template("admin/admin_casos.html", opciones=_opciones_casos(), seccion_activa="casos")
+
+
+_REGISTROS = {
+    "sintomas": ("Síntomas y signos", "Síntomas y signos de todos los casos."),
+    "pruebas": ("Pruebas", "Pruebas diagnósticas y el resultado que verá el usuario al solicitarlas."),
+    "antecedentes": ("Antecedentes", "Antecedentes y factores de riesgo de los pacientes."),
+    "declaraciones": ("Declaraciones", "Lo que dicen el paciente o sus familiares; pueden contradecir la evidencia."),
+}
+
+
+def _pagina_registro(tipo):
+    titulo, descripcion = _REGISTROS[tipo]
+    return render_template(
+        "admin/admin_registros.html", opciones=_opciones_casos(), seccion_activa=tipo,
+        tipo_registro=tipo, titulo_registro=titulo, descripcion_registro=descripcion,
+    )
+
+
+for _tipo in _REGISTROS:
+    bp.add_url_rule(
+        f"/admin/{_tipo}", f"pagina_{_tipo}", lambda _t=_tipo: _pagina_registro(_t), methods=["GET"]
+    )
 
 
 @bp.get("/admin/enfermedades")
 def pagina_enfermedades():
-    return render_template("admin_enfermedades.html", seccion_activa="enfermedades")
+    return render_template("admin/admin_enfermedades.html", seccion_activa="enfermedades")
 
 
 @bp.get("/admin/medicamentos")
 def pagina_medicamentos():
-    return render_template("admin_medicamentos.html", seccion_activa="medicamentos")
+    return render_template("admin/admin_medicamentos.html", seccion_activa="medicamentos")
 
 
 @bp.get("/admin/base-conocimiento")
 def pagina_base():
-    return render_template("admin_base.html", seccion_activa="base")
+    return render_template("admin/admin_base.html", seccion_activa="base")
 
 
 # --- API: panel de control -------------------------------------------------------
@@ -318,6 +353,17 @@ def api_eliminar_enfermedad(enfermedad_id):
 @bp.get("/api/admin/ids-conocidos")
 def api_ids_conocidos():
     return ok(_admin().ids_conocidos())
+
+
+@bp.get("/api/admin/portadas")
+def api_sugerir_portada():
+    titulo = request.args.get("titulo", "")[:120]
+    return ok(_admin().sugerir_portada(titulo, request.args.get("caso_id")))
+
+
+@bp.get("/api/admin/registros/<seccion>")
+def api_registros(seccion):
+    return ok(_admin().registros_por_caso(seccion))
 
 
 @bp.get("/api/admin/casos")

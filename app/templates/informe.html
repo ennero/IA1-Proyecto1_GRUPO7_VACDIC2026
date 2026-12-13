@@ -1,3 +1,4 @@
+{% from "_iconos.html" import icono %}
 {% extends "base.html" %}
 {% block titulo %}Informe final · Logic Detective{% endblock %}
 {% block contenido %}
@@ -17,7 +18,7 @@
     </div>
   {% else %}
   <div class="receta-acciones no-print">
-    <button type="button" class="btn-imprimir" onclick="window.print()">Imprimir / Guardar PDF</button>
+    <button type="button" class="btn-imprimir" onclick="window.print()">{{ icono('imprimir') }} Imprimir / Guardar PDF</button>
   </div>
 
   <article class="receta" id="informe-final">
@@ -25,9 +26,7 @@
     {# --- Cabecera estilo receta --- #}
     <header class="receta-cabecera">
       <div class="receta-marca">
-        <span class="receta-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-        </span>
+        <img class="sello" alt="" src="{{ url_for('static', filename='img/insignia.svg') }}">
         <div>
           <p class="receta-clinica">Logic Detective</p>
           <p class="receta-sub">Diagnóstico y Farmacia · Sistema experto académico</p>
@@ -91,6 +90,13 @@
           <p>Diagnóstico del sistema:
             <strong>{{ informe.diagnostico_sistema.texto if informe.diagnostico_sistema else 'sin determinar' }}</strong></p>
         </div>
+
+        {% if informe.complicaciones %}
+        <h3>Posibles complicaciones de {{ informe.diagnostico_sistema.texto }}</h3>
+        <ul class="chips">
+          {% for c in informe.complicaciones %}<li>{{ c.texto }}</li>{% endfor %}
+        </ul>
+        {% endif %}
 
         <h3>Tratamiento recomendado</h3>
         {% if informe.tratamiento.requiere_referencia %}
@@ -192,9 +198,7 @@
         <p>Médico investigador — Logic Detective</p>
       </div>
       <div class="receta-sello">
-        <span class="receta-logo pequeno" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-        </span>
+        <img class="sello" alt="" src="{{ url_for('static', filename='img/insignia.svg') }}">
         <p>Logic Detective<br><small>Diagnóstico y Farmacia · IA-1</small></p>
       </div>
     </footer>

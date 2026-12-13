@@ -33,10 +33,10 @@ Closes #
 ## Checklist
 
 - [ ] Pasa el CI (GitHub Actions en verde)
-- [ ] Respeta los contratos de `docs/convenciones.md` (nombres de predicados, endpoints, formato de respuesta)
+- [ ] Respeta los contratos de `docs/tecnica/convenciones.md` (nombres de predicados, endpoints, formato de respuesta)
 - [ ] Commits descriptivos con prefijo (`feat:`, `fix:`, `docs:`…) desde mi propia cuenta
 - [ ] La rama sigue el formato `tipo/<n-issue>-<descripcion>`, salió de `develop` y el PR apunta a `develop`
 - [ ] Solicité revisión al revisor asignado (I1→I2 · I2→I4 · I3→I1 · I4→I3)
-- [ ] Si cambié un contrato compartido, avisé al grupo y actualicé `docs/convenciones.md`
+- [ ] Si cambié un contrato compartido, avisé al grupo y actualicé `docs/tecnica/convenciones.md`
 
 ## Capturas (si aplica)

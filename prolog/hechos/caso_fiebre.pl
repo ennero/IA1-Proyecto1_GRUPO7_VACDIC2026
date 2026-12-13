@@ -3,7 +3,7 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Caso clínico 1: Fiebre y dolor de cuerpo (T2.4) — Responsable: I2
 %
-%  Contrato: docs/convenciones.md, sección 4.4 "Hechos de cada caso".
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4 "Hechos de cada caso".
 %  Escenario clínico: adolescente de 15 años con cuadro febril respiratorio
 %  agudo compatible con influenza A confirmada, pero con antecedente reciente
 %  de viaje a zona endémica y picaduras de mosquitos sin prueba NS1 negativa,

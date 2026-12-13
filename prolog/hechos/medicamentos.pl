@@ -3,8 +3,8 @@
 %  Logic Detective: Diagnóstico y Farmacia
 %  Catálogo de medicamentos (T1.4) — Responsable: I1 (Product Owner)
 %
-%  Contrato: docs/convenciones.md, sección 4.4 "Catálogo de medicamentos".
-%  Fuentes de cada medicamento: docs/fuentes_medicamentos.md
+%  Contrato: docs/tecnica/convenciones.md, sección 4.4 "Catálogo de medicamentos".
+%  Fuentes de cada medicamento: docs/conocimiento/fuentes_medicamentos.md
 %
 %  AVISO: información de referencia con fines exclusivamente académicos.
 %  No sustituye el criterio de un profesional de la salud.
@@ -18,7 +18,7 @@
            edad_minima/2, dosis_referencia/2, dosis_mg_kg/3.
 
 % -----------------------------------------------------------------------------
-%  Átomos usados (deben coincidir con I2 e I4 — ver docs/fuentes_medicamentos.md)
+%  Átomos usados (deben coincidir con I2 e I4 — ver docs/conocimiento/fuentes_medicamentos.md)
 %
 %  Enfermedades (12):
 %    Caso 1: dengue, influenza, covid19, faringitis_bacteriana
