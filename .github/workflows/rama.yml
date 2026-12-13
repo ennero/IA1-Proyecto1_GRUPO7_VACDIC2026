@@ -1,0 +1,43 @@
+name: Crear rama de trabajo
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: Tipo de cambio
+        type: choice
+        options: [feature, fix, docs, devops]
+        required: true
+      issue:
+        description: Número del issue abierto
+        required: true
+      descripcion:
+        description: Nombre corto con minúsculas y guiones
+        required: true
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  crear:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Crear desde la punta de develop sin sobrescribir ramas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIPO: ${{ inputs.tipo }}
+          NUMERO: ${{ inputs.issue }}
+          NOMBRE: ${{ inputs.descripcion }}
+        run: |
+          set -euo pipefail
+          [[ "$TIPO" =~ ^(feature|fix|docs|devops)$ ]]
+          [[ "$NUMERO" =~ ^[1-9][0-9]*$ ]]
+          [[ "$NOMBRE" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ && ${#NOMBRE} -le 60 ]]
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/issues/$NUMERO" | jq -e '.state == "open" and .pull_request == null' >/dev/null
+          sha=$(gh api "$api/git/ref/heads/develop" --jq .object.sha)
+          rama="$TIPO/$NUMERO-$NOMBRE"
+          gh api "$api/git/refs" -f ref="refs/heads/$rama" -f sha="$sha" --silent
+          echo "Creada $rama desde $sha. Abre el PR hacia develop." >> "$GITHUB_STEP_SUMMARY"

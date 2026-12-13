@@ -76,3 +76,19 @@ Antes del borrado se completó el respaldo lógico de Heroku `b001`. Se vaciaron
 Sin sesión, el navegador fue redirigido al login y la API administrativa devolvió HTTP 401. Con sesión, se abrieron el panel y las vistas de casos, enfermedades y medicamentos. Se creó y editó un caso temporal y se verificó que Prolog mostrara la edición en el catálogo público. Después de reiniciar el dyno, la edición, las tres consultas y las tres bitácoras coincidieron con el estado guardado antes del reinicio. El caso temporal se eliminó y el cierre de sesión volvió a bloquear el acceso a la API.
 
 Se retiraron los datos generados por la prueba. Las tres tablas quedaron nuevamente con **0 filas**. Después del último reinicio, `/health` respondió correctamente, `/api/consultas` devolvió una lista vacía y `/api/casos` devolvió los tres casos base. Los identificadores de la tabla anterior corresponden a consultas temporales de la prueba. [Captura del historial vacío al cierre](capturas/entrega-m5/repeticion/historial-final-vacio.png)
+
+## Ensayo público del 12 de diciembre de 2026
+
+El PR #89 ya estaba integrado. Para ensayar antes de la integración del PR #90 se publicó manualmente el commit `60590826654831f84c441e7776bcb127b42d5fac` de `develop` en [Logic Detective](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/). Heroku registró la versión **v9** a las 17:52 de Guatemala, con imagen `f16034f4dff7`. La CI del [PR de entrega](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/49041831083) había aprobado ese código. La etiqueta oficial se reserva para el commit de main.
+
+Se verificaron un dyno web Basic, PostgreSQL 18.4 disponible y conexión con SSL requerido. El control público verificó los recursos del tablero, archivo, historial y acceso restringido. En Chromium se adaptó el recorrido de QA a la URL pública y se admitieron consultas adicionales del historial compartido.
+
+| Caso | Diagnóstico coincidente | Notas recuperadas | Páginas A4 |
+| --- | --- | --- | --- |
+| Fiebre y dolor de cuerpo | Influenza | 17 | 4 |
+| Problema respiratorio | Rinitis alérgica | 17 | 2 |
+| Malestar digestivo | Amebiasis intestinal | 17 | 3 |
+
+Pasaron la selección aleatoria, bitácora, siete anchos del tablero y nueve vistas de administración con sesión. Se conservó el respaldo lógico `b002` previo al despliegue y se completó `b003` en mantenimiento tras los recorridos. Se vaciaron cuatro consultas, 159 acciones y una instantánea administrativa, reiniciando secuencias. Después de reiniciar el dyno las tres tablas tenían cero filas. Se desactivó mantenimiento y pasó otra vez el control HTTP con cero consultas y los tres casos originales.
+
+El ensayo automatizado deja pendiente la evidencia individual del equipo en #32. Los respaldos están sujetos a la retención del proveedor.
