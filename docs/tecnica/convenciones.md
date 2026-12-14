@@ -9,16 +9,16 @@ Esta sección es el **contrato** del equipo. Todo lo que aquí aparece debe esta
 
 | Elemento | Convención |
 | :--- | :--- |
-| Ramas principales | `main`: rama estable para integrar entregas revisadas. El despliegue académico se hizo desde esta rama durante el curso. `develop`: **rama por defecto** del repositorio e integración diaria del equipo. Ambas protegidas (sin push directo) |
+| Ramas principales | `main`: rama estable y predeterminada para integrar entregas revisadas. El despliegue académico se hizo desde esta rama durante el curso. `develop`: rama de integración diaria del equipo. Ambas protegidas (sin push directo) |
 | Ramas de trabajo | Se crean **desde `develop`** y su PR va **hacia `develop`**: `feature/<n-issue>-<descripcion-corta>`, `fix/<n-issue>-<descripcion>`, `docs/<n-issue>-<descripcion>`, `devops/<n-issue>-<descripcion>`. Ejemplo: `feature/14-reglas-exclusion` |
-| Flujo de ramas | `feature/*` → PR → `develop` → (al cerrar el alcance) PR `develop` → `main` → tag `v1.0`. Antes de abrir un PR, actualizar la rama con lo último de `develop` |
+| Flujo de ramas | `feature/*` → PR → `develop` → (al cerrar el alcance) PR `develop` → `main` → tag de la versión. Antes de abrir un PR, actualizar la rama con lo último de `develop` |
 | Commits | Descriptivos, en español, con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `refactor:`, `chore:`. Ejemplo: `feat(prolog): agrega regla de descarte por criterio de exclusión` |
 | Identidad de commits | Cada integrante hace commits **con su propia cuenta** y con el correo de Git configurado igual al de su cuenta de GitHub; si no, los commits no se le atribuyen y afecta el informe de participación |
 | Etiquetas (labels) | `prolog`, `python`, `devops`, `docs`, `bug` (obligatorias). Opcionales: `prioridad-alta`, `prioridad-media`, `prioridad-baja`, `opcional` |
 | Issues | Redactados como historia de usuario: *"Como [usuario], quiero [acción] para [beneficio]"*, con **criterios de aceptación**, **responsable asignado**, **etiqueta** y **milestone** |
 | Tablero (GitHub Projects) | Columnas exactas: `Backlog`, `Por hacer`, `En progreso`, `En revisión`, `Hecho` |
 | Movimiento en el tablero | Al empezar un issue → `En progreso`; al abrir el PR → `En revisión`; al integrarse el PR → `Hecho` (automático al cerrarse el issue) |
-| Pull requests | Uno por issue (o pocos issues muy relacionados), con destino `develop`. La descripción incluye `Closes #N`. Ningún issue se cierra a mano. `Closes #N` cierra el issue al integrar porque `develop` es la rama por defecto: no cambiarla |
+| Pull requests | Uno por issue (o pocos issues muy relacionados), con destino `develop`. Vincula el issue en el PR hacia `develop`. Incluye `Closes #N` en el PR de entrega hacia `main` para cerrar el issue al integrar |
 | Revisión cruzada | Al menos **1 aprobación de un integrante distinto del autor**. Tiempo máximo de respuesta a una solicitud de revisión: **3 horas** en horario de trabajo |
 | Revisor principal asignado | PRs de I1 → revisa **I2** · PRs de I2 → revisa **I4** · PRs de I3 → revisa **I1** · PRs de I4 → revisa **I3**. Si el revisor principal no responde en 3 h, revisa cualquier otro |
 | Requisitos para integrar | En `develop` y en `main`: PR + 1 aprobación de otro integrante + flujo de GitHub Actions en verde |

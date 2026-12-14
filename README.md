@@ -88,3 +88,7 @@ Consulta el [informe de participación](docs/gestion/informe_participacion.md), 
 ## Documentación y colaboración
 
 El [índice de documentación](docs/README.md) reúne el manual, la base de conocimiento, las decisiones técnicas y el trabajo del equipo. Para proponer cambios, consulta la [guía de contribución](CONTRIBUTING.md). Para reportes sensibles, usa el [canal de seguridad](SECURITY.md).
+
+## Licencia
+
+Logic Detective se distribuye bajo la [licencia MIT](LICENSE).
