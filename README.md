@@ -2,11 +2,11 @@
 
 Simulador académico de investigación clínica con **SWI-Prolog, Flask y PostgreSQL**. Abre un expediente, reúne pistas, contrasta testimonios y compara tu diagnóstico con las inferencias del sistema.
 
-**Proyecto 1 · Laboratorio de Inteligencia Artificial 1 · Escuela de Vacaciones Diciembre 2026 · USAC**
+**Proyecto colaborativo del Grupo 7 · Laboratorio de Inteligencia Artificial 1 · USAC**
 
 > **Uso académico.** Los expedientes son ficticios y sirven para practicar razonamiento clínico. Usa la aplicación exclusivamente con datos simulados.
 
-[Inicio rápido](#instalación-y-ejecución) · [Capturas y manual](docs/usuario/manual/README.md) · [Arquitectura](docs/tecnica/arquitectura.md) · [Cómo contribuir](CONTRIBUTING.md)
+[Inicio rápido](#instalación-y-ejecución) · [Recorrido](#manual-de-usuario) · [Arquitectura](docs/tecnica/arquitectura.md) · [Equipo](#equipo-y-planificación)
 
 ![Tablero de hallazgos de Logic Detective](docs/usuario/manual/capturas/09-tablero.webp)
 
@@ -23,7 +23,7 @@ Para explorar la aplicación, clona el repositorio y ejecuta `./bootstrap.sh` co
 | [Base de conocimiento](#base-de-conocimiento)                 | [Hechos y reglas](docs/conocimiento/base_conocimiento.md)                                                                         |
 | [Fuentes médicas](#fuentes-médicas)                           | [Enfermedades](docs/conocimiento/fuentes_enfermedades.md) y [medicamentos](docs/conocimiento/fuentes_medicamentos.md)             |
 | [Manual de usuario](#manual-de-usuario)                       | [Manual con capturas](docs/usuario/manual/README.md)                                                                              |
-| [Instalación, pruebas y despliegue](#instalación-y-ejecución) | [Operación y QA](docs/tecnica/operacion-y-qa.md)                                                                                  |
+| [Instalación y pruebas](#instalación-y-ejecución) | [Operación y QA](docs/tecnica/operacion-y-qa.md)                                                                                  |
 | Presentación del producto                                       | [Diapositivas](docs/presentacion/presentacion.pdf) y [guion](docs/presentacion/guion.md) |
 | [Equipo y planificación](#equipo-y-planificación)             | [Kanban](docs/gestion/kanban.md), [reuniones](docs/gestion/reuniones.md) y [participación](docs/gestion/informe_participacion.md) |
 
@@ -156,6 +156,10 @@ El contenido clínico se apoya en guías y fichas de OPS/OMS, CDC, IDSA, ARIA, M
 
 ## Manual de usuario
 
+| Archivo de expedientes | Informe final |
+| --- | --- |
+| ![Tarjetas de los expedientes clínicos ficticios](docs/usuario/manual/capturas/01-inicio.webp) | ![Informe con el diagnóstico y las conclusiones de la investigación](docs/usuario/manual/capturas/05-informe.webp) |
+
 1. **Abrir un caso** desde el inicio, o usar **Caso aleatorio**.
 2. **Investigar:** paciente, candidatas, interrogatorio, antecedentes, examen, pruebas y línea temporal.
 3. **Analizar:** probabilidades, criterios, exclusiones, contradicciones, pista, tratamiento y explicación.
@@ -201,7 +205,7 @@ Detalle en el [README de pruebas](tests/README.md).
 
 Compose crea el usuario `admin` con una contraseña solo para desarrollo local. En producción, `ADMIN_PASSWORD` y `SECRET_KEY` se definen por variables de entorno. Las variables de configuración están en el [README de la aplicación](app/README.md#variables-de-entorno).
 
-### Despliegue
+### Evidencia de la entrega académica
 
 La entrega académica se construyó y probó con GitHub Actions, y se publicó como una imagen Docker en Heroku. El servicio web y su base se dieron de baja después de la evaluación. GitHub conserva la evidencia de CI y el paquete de la release.
 
@@ -211,12 +215,18 @@ La entrega académica se construyó y probó con GitHub Actions, y se publicó c
 
 ## Equipo y planificación
 
+Logic Detective fue desarrollado por los cuatro integrantes del Grupo 7. El
+proyecto reúne diseño del producto, modelado del conocimiento, aplicación web
+y automatización de pruebas. Cada integrante puede enlazar este repositorio
+desde su portafolio y documentar su aporte con el historial de PR y el informe
+de participación del equipo.
+
 | Integrante | Nombre                      | Usuario GitHub  | Rol                          | Responsabilidad principal                                                  |
 | :--------: | :-------------------------- | :-------------- | :--------------------------- | :------------------------------------------------------------------------- |
-|     I1     | David Barrios               | @DavidBarrios45 | Product Owner (capitán)      | Visión, backlog, catálogo de medicamentos, módulo administrativo y entrega |
-|     I2     | Álvaro Ceballos             | @AlvaroCeballos | Ingeniero de conocimiento    | Fuentes médicas, casos clínicos y reglas de inferencia                     |
-|     I3     | Yulianne Nicole López Elias | @Yuliniclee     | Desarrolladora de aplicación | Interfaz, API, integración con Prolog, bitácora e informe                  |
-|     I4     | Enner Mendizabal            | @ennero         | DevOps y calidad (QA)        | Contenedores, CI/CD, pruebas y despliegue                                  |
+|     I1     | David Barrios               | [@DavidBarrios45](https://github.com/DavidBarrios45) | Product Owner (capitán)      | Visión, backlog, catálogo de medicamentos, módulo administrativo y entrega |
+|     I2     | Álvaro Ceballos             | [@AlvaroCeballos](https://github.com/AlvaroCeballos) | Ingeniero de conocimiento    | Fuentes médicas, casos clínicos y reglas de inferencia                     |
+|     I3     | Yulianne Nicole López Elias | [@Yuliniclee](https://github.com/Yuliniclee)     | Desarrolladora de aplicación | Interfaz, API, integración con Prolog, bitácora e informe                  |
+|     I4     | Enner Mendizabal            | [@ennero](https://github.com/ennero)         | DevOps y calidad (QA)        | Contenedores, CI/CD, pruebas y despliegue                                  |
 
 Tutor: @JorgeBa3. El aporte de cada integrante está en el [informe de participación](docs/gestion/informe_participacion.md).
 
@@ -250,7 +260,6 @@ feature/<n-issue>-<desc>  ──PR + 1 aprobación + CI──►  develop  ─�
 | [`prolog/`](prolog/README.md) | Hechos de los casos, catálogo y reglas de inferencia.        |
 | [`tests/`](tests/README.md)   | Pruebas HTTP y de Prolog.                                    |
 | [`bootstrap.sh`](bootstrap.sh) y [`teardown.sh`](teardown.sh) | Arranque y apagado del entorno local con Docker Compose. |
-| [`deploy/`](deploy/)          | Publicación y comprobación de la versión en Heroku.          |
 | [`.github/`](.github/)        | Flujos de CI/CD y plantillas de colaboración.                |
 | [`data/`](data/)              | Montaje local del contenedor.                                |
 | [`docs/`](docs/README.md)     | Guías, casos esperados, convenciones y evidencias del curso. |
