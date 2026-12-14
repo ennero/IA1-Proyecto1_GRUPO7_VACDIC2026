@@ -9,6 +9,7 @@ import base64
 import os
 import tempfile
 import unittest
+from pathlib import Path
 
 from app import create_app
 from app.admin import AlmacenArchivo
@@ -26,6 +27,7 @@ def _crear_app(**extra):
     directorio = tempfile.mkdtemp()
     config = {
         "DATABASE_URL": None,
+        "PROLOG_EXPORT_DIR": os.path.join(directorio, "casos-pl"),
         "ADMIN_STORE_PATH": os.path.join(directorio, "admin_hechos.json"),
         "ADMIN_USER": "tester",
         "ADMIN_PASSWORD": "clave-de-prueba",
@@ -72,9 +74,44 @@ class ExpedienteTest(unittest.TestCase):
         panel = next(c for c in self.admin.resumen()["casos"] if c["caso_id"] == "caso_fiebre")
         self.assertEqual(panel["conteos"]["declaraciones"], 4)
         self.assertEqual(panel["faltantes"], caso["faltantes"])
+        publicos = self.cliente.get("/api/casos").get_json()["data"]
+        self.assertNotIn("caso_fiebre", {c["caso_id"] for c in publicos})
+        nueva = self.cliente.post("/api/consultas", json={"caso_id": "caso_fiebre"})
+        self.assertEqual(nueva.status_code, 409)
+        self.assertIn(caso["faltantes"][0], nueva.get_json()["error"])
+        self.assertEqual(self.cliente.get(self.web).status_code, 409)
+        self.assertEqual(self.cliente.get(self.api + "/probabilidades").status_code, 409)
+        self.assertEqual(self.cliente.get(self.api + "/antecedentes").status_code, 409)
+        self.admin.agregar_declaracion("caso_fiebre", {
+            "declaracion_id": "decl_refiere_escalofrios", "emisor": "paciente",
+            "sobre": "escalofrios", "valor": "si", "texto": "Refiere escalofríos.",
+        })
+        reabierta = self.cliente.post("/api/consultas", json={"caso_id": "caso_fiebre"})
+        self.assertEqual(reabierta.status_code, 200)
+        self.assertEqual(reabierta.get_json()["data"]["consulta_id"], self.identificador)
+
+    def test_exporta_al_guardar_y_regenera_el_archivo_al_arrancar(self):
+        archivo = Path(self.app.config["PROLOG_EXPORT_DIR"]) / "zz_exportacion.pl"
+        try:
+            self.admin.crear_caso({
+                "caso_id": "zz_exportacion", "titulo": "Caso de exportación",
+                "motivo": "Prueba", "dificultad": "basico", "dias_evolucion": 3,
+            })
+            contenido = archivo.read_text(encoding="utf-8")
+            self.assertIn("caso('zz_exportacion', 'Caso de exportación'", contenido)
+            archivo.unlink()
+            restaurada = create_app(self.app.config).extensions["admin"]
+            self.assertEqual(archivo.read_text(encoding="utf-8"), contenido)
+            restaurada.eliminar_caso("zz_exportacion")
+            self.assertFalse(archivo.exists())
+        finally:
+            if self.admin._caso_existe("zz_exportacion"):
+                self.admin.eliminar_caso("zz_exportacion")
+
 
     def test_informe_inconcluso_sin_alarma_ni_calificacion(self):
-        self.admin._borrar("evidencia", 4, "caso_fiebre")
+        for fila in self.admin._filas("candidata", 2, ("caso_fiebre",)):
+            self.admin._borrar("criterio_minimo", 3, fila[1])
         resultado = self.cliente.post(self.api + "/diagnostico", json={"enfermedad": "influenza"})
         self.assertIsNone(resultado.get_json()["data"]["acierto"])
         informe = self.cliente.get(self.api + "/informe").get_json()["data"]
@@ -324,7 +361,20 @@ class RobustezTest(unittest.TestCase):
                     "evidencia_id": evidencia, "tipo": "sintoma", "estado": "presente", "dia": 1,
                 })
                 self.assertEqual(r.status_code, 201, r.get_json())
-            c.post(base + "/antecedentes", json={"antecedente_id": "zz_riesgo", "tipo": "otro"})
+            for i in range(8):
+                r = c.post(base + "/evidencias", json={
+                    "evidencia_id": f"zz_ausente_{i}", "tipo": "sintoma", "estado": "ausente",
+                })
+                self.assertEqual(r.status_code, 201, r.get_json())
+            for antecedente in ["zz_riesgo"] + [f"zz_antecedente_{i}" for i in range(4)]:
+                r = c.post(base + "/antecedentes", json={"antecedente_id": antecedente, "tipo": "otro"})
+                self.assertEqual(r.status_code, 201, r.get_json())
+            for i in range(5):
+                r = c.post(base + "/declaraciones", json={
+                    "declaracion_id": f"zz_declaracion_{i}", "emisor": "paciente",
+                    "sobre": "zz_sint", "valor": "si",
+                })
+                self.assertEqual(r.status_code, 201, r.get_json())
 
             # No se puede borrar una enfermedad que es candidata de un caso.
             r = c.delete("/api/admin/enfermedades/zz_enf")

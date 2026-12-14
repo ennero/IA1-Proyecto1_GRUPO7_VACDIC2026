@@ -55,7 +55,8 @@ class TableroTest(unittest.TestCase):
             admin._portadas.clear()
             admin.restaurar()
             self.assertEqual(admin.portada("zz_portada_test"), "02")
-            self.assertIn("portadas/02.webp", self.cliente.get("/").get_data(as_text=True))
+            self.assertEqual(admin.archivo_portada("zz_portada_test"), "img/portadas/02.webp")
+            self.assertNotIn('data-caso="zz_portada_test"', self.cliente.get("/").get_data(as_text=True))
         finally:
             if admin._caso_existe("zz_portada_test"):
                 admin.eliminar_caso("zz_portada_test")
