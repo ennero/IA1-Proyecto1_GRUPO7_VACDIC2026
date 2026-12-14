@@ -12,6 +12,7 @@ no la hay). Al arrancar, la instantánea se vuelve a cargar en Prolog.
 """
 
 import json
+import logging
 import os
 import re
 import threading
@@ -19,6 +20,8 @@ import unicodedata
 from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .portadas import ORIGINALES, PORTADAS, archivo, sugerir
 
@@ -299,11 +302,12 @@ def crear_almacen(database_url, ruta_archivo):
 # --- Servicio ----------------------------------------------------------------
 
 class Admin:
-    def __init__(self, prolog, almacen, consultas):
+    def __init__(self, prolog, almacen, consultas, ruta_exportacion="/tmp/logic-detective-casos"):
         self._prolog = prolog
         self._almacen = almacen
         self._portadas = {}
         self._consultas = consultas
+        self._ruta_exportacion = Path(ruta_exportacion)
         self._lock = threading.RLock()
 
     # -- Acceso a Prolog ------------------------------------------------------
@@ -345,11 +349,11 @@ class Admin:
         if not self._prolog.ready:
             return False
         datos = self._almacen.cargar()
-        if not datos:
-            return False
         with self._lock:
-            self._aplicar(datos)
-        return True
+            if datos:
+                self._aplicar(datos)
+            self._exportar_casos(self._instantanea())
+        return bool(datos)
 
     def _aplicar(self, datos):
         """Reemplaza en Prolog los hechos editables por los de una instantánea."""
@@ -398,14 +402,54 @@ class Admin:
                 raise
 
     def _guardar_instantanea(self):
+        datos = self._instantanea()
         try:
-            self._almacen.guardar(self._instantanea())
+            self._almacen.guardar(datos)
         except Exception as exc:  # noqa: BLE001 - se informa al administrador
             raise ErrorAdmin(
                 "No se pudo guardar el cambio de forma persistente; no se aplicó "
                 f"({type(exc).__name__}). Inténtalo de nuevo.",
                 500,
             ) from exc
+        self._exportar_casos(datos)
+
+    def _exportar_casos(self, datos):
+        """Materializa los hechos por expediente desde la instantánea activa."""
+        carpeta = self._ruta_exportacion
+        try:
+            carpeta.mkdir(mode=0o700, exist_ok=True)
+            textos = dict(datos.get("texto", []))
+            vigentes = set()
+            for caso_id, *_ in datos["caso"]:
+                if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", caso_id):
+                    continue
+                destino = carpeta / f"{caso_id}.pl"
+                vigentes.add(destino)
+                lineas = [":- encoding(utf8)."]
+                claves = set()
+                for predicado in _PREDICADOS_DE_CASO:
+                    for fila in datos.get(predicado, []):
+                        if fila[0] == caso_id:
+                            lineas.append(_hecho(predicado, *fila) + ".")
+                            claves.update(v for v in fila if isinstance(v, str) and v in textos)
+                lineas.extend(_hecho("texto", clave, textos[clave]) + "." for clave in sorted(claves))
+                contenido = "\n".join(lineas) + "\n"
+                if destino.exists() and destino.read_text(encoding="utf-8") == contenido:
+                    continue
+                with NamedTemporaryFile(mode="w", encoding="utf-8", dir=carpeta, delete=False) as archivo:
+                    temporal = Path(archivo.name)
+                    try:
+                        archivo.write(contenido)
+                        archivo.close()
+                        temporal.replace(destino)
+                    finally:
+                        temporal.unlink(missing_ok=True)
+            for viejo in carpeta.glob("*.pl"):
+                if viejo not in vigentes:
+                    viejo.unlink()
+            logging.getLogger(__name__).info("Exportados %d expedientes Prolog en %s", len(vigentes), carpeta)
+        except OSError:
+            logging.getLogger(__name__).exception("No se pudieron exportar los expedientes Prolog")
 
     # -- Consultas generales --------------------------------------------------
 
@@ -758,7 +802,7 @@ class Admin:
                     "titulo": titulo,
                     "motivo": motivo,
                     "dificultad": dificultad,
-                    "faltantes": self._faltantes(caso_id),
+                    "faltantes": self.requisitos_pendientes(caso_id),
                 }
             )
         return casos
@@ -773,7 +817,7 @@ class Admin:
             ),
         }
 
-    def _faltantes(self, caso_id, cantidades=None):
+    def requisitos_pendientes(self, caso_id, cantidades=None):
         """Mínimos del enunciado que el caso todavía no cumple."""
         if cantidades is None:
             cantidades = self._conteos_minimos(caso_id)
@@ -801,7 +845,7 @@ class Admin:
             "evidencias": self.listar_evidencias(caso_id, validar=False),
             "antecedentes": self.listar_antecedentes(caso_id, validar=False),
             "declaraciones": self.listar_declaraciones(caso_id, validar=False),
-            "faltantes": self._faltantes(caso_id),
+            "faltantes": self.requisitos_pendientes(caso_id),
         }
 
     def portada(self, caso_id):
@@ -1323,7 +1367,7 @@ def _resumen_casos(admin, estados):
                 "conteos": conteos,
                 "minimos": {clave: minimo for clave, _e, minimo in _MINIMOS},
                 "cumplimiento": round(sum(partes) / len(partes)),
-                "faltantes": admin._faltantes(caso_id, conteos),
+                "faltantes": admin.requisitos_pendientes(caso_id, conteos),
                 "consulta": estados.get(caso_id, "sin_iniciar"),
             }
         )

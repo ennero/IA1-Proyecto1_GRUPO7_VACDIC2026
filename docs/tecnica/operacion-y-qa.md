@@ -188,3 +188,21 @@ respaldos y las migraciones de la base de datos por separado.
 7. Para otra versión define la variable de Actions `RELEASE_TAG` antes de integrar, por ejemplo `v1.1`. Si el tag apunta a otro commit, se conserva. Con el mismo commit y una publicación existente, solo se adjuntan los archivos faltantes tras comprobar las sumas de los que ya están publicados. Si difieren, se detiene el proceso sin sobrescribirlos. Para reintentar usa el artefacto de la misma ejecución. Si el tag ya existe sin una release publicada, revisa ese tag y cualquier borrador en GitHub antes de reintentar. Si falla solo la release, revisa la ejecución y reintenta el trabajo fallido. El fallo de publicación en GitHub no revierte el dyno.
 
 Comprueba los resultados en Actions y Releases. El recorrido de cada integrante del equipo se registra en #32. El pipeline nunca vacía PostgreSQL de producción.
+
+## Expedientes y archivos Prolog generados
+
+Administración permite editar expedientes incompletos. El archivo público y el
+sorteo muestran los que cumplen los mínimos. Si se intenta iniciar o retomar una
+investigación incompleta, la API devuelve 409 y explica qué falta. El historial
+conserva el progreso y permite retomarlo cuando se completen los requisitos.
+
+El arranque y cada guardado administrativo actualizan un archivo por caso en
+`PROLOG_EXPORT_DIR` (por defecto `/tmp/logic-detective-casos`). Los archivos son
+copias de los hechos del expediente. PostgreSQL conserva la instantánea para
+reconstruirlos en un contenedor nuevo.
+
+Para inspeccionarlos en desarrollo:
+
+```bash
+docker compose exec -T app ls -l /tmp/logic-detective-casos
+```

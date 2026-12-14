@@ -50,6 +50,7 @@ def create_app(config_override=None):
         app.extensions["prolog"],
         crear_almacen(app.config.get("DATABASE_URL"), app.config["ADMIN_STORE_PATH"]),
         app.extensions["consultas"],
+        ruta_exportacion=app.config["PROLOG_EXPORT_DIR"],
     )
     admin.restaurar()
     app.jinja_env.globals["archivo_portada"] = admin.archivo_portada
