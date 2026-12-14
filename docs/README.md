@@ -13,7 +13,7 @@
 
 | Si necesitas… | Consulta |
 | --- | --- |
-| Conocer el contexto (sistemas expertos, MYCIN y roles) | [Sistemas expertos y MYCIN](../README.md#sistemas-expertos-y-mycin) y [equipo](../README.md#equipo-y-planificación) |
+| Conocer el contexto (sistemas expertos, MYCIN y roles) | [Sistemas expertos y MYCIN](conocimiento/sistemas-expertos.md) y [equipo](../README.md#equipo-y-planificación) |
 | Levantar la aplicación | [Instalación local](../README.md#instalación-y-ejecución) |
 | Completar un caso y guardar el informe | [Manual de usuario](usuario/manual/README.md) |
 | Resolver un problema durante un caso | [Solución de problemas](usuario/solucion-de-problemas.md) |
