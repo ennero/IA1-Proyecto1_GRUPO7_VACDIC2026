@@ -47,6 +47,7 @@ class Config:
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
     # Instantánea de los hechos editados cuando no hay PostgreSQL.
+    PROLOG_EXPORT_DIR = os.environ.get("PROLOG_EXPORT_DIR", "/tmp/logic-detective-casos")
     ADMIN_STORE_PATH = os.environ.get(
         "ADMIN_STORE_PATH", os.path.join(BASE_DIR, "data", "admin_hechos.json")
     )

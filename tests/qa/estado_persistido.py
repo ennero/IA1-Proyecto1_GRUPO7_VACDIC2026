@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 import os
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 CASO_QA = "zz_persistencia_ci"
@@ -38,6 +39,10 @@ if __name__ == "__main__":
     caso = consultar(ruta_caso, admin=True)
     if caso["titulo"] != "Caso editado":
         raise SystemExit("La edición administrativa no se conservó.")
+    carpeta = Path(os.environ.get("PROLOG_EXPORT_DIR", "/tmp/logic-detective-casos"))
+    archivo = carpeta / f"{CASO_QA}.pl"
+    if "Caso editado" not in archivo.read_text(encoding="utf-8"):
+        raise SystemExit("El expediente Prolog no corresponde al caso editado.")
     consulta = next(
         fila
         for fila in consultar("/api/consultas")

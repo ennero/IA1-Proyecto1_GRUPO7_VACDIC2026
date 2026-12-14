@@ -9,16 +9,16 @@ Esta sección es el **contrato** del equipo. Todo lo que aquí aparece debe esta
 
 | Elemento | Convención |
 | :--- | :--- |
-| Ramas principales | `main`: versión estable y entregable; solo recibe el merge final `develop → main` (release `v1.0`, 12/12) y el despliegue en la nube sale de ella. `develop`: **rama por defecto** del repositorio e integración diaria del equipo. Ambas protegidas (sin push directo) |
+| Ramas principales | `main`: rama estable y predeterminada para integrar entregas revisadas. El despliegue académico se hizo desde esta rama durante el curso. `develop`: rama de integración diaria del equipo. Ambas protegidas (sin push directo) |
 | Ramas de trabajo | Se crean **desde `develop`** y su PR va **hacia `develop`**: `feature/<n-issue>-<descripcion-corta>`, `fix/<n-issue>-<descripcion>`, `docs/<n-issue>-<descripcion>`, `devops/<n-issue>-<descripcion>`. Ejemplo: `feature/14-reglas-exclusion` |
-| Flujo de ramas | `feature/*` → PR → `develop` → (al cerrar el alcance) PR `develop` → `main` → tag `v1.0`. Antes de abrir un PR, actualizar la rama con lo último de `develop` |
+| Flujo de ramas | `feature/*` → PR → `develop` → (al cerrar el alcance) PR `develop` → `main` → tag de la versión. Antes de abrir un PR, actualizar la rama con lo último de `develop` |
 | Commits | Descriptivos, en español, con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `refactor:`, `chore:`. Ejemplo: `feat(prolog): agrega regla de descarte por criterio de exclusión` |
 | Identidad de commits | Cada integrante hace commits **con su propia cuenta** y con el correo de Git configurado igual al de su cuenta de GitHub; si no, los commits no se le atribuyen y afecta el informe de participación |
 | Etiquetas (labels) | `prolog`, `python`, `devops`, `docs`, `bug` (obligatorias). Opcionales: `prioridad-alta`, `prioridad-media`, `prioridad-baja`, `opcional` |
 | Issues | Redactados como historia de usuario: *"Como [usuario], quiero [acción] para [beneficio]"*, con **criterios de aceptación**, **responsable asignado**, **etiqueta** y **milestone** |
 | Tablero (GitHub Projects) | Columnas exactas: `Backlog`, `Por hacer`, `En progreso`, `En revisión`, `Hecho` |
 | Movimiento en el tablero | Al empezar un issue → `En progreso`; al abrir el PR → `En revisión`; al integrarse el PR → `Hecho` (automático al cerrarse el issue) |
-| Pull requests | Uno por issue (o pocos issues muy relacionados), con destino `develop`. La descripción incluye `Closes #N`. Ningún issue se cierra a mano. `Closes #N` cierra el issue al integrar porque `develop` es la rama por defecto: no cambiarla |
+| Pull requests | Uno por issue (o pocos issues muy relacionados), con destino `develop`. Vincula el issue en el PR hacia `develop`. Incluye `Closes #N` en el PR de entrega hacia `main` para cerrar el issue al integrar |
 | Revisión cruzada | Al menos **1 aprobación de un integrante distinto del autor**. Tiempo máximo de respuesta a una solicitud de revisión: **3 horas** en horario de trabajo |
 | Revisor principal asignado | PRs de I1 → revisa **I2** · PRs de I2 → revisa **I4** · PRs de I3 → revisa **I1** · PRs de I4 → revisa **I3**. Si el revisor principal no responde en 3 h, revisa cualquier otro |
 | Requisitos para integrar | En `develop` y en `main`: PR + 1 aprobación de otro integrante + flujo de GitHub Actions en verde |
@@ -71,7 +71,7 @@ Cada integrante crea y mantiene únicamente las carpetas que le corresponden.
 | Framework web | Flask con plantillas Jinja2 (la interfaz se sirve desde Python, en un solo servicio) |
 | Puerto interno de la aplicación | `5000` (Heroku indica el puerto con `PORT`) |
 | Servicio en Docker Compose | Servicios `app` y `db`. PostgreSQL 18 usa un volumen Docker |
-| Endpoint de salud | `GET /health` → `{"status": "ok"}` (lo usan CI y el despliegue) |
+| Endpoint de salud | `GET /health` → `{"status": "ok"}` (lo usan CI y Docker) |
 | Concurrencia | PySwip **no es seguro con varios hilos**: la aplicación corre con un solo proceso y un solo hilo, o serializa las llamadas a Prolog. I3 e I4 deben respetarlo |
 | Codificación | UTF-8 en todos los archivos. Los archivos `.pl` declaran `:- encoding(utf8).` |
 | Aviso académico | Visible en la pantalla de inicio y en el manual: *"Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales."* |
@@ -205,7 +205,7 @@ Todas las respuestas tienen la forma `{"ok": true, "data": ...}` o `{"ok": false
 | `/consulta/<consulta_id>/informe` | Informe final tras registrar la elección. Antes redirige al tablero | I3 |
 | `/admin`, `/admin/casos`, `/admin/medicamentos`, `/admin/base-conocimiento` | Módulo administrativo | I1 |
 
-**Persistencia.** Compose prepara PostgreSQL con un volumen local. En producción se usa Heroku Postgres. Flask guarda con `DATABASE_URL` las consultas y la bitácora (tablas `consultas` y `bitacora`) y los cambios del módulo administrativo (tabla `admin_hechos`, una instantánea JSON de los predicados editables que se recarga en Prolog al arrancar). Sin `DATABASE_URL` la instantánea se guarda en `data/admin_hechos.json`.
+**Persistencia.** Compose prepara PostgreSQL con un volumen local. El despliegue académico retirado usó Heroku Postgres. Flask guarda con `DATABASE_URL` las consultas y la bitácora (tablas `consultas` y `bitacora`) y los cambios del módulo administrativo (tabla `admin_hechos`, una instantánea JSON de los predicados editables que se recarga en Prolog al arrancar). Sin `DATABASE_URL` la instantánea se guarda en `data/admin_hechos.json`.
 
 **Acceso administrativo.** Las rutas `/admin/*` y `/api/admin/*` exigen iniciar sesión en `/admin/login` con `ADMIN_USER` (por defecto `admin`) y `ADMIN_PASSWORD`. La sesión es una cookie firmada con `SECRET_KEY` (`HttpOnly`, `SameSite=Lax`, `Secure` en Heroku) que dura 8 h. Las pantallas sin sesión redirigen al login y la API responde 401 JSON. Para scripts también se acepta HTTP Basic. Tras 5 intentos fallidos desde una IP en 5 min se responde 429. Sin `ADMIN_PASSWORD`, o en Heroku con la `SECRET_KEY` por defecto, el módulo responde 503. Compose define `admin-local` solo para desarrollo. Las escrituras (`POST`, `PUT`) exigen `Content-Type: application/json` y un `Origin` igual al del sitio; cada cambio es atómico (si falla o no se puede guardar, Prolog vuelve al estado anterior). El id de un elemento se puede indicar en la ruta (`.../evidencias/{id}`), en `?id=` o en el cuerpo. Además del contrato, existe `GET /api/admin/enfermedades` para poblar el selector de candidatas.
 

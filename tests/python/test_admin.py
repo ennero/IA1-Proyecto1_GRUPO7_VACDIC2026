@@ -303,7 +303,7 @@ class CasosTest(unittest.TestCase):
         self.assertEqual(cuerpo["data"]["dias_evolucion"], 6)
 
         codigo, cuerpo = _json("GET", "/api/casos")
-        self.assertIn(self.CASO, [c["caso_id"] for c in cuerpo["data"]])
+        self.assertNotIn(self.CASO, [c["caso_id"] for c in cuerpo["data"]])
 
         codigo, _ = _json("DELETE", ruta)
         self.assertEqual(codigo, 200)

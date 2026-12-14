@@ -128,7 +128,7 @@ El 12 de diciembre de 2026 se probó el código del [issue #99](https://github.c
 | Casos límite con `snapshot/1` | Antecedentes y evolución solos, o dos candidatas con 100 puntos, dejan el diagnóstico inconcluso y la lista de recomendaciones vacía. Sin indicaciones para influenza hay referencia sin alarma. |
 | Chromium con [tablero.cjs](../../tests/qa/tablero.cjs) | Tres expedientes, 17 pistas por caso, siete anchos, informe imprimible, bitácora, selección aleatoria y nueve vistas de administración. |
 | Persistencia y humo | La consulta, la bitácora y el caso editado coincidieron antes y después de reiniciar la web. Pasó el humo HTTP contra el código de la rama. |
-| Publicación simulada | [entrega.sh](../../tests/qa/entrega.sh) comprobó creación, reintentos, adjuntos parciales, borradores, archivos alterados y protección de tags. |
+| Publicación simulada | [entrega.sh de v1.0.1](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/blob/v1.0.1/tests/qa/entrega.sh) comprobó creación, reintentos, adjuntos parciales, borradores, archivos alterados y protección de tags. |
 
 Para repetir las pruebas, usa el [entorno aislado de QA](operacion-y-qa.md) y el [recorrido de Chromium](qa-tablero.md). El humo compara los recursos servidos con los archivos locales del commit probado. Ejecutarlo contra otra versión detecta la diferencia.
 
