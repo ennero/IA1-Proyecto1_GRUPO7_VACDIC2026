@@ -1,5 +1,7 @@
 # Operación y QA
 
+> **Estado del despliegue.** Heroku se dio de baja al terminar el curso. CI sigue disponible. Las URL de Heroku y sus registros se conservan como evidencia histórica. Para repetir los recorridos usa Docker Compose en local.
+
 Consulta los [resultados del 12 de diciembre y las pruebas del tablero](qa-tablero.md) para repetir los recorridos en Chromium y la verificación pública.
 
 ## Actualización de los casos incluidos

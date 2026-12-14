@@ -1,12 +1,16 @@
 # Logic Detective: Diagnóstico y Farmacia
 
-`IA1-Proyecto1_GRUPO7_VACDIC2026`
+Simulador académico de investigación clínica con **SWI-Prolog, Flask y PostgreSQL**. Abre un expediente, reúne pistas, contrasta testimonios y compara tu diagnóstico con las inferencias del sistema.
 
 **Proyecto 1 · Laboratorio de Inteligencia Artificial 1 · Escuela de Vacaciones Diciembre 2026 · USAC**
 
-> ⚠️ **Aviso académico:** Sistema con fines exclusivamente académicos; no sustituye el criterio de un profesional de la salud y no debe usarse con pacientes reales.
+> **Uso académico.** Los expedientes son ficticios y sirven para practicar razonamiento clínico. Usa la aplicación exclusivamente con datos simulados.
 
-[Aplicación en línea](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/) · [Manual de usuario](docs/usuario/manual/README.md) · [Solución de problemas](docs/usuario/solucion-de-problemas.md)
+[Inicio rápido](#instalación-y-ejecución) · [Capturas y manual](docs/usuario/manual/README.md) · [Arquitectura](docs/tecnica/arquitectura.md) · [Cómo contribuir](CONTRIBUTING.md)
+
+![Tablero de hallazgos de Logic Detective](docs/usuario/manual/capturas/09-tablero.webp)
+
+Para explorar la aplicación, clona el repositorio y ejecuta `./bootstrap.sh` con Docker Compose v2. La demo abre en [localhost:5000](http://127.0.0.1:5000). El despliegue académico de Heroku se retiró al finalizar el curso.
 
 ## Contenido
 
@@ -31,7 +35,7 @@ Logic Detective es un **sistema experto** que pone al usuario en el papel de un 
 - descartar diagnósticos con criterios de exclusión;
 - detectar contradicciones entre lo que dice el paciente y la evidencia clínica;
 - determinar el diagnóstico más probable;
-- recomendar un tratamiento **seguro** para ese paciente (alergias, embarazo, edad, enfermedades crónicas e interacciones) o indicar que debe referirse a un médico;
+- mostrar las opciones de tratamiento de la simulación según las alergias, el embarazo, la edad, las enfermedades crónicas y las interacciones registradas, o indicar que corresponde una referencia médica;
 - **justificar cada conclusión** con las reglas lógicas que se activaron.
 
 ## ¿Para quién es?
@@ -40,7 +44,7 @@ Estudiantes de medicina y farmacia, y docentes que practican **diagnóstico dife
 
 ## Propuesta de valor
 
-A diferencia de un caso resuelto en papel, el sistema obliga a investigar progresivamente, explica por qué descarta o recomienda cada opción y muestra en qué se equivocó el usuario al comparar su diagnóstico con el del sistema.
+El estudiante descubre los hallazgos de forma progresiva. Al concluir, puede comparar su elección con la del sistema y revisar qué reglas respaldaron cada descarte o recomendación.
 
 ## Módulos
 
@@ -112,7 +116,7 @@ El usuario elige un caso, investiga, analiza, emite su diagnóstico y revisa el 
 
 ![Diagrama de flujo del sistema](docs/tecnica/diagramas/flujo_sistema.png)
 
-Los cambios no modifican los archivos `.pl`. El paso a paso con capturas está en el [manual de administración](docs/usuario/manual/README.md#7-administración).
+Los cambios administrativos se guardan en PostgreSQL y se restauran en Prolog al iniciar. El paso a paso está en el [manual de administración](docs/usuario/manual/README.md#7-administración).
 
 ## Base de conocimiento
 
@@ -158,8 +162,6 @@ El contenido clínico se apoya en guías y fichas de OPS/OMS, CDC, IDSA, ARIA, M
 4. **Emitir el diagnóstico** y compararlo con el del sistema.
 5. **Abrir el informe final** y guardarlo en PDF.
 
-![Tablero de hallazgos de una consulta](docs/usuario/manual/capturas/09-tablero.webp)
-
 ➡️ [Manual completo, incluido el módulo administrativo](docs/usuario/manual/README.md) · [Solución de problemas](docs/usuario/solucion-de-problemas.md)
 
 ## Instalación y ejecución
@@ -168,6 +170,8 @@ Instala Docker con el complemento Compose v2 y usa la rama `develop` para
 trabajar con la versión integrada de Flask y Prolog.
 
 ```bash
+git clone --branch develop https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026.git
+cd IA1-Proyecto1_GRUPO7_VACDIC2026
 ./bootstrap.sh
 curl --fail http://127.0.0.1:5000/health
 ```
@@ -199,8 +203,11 @@ Compose crea el usuario `admin` con una contraseña solo para desarrollo local. 
 
 ### Despliegue
 
-[Guía de CI, QA y despliegue en Heroku](docs/tecnica/operacion-y-qa.md).
-[Abrir Logic Detective en Heroku](https://logic-detective-grupo7-26b8eca6420d.herokuapp.com/).
+La entrega académica se construyó y probó con GitHub Actions, y se publicó como una imagen Docker en Heroku. El servicio web y su base se dieron de baja después de la evaluación. GitHub conserva la evidencia de CI y el paquete de la release.
+
+- [Ejecución de CI/CD de v1.0.1](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/runs/49071929787)
+- [Release v1.0.1 con imagen Docker y SHA-256](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/releases/tag/v1.0.1)
+- [Guía de operación y pruebas](docs/tecnica/operacion-y-qa.md)
 
 ## Equipo y planificación
 
