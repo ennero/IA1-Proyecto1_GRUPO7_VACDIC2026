@@ -1,14 +1,26 @@
-# Logic Detective: Diagnóstico y Farmacia
+<div align="center">
 
-Aplicación web para practicar diagnóstico diferencial con expedientes ficticios. El usuario reúne evidencias, entrevista a los personajes y compara su diagnóstico con las conclusiones de un motor de inferencia en **SWI-Prolog**.
+<img src="app/static/img/insignia.svg" alt="Insignia de Logic Detective" width="76" />
+
+# Logic Detective
+
+**Aplicación web académica para investigar expedientes simulados, evaluar diagnósticos y explorar opciones farmacológicas con SWI-Prolog.**
+
+[![CI](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ennero/IA1-Proyecto1_GRUPO7_VACDIC2026/actions/workflows/ci.yml)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![SWI-Prolog 9](https://img.shields.io/badge/SWI--Prolog-9-375A7F)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-0A7E55)](LICENSE)
 
 **Grupo 7 · Laboratorio de Inteligencia Artificial 1 · Universidad de San Carlos de Guatemala**
 
-[Inicio rápido](#instalación-y-ejecución) · [Recorrido](#recorrido) · [Arquitectura](#arquitectura) · [Pruebas](#pruebas) · [Equipo](#equipo)
+[Inicio rápido](#instalación-y-ejecución) · [Recorrido](#recorrido) · [Arquitectura](#arquitectura) · [Pruebas](#pruebas) · [Equipo](#equipo) · [Documentación](#documentación-y-colaboración)
 
-![Tablero de Logic Detective con las pistas reunidas durante una consulta](docs/usuario/manual/capturas/09-tablero.webp)
+</div>
 
 > **Uso académico.** Utiliza únicamente casos simulados. La aplicación se diseñó para practicar razonamiento clínico bajo supervisión docente.
+
+![Tablero de Logic Detective con las pistas reunidas durante una consulta](docs/usuario/manual/capturas/09-tablero.webp)
 
 ## Instalación y ejecución
 
